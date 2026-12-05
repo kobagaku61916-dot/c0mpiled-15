@@ -48,6 +48,12 @@
       #loading { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 18px; font-variant-numeric: tabular-nums; }
       #attrib { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #f2f4f6; background: rgba(12, 15, 22, 0.55); padding: 3px 8px; border-radius: 5px; pointer-events: none; }
       #attrib .warn { color: #ffb547; }
+      #aco-legend { left: 14px; bottom: 14px; max-width: 420px; font-size: 14px; }
+      #aco-legend .aco-t { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+      #aco-legend .row { display: flex; align-items: center; gap: 10px; margin: 3px 0; }
+      #aco-legend .sw { width: 26px; height: 6px; border-radius: 3px; flex: none; }
+      #aco-legend .alt { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; }
+      #aco-legend .aco-note { margin-top: 6px; font-size: 12px; color: var(--accent); }
       body.shot #controls { display: none; }
     </style>
   </head>
@@ -55,6 +61,7 @@
     <div id="app">
       <div id="stage">
         <div id="legend" class="card"><h1>KŪRO <small>Shibuya Sky Network</small></h1><div id="legend-body">loading…</div></div>
+        <div id="aco-legend" class="card" style="display:none"></div>
         <div id="badge" class="card" title="engine/trajectory.mjs の positionAt が未実装なので、ビューア内の仮の補間で動かしています">⚠ trajectory stub (viewer-only)</div>
         <div id="loading" class="card">loading…</div>
         <div id="attrib"></div>
@@ -65,6 +72,7 @@
           <input id="scrub" type="range" min="0" max="600" step="1" />
           <span>cam</span>
           <button data-cam="top">top</button><button data-cam="iso">iso</button><button data-cam="street">street</button>
+          <button id="acobtn" title="Concept layer: 50,000 ACO routes between buildings (not checked by the physics gate)">ACO network</button>
         </div>
       </div>
       <aside id="side">

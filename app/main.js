@@ -9,6 +9,7 @@ import { positionAt } from '../engine/trajectory.mjs';
 import { stubPositionAt } from './stub.js';
 import { loadSpecInBrowser } from './spec.js';
 import { fetchPlateau, buildPlateau, loadLod2, checkConflicts } from './plateau.js';
+import { loadAco } from './aco.js';
 import { makeProceduralDrone, loadDroneGLB, makeGLBDrone, DRONE_SPAN } from './drone.js';
 
 const T0 = performance.now();
@@ -20,6 +21,7 @@ const T_FIXED = q.has('t') ? Number(q.get('t')) : SHOT ? 120 : null;
 let camName = q.get('cam') ?? 'iso';
 let speed = Number(q.get('speed') ?? 10);
 let playing = T_FIXED == null;
+let aco = null, acoLoading = null; // ACO network（下の setAco で読む）
 if (SHOT) document.body.classList.add('shot');
 document.body.classList.toggle('night', NIGHT);
 
@@ -541,6 +543,7 @@ function setView(name) {
   if (NIGHT) { scene.fog.near = 4500; scene.fog.far = 14000; } else { scene.fog.near = v.fog[0]; scene.fog.far = v.fog[1]; }
   for (const l of closeUpLabels) l.visible = camName !== 'top';
   for (const m of topOnly) m.visible = camName === 'top';
+  aco?.setTop(camName === 'top');
   document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === camName));
 }
 function resize() {
@@ -614,6 +617,23 @@ async function pollLog() {
 pollLog();
 setInterval(pollLog, 1000);
 
+// ---------- ACO network（コンセプト層。?net=aco かボタンで表示。物理ゲートの対象外） ----------
+const acoBtn = document.getElementById('acobtn');
+const acoLegend = document.getElementById('aco-legend');
+async function setAco(on) {
+  if (on && !aco) {
+    acoLoading ??= loadAco({ scene, night: NIGHT }).then((a) => { aco = a; a.setTop(camName === 'top'); scene.add(a.group); acoLegend.innerHTML = a.legendHtml; perf.aco = a.stats; return a; });
+    setLoading('Loading ACO network (50,000 routes)…');
+    await acoLoading.catch((e) => { console.error(e); acoLegend.innerHTML = '<div class="aco-note">ACO network: failed to load</div>'; });
+    setLoading('');
+  }
+  if (aco) aco.group.visible = on;
+  acoLegend.style.display = on ? 'block' : 'none';
+  acoBtn?.classList.toggle('on', on);
+}
+if (acoBtn) acoBtn.onclick = () => setAco(!(aco?.group.visible ?? false));
+if (q.get('net') === 'aco') await setAco(true);
+
 // ---------- loop ----------
 setLoading('');
 const clock = new THREE.Timer();
@@ -629,6 +649,7 @@ renderer.setAnimationLoop(() => {
   }
   const wall = SHOT ? 0.37 : clock.getElapsed();
   const n = updateDrones(simT, wall);
+  aco?.update(wall);
   tval.textContent = Math.floor(simT);
   dval.textContent = n;
   if (document.activeElement !== scrub) scrub.value = simT;
