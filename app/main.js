@@ -8,7 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { positionAt } from '../engine/trajectory.mjs';
 import { stubPositionAt } from './stub.js';
 import { loadSpecInBrowser } from './spec.js';
-import { fetchPlateau, buildPlateau, checkConflicts } from './plateau.js';
+import { fetchPlateau, buildPlateau, loadLod2, checkConflicts } from './plateau.js';
 import { makeProceduralDrone, loadDroneGLB, makeGLBDrone, DRONE_SPAN } from './drone.js';
 
 const T0 = performance.now();
@@ -154,8 +154,12 @@ if (doc) {
   perf.meshes = plateau.meshes;
   perf.triangles = plateau.tris;
   scene.add(plateau.group);
+  if (!FAKE) {
+    const lod = await loadLod2({ night: NIGHT, onProgress: (f) => setLoading(`Loading LOD2 roofs and walls… ${Math.round(f * 100)}%`) });
+    if (lod) { scene.add(lod.group); perf.lod2_buildings = lod.buildings; perf.lod2_triangles = lod.tris; }
+  }
   const fake = /FAKE/i.test(doc.source ?? '') || FAKE;
-  attrib.innerHTML = `Buildings: PLATEAU (MLIT) 2025, Shibuya ward${fake ? ' <b class="warn">· FAKE dev data</b>' : ''}`;
+  attrib.innerHTML = `Buildings: PLATEAU (MLIT) 2025, Shibuya ward (LOD2 within 1 km, LOD1 beyond)${fake ? ' <b class="warn">· FAKE dev data</b>' : ''}`;
 } else {
   // フォールバック: SPEC.md の3棟の箱
   for (const b of spec.buildings) {

@@ -70,6 +70,7 @@ const TILE = 600;
  */
 export async function buildPlateau(doc, { night = false, onProgress } = {}) {
   const B = doc.b;
+  const lod2 = new Set(doc.lod2 ?? []); // LOD2（屋根・壁の形）がある建物は押し出しの箱を描かない（干渉チェックには使う）
   // 1) 下ごしらえ: 向きをそろえ、タイルに振り分ける
   const tiles = new Map();
   const meta = new Array(B.length); // { tile, wallStart, wallCount(v), roofStart, roofCount(v), minx.. }
@@ -91,9 +92,10 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
     if (area < 0) { xs.reverse(); zs.reverse(); } // 反時計回り（北を上に見て）にそろえる
     cx /= n; cz /= n;
     const key = `${Math.floor(cx / TILE)},${Math.floor(cz / TILE)}`;
-    if (!tiles.has(key)) tiles.set(key, { ids: [], wallV: 0, roofV: 0, roofI: 0 });
-    const t = tiles.get(key);
-    t.ids.push(i);
+    if (!lod2.has(i)) {
+      if (!tiles.has(key)) tiles.set(key, { ids: [], wallV: 0, roofV: 0, roofI: 0 });
+      tiles.get(key).ids.push(i);
+    }
     polys[i] = { h: a[0], xs, zs, n, minx, maxx, minz, maxz, cx, cz };
   }
 
@@ -317,4 +319,45 @@ export function makeBuildingMaterial(night = false) {
   };
   m.customProgramCacheKey = () => `kuro-bldg-${night ? 'n' : 'd'}`;
   return m;
+}
+
+// ---------- LOD2（屋根・壁の形） ----------
+// app/public/lod2/manifest.json に並んだ glb（3次メッシュごと）を読む。各 glb は roof / wall / ground の3つの面。
+// 座標は Three.js そのまま（x = 東, y = 建物の足元からの高さ, -z = 北）。
+export async function loadLod2({ night = false, onProgress } = {}) {
+  let man;
+  try {
+    const r = await fetch('./lod2/manifest.json');
+    if (!r.ok) return null;
+    man = await r.json();
+  } catch { return null; }
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+  const loader = new GLTFLoader();
+  const mats = {
+    roof: new THREE.MeshStandardMaterial({ color: night ? 0x2a2f38 : 0x8d8a84, roughness: 0.92, metalness: 0.0 }),
+    wall: new THREE.MeshStandardMaterial({ color: night ? 0x3a4352 : 0xd9d4ca, roughness: 0.78, metalness: 0.05 }),
+    ground: new THREE.MeshStandardMaterial({ color: night ? 0x22262d : 0x6d6c69, roughness: 1 }),
+  };
+  const group = new THREE.Group();
+  group.name = 'plateau-lod2';
+  let done = 0, tris = 0, buildings = 0;
+  for (const f of man.files) {
+    try {
+      const gltf = await loader.loadAsync('./' + f.file);
+      gltf.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const name = o.material?.name ?? 'wall';
+        o.material = mats[name] ?? mats.wall;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      });
+      group.add(gltf.scene);
+      buildings += f.buildings;
+    } catch (e) {
+      console.warn('LOD2 load failed', f.file, e);
+    }
+    onProgress?.(++done / man.files.length);
+  }
+  return { group, buildings, tris: Math.round(tris), files: done };
 }
