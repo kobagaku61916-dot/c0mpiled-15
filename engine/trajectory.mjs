@@ -104,13 +104,32 @@ function planFor(network, trip) {
   return plan;
 }
 
+// OD モードの便（trip.path = [[x, y, z, 時刻], ...]）: 点と点のあいだを等速でまっすぐ動く。時間帯の外は null
+// 時刻は絶対時刻でも、出現からの秒でもよい（path に書いてある時刻と同じ物差しで t を渡す）
+export function pathPosition(path, t) {
+  const n = path.length;
+  if (!n || !(t >= path[0][3] && t <= path[n - 1][3])) return null;
+  let lo = 0;
+  let hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (path[mid][3] <= t) lo = mid; else hi = mid;
+  }
+  const a = path[lo];
+  const b = path[hi];
+  const u = b[3] > a[3] ? (t - a[3]) / (b[3] - a[3]) : 0;
+  return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u };
+}
+
 // 便が存在する時間帯 { start, end }。経路やダイヤが読めなければ null
 export function tripSpan(network, trip) {
+  if (Array.isArray(trip.path)) return trip.path.length ? { start: trip.path[0][3], end: trip.path.at(-1)[3] } : null;
   const plan = planFor(network, trip);
   return plan ? { start: plan.start, end: plan.end } : null;
 }
 
 export function positionAt(network, trip, t) {
+  if (Array.isArray(trip.path)) return pathPosition(trip.path, t); // OD モード: 路線ではなく、便ごとの経路を飛ぶ
   const plan = planFor(network, trip);
   if (!plan || !(t >= plan.start && t <= plan.end)) return null;
   const { alt, points, legs } = plan;

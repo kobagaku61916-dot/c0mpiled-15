@@ -32,7 +32,8 @@ export function checkPhysics(network, spec) {
     x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2,
     z0: b.pos[1] - b.size[1] / 2, z1: b.pos[1] + b.size[1] / 2,
   }));
-  const noFly = (spec.no_fly ?? []).map(zoneShape);
+  // SPEC の no_fly に加えて、network.json が持つ区域（OD モードで足した施設周辺の禁止区域）も検査する
+  const noFly = [...(spec.no_fly ?? []), ...(network.no_fly ?? [])].map(zoneShape);
   const lineById = new Map(network.lines.map((l) => [l.id, l]));
   const headway = network.overrides?.headway_s ?? spec.service?.headway_s; // いまのダイヤの headway_s
 
@@ -41,7 +42,8 @@ export function checkPhysics(network, spec) {
     const span = tripSpan(network, trip);
     if (!span) continue;
     const line = lineById.get(trip.line);
-    const layerAlt = spec.layers[spec.lines[trip.line]?.layer] ?? line?.altitude_m;
+    // OD モードの便（path つき）は層をまたいで昇降するので、layer の検査はしない（層の設計は空路グラフの側）
+    const layerAlt = Array.isArray(trip.path) ? null : spec.layers[spec.lines[trip.line]?.layer] ?? line?.altitude_m;
     flights.push({ trip, span, layerAlt });
   }
   const tStart = flights.length ? Math.min(...flights.map((f) => f.span.start)) : 0;
@@ -193,6 +195,7 @@ export function safeHeadway(network, lineId, direction, { sepH, cruise }) {
 // 同じ線路の2便の追いつきを解くのに要る headway_s。発車間隔は headway_s に比例するので、
 // いまの headway_s × （要る発車間隔 ÷ いまの発車間隔）。追いつきでなければ undefined
 function needHeadway(network, a, b, { sepH, cruise, headway }) {
+  if (a.path || b.path) return undefined; // OD モードは運転間隔ではなく、出現時刻と経路で直す
   if (a.line !== b.line || a.direction !== b.direction || !headway) return undefined;
   const gap = Math.abs(a.stops[0].dep - b.stops[0].dep);
   const need = safeHeadway(network, a.line, a.direction, { sepH, cruise });
@@ -201,6 +204,9 @@ function needHeadway(network, a, b, { sepH, cruise, headway }) {
 
 function nearMissHint(network, a, b, dh, dv, { sepH, sepV, cruise, headway }) {
   const where = `水平 ${r1(dh)}m・垂直 ${r1(dv)}m（必要: 水平 ${sepH}m 以上または垂直 ${sepV}m 以上）`;
+  if (a.path || b.path) {
+    return `${a.id}（${a.stops[0].station}→${a.stops.at(-1).station}）と ${b.id}（${b.stops[0].station}→${b.stops.at(-1).station}）が接近。${where}。空路は変えず、engine/overrides.json に headway_s を書いて予約方式に切り替える（後から出る便の出現時刻を遅らせるか、別経路へ回す）。`;
+  }
   if (a.line === b.line && a.direction === b.direction) {
     const gap = Math.abs(a.stops[0].dep - b.stops[0].dep);
     const [lead, follow] = a.stops[0].dep <= b.stops[0].dep ? [a, b] : [b, a];
