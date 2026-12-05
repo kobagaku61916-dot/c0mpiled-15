@@ -2,6 +2,7 @@
 
 Requires Shapely 2. Does not import the route planner or its graph/validity helpers.
 """
+import argparse
 import datetime
 import hashlib
 import json
@@ -22,20 +23,26 @@ def project(g):
     return transform(g, lambda xy: (xy - [139.7016, 35.658]) * [KX, 110940])
 
 
-def load(name):
-    return json.loads((OUT / name).read_text(encoding='utf-8'))
+def load(directory, name):
+    return json.loads((directory / name).read_text(encoding='utf-8'))
 
 
-def main():
-    document = load('road-routes.json')
-    road_features = load('roads.geojson')['features']
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-dir', type=Path, default=OUT)
+    parser.add_argument('--building-path', type=Path)
+    parser.add_argument('--report-path', type=Path)
+    args = parser.parse_args(argv)
+    data_dir = args.data_dir.resolve()
+    building_path = (args.building_path or OUT.parent / 'plateau_buildings.json').resolve()
+    document = load(data_dir, 'road-routes.json')
+    road_features = load(data_dir, 'roads.geojson')['features']
     assert not any(set(f['properties'].get('section_types', [])) & {'5', '6'} for f in road_features), 'Underground road leaked into candidates'
     road_parts = [make_valid(project(shape(f['geometry']))) for f in road_features]
     road_tree = STRtree(road_parts)
     road = unary_union(road_parts)
     official = unary_union([make_valid(project(shape(f['geometry'])))
-                            for f in load('official-zones.geojson')['features']])
-    building_path = OUT.parent / 'plateau_buildings.json'
+                            for f in load(data_dir, 'official-zones.geojson')['features']])
     building_data = json.loads(building_path.read_text(encoding='utf-8'))['b']
     heights, buildings = [], []
     for b in building_data:
@@ -138,14 +145,15 @@ def main():
         'assumptions': {'horizontal_envelope_m': envelope, 'vertical_clearance_m': vertical,
                         'road_boundary_numeric_tolerance_m': numeric_tolerance_m,
                         'height_datum': 'assumed common flat ground; not surveyed AGL or AMSL'},
-        'input_sha256': {n: hashlib.sha256((OUT / n).read_bytes()).hexdigest() for n in inputs},
+        'input_sha256': {n: hashlib.sha256((data_dir / n).read_bytes()).hexdigest() for n in inputs},
         'building_sha256': hashlib.sha256(building_path.read_bytes()).hexdigest(),
         'routes': results,
         'unresolved': ['Terrain, elevated roads, tunnels, bridges, power lines, trees and source completeness',
                        'Actual station access, flight permits, third parties, weather and temporary restrictions',
                        'Vehicle dynamics, turning radius, battery and time separation',
                        'A demonstration success does not satisfy a failed station request']}
-    (OUT / 'road-routes-validation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    report_path = args.report_path or data_dir / 'road-routes-validation.json'
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps({'status': report['status'], 'routes_checked': len(results),
                       'unique_segments_checked': len(edge_cache),
                       'station': report['station_request_outcome'],

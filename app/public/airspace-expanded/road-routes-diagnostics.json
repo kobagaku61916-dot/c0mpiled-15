@@ -1,0 +1,133 @@
+{
+  "request_source": "current SPEC.md yaml kuro",
+  "station_diagnostics": {
+    "SBY": {
+      "requested": [
+        -50,
+        10
+      ],
+      "name": "渋谷",
+      "in_official_zone": false,
+      "raw_carriageway_distance_m": 0.0,
+      "inset_carriageway_distance_m": 0.0,
+      "regulation_clear_inset_distance_m": 0.0
+    },
+    "OMS": {
+      "requested": [
+        968,
+        799
+      ],
+      "name": "表参道",
+      "in_official_zone": true,
+      "raw_carriageway_distance_m": 341.668,
+      "inset_carriageway_distance_m": 344.918,
+      "regulation_clear_inset_distance_m": 344.918
+    },
+    "AOI": {
+      "requested": [
+        2021,
+        1639
+      ],
+      "name": "青山一丁目",
+      "in_official_zone": true,
+      "raw_carriageway_distance_m": 0.0,
+      "inset_carriageway_distance_m": 0.0,
+      "regulation_clear_inset_distance_m": 1685.424
+    },
+    "MJN": {
+      "requested": [
+        317,
+        1198
+      ],
+      "name": "明治神宮前",
+      "in_official_zone": false,
+      "raw_carriageway_distance_m": 389.098,
+      "inset_carriageway_distance_m": 391.965,
+      "regulation_clear_inset_distance_m": 391.965
+    },
+    "SJK": {
+      "requested": [
+        289,
+        3650
+      ],
+      "name": "新宿三丁目",
+      "in_official_zone": false,
+      "raw_carriageway_distance_m": 0.0,
+      "inset_carriageway_distance_m": 0.0,
+      "regulation_clear_inset_distance_m": 0.0
+    },
+    "DKY": {
+      "requested": [
+        145,
+        -1087
+      ],
+      "name": "代官山",
+      "in_official_zone": false,
+      "raw_carriageway_distance_m": 354.128,
+      "inset_carriageway_distance_m": 356.129,
+      "regulation_clear_inset_distance_m": 356.129
+    },
+    "NKM": {
+      "requested": [
+        -267,
+        -1534
+      ],
+      "name": "中目黒",
+      "in_official_zone": false,
+      "raw_carriageway_distance_m": 1.133,
+      "inset_carriageway_distance_m": 3.133,
+      "regulation_clear_inset_distance_m": 31.196
+    },
+    "EBS": {
+      "requested": [
+        825,
+        -1197
+      ],
+      "name": "恵比寿",
+      "in_official_zone": false,
+      "raw_carriageway_distance_m": 4.662,
+      "inset_carriageway_distance_m": 14.419,
+      "regulation_clear_inset_distance_m": 14.419
+    }
+  },
+  "disconnected_route_diagnostics": {
+    "H-SBY-EBS": {
+      "raw_road_components": 52,
+      "start_component": 14,
+      "goal_component": 35,
+      "geometry_modified": false,
+      "hypothetical_gap_connections_are_not_routes": true,
+      "direct_component_distance_m": 354.194451,
+      "gap_trials": [
+        {
+          "hypothetical_max_gap_m": 0.001,
+          "connected": false,
+          "components": 34
+        },
+        {
+          "hypothetical_max_gap_m": 0.01,
+          "connected": false,
+          "components": 34
+        },
+        {
+          "hypothetical_max_gap_m": 0.1,
+          "connected": false,
+          "components": 34
+        },
+        {
+          "hypothetical_max_gap_m": 0.5,
+          "connected": false,
+          "components": 30
+        },
+        {
+          "hypothetical_max_gap_m": 1.0,
+          "connected": false,
+          "components": 29
+        }
+      ],
+      "conclusion": "MICRO_GAPS_INSUFFICIENT"
+    }
+  },
+  "geometry_correction_applied": false,
+  "note": "Missing explicit carriageway data is unknown, not proof that no physical road exists. Gap trials are optimistic connectivity diagnostics only, never inserted flight edges."
+}

@@ -1,0 +1,211 @@
+{
+  "generated_at": "2026-12-05T08:31:28.350559+00:00",
+  "old_count": 40,
+  "new_count": 120,
+  "baseline_sha256": "6759292352f3b8d5fcd9d6157b53e1189f6c8fb89ad5cbce04b9065a670032af",
+  "expanded_sha256": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
+  "preserved": [
+    {
+      "id": "P01",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P02",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P03",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P04",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P05",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P06",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P07",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P08",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P09",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P10",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P11",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P12",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P13",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P14",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P15",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P16",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P17",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P18",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P19",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P20",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P21",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P22",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P23",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P24",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P25",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P26",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P27",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P28",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P29",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P30",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P31",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P32",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P33",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P34",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P35",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P36",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P37",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P38",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P39",
+      "site_equal": true,
+      "attachment_equal": true
+    },
+    {
+      "id": "P40",
+      "site_equal": true,
+      "attachment_equal": true
+    }
+  ],
+  "status": "pass",
+  "limitations": "Only identity and coordinate compatibility; no flight or landing authorization"
+}

@@ -5,11 +5,11 @@ import path from 'node:path';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.resolve(scriptDir, '..');
-const outDir = path.join(appDir, 'public', 'airspace');
+const outDir = process.argv.includes('--output-dir') ? path.resolve(process.argv[process.argv.indexOf('--output-dir') + 1]) : path.join(appDir, 'public', 'airspace');
 const gridPath = process.argv.includes('--grid')
   ? path.resolve(process.argv[process.argv.indexOf('--grid') + 1])
   : path.resolve(appDir, '..', '..', 'plateau_out', 'luse_grid.json');
-const buildingPath = path.join(appDir, 'public', 'plateau_buildings.json');
+const buildingPath = process.argv.includes('--buildings') ? path.resolve(process.argv[process.argv.indexOf('--buildings') + 1]) : path.join(appDir, 'public', 'plateau_buildings.json');
 const LAT0 = 35.6580;
 const LON0 = 139.7016;
 const KX = 111319.49 * Math.cos(LAT0 * Math.PI / 180);
@@ -388,7 +388,7 @@ async function main() {
     note: '飛行候補・モデル除外・要確認のメッシュ。全クラスで許認可・現地調査が必要。条件付きモードの市街地・公園候補も管理者調整と第三者評価を省略しない。',
     sources: [
       'PLATEAU 2025 13113 luse (Common_landUseType; ../plateau_out/luse_grid.json)',
-      'PLATEAU 建物高さ・外形 (app/public/plateau_buildings.json)',
+      `PLATEAU 建物高さ・外形 (${path.relative(appDir, buildingPath).replaceAll('\\', '/')})`,
       'https://www.npa.go.jp/bureau/security/kogatamujinki/index.html',
       'https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.html',
       'https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.files/Drones1000.pdf',

@@ -5,7 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.resolve(here, '../public/airspace');
+function option(name, fallback) {
+  const index = process.argv.indexOf(name);
+  if (index < 0) return fallback;
+  if (!process.argv[index + 1] || process.argv[index + 1].startsWith('--')) throw new Error(`${name} requires a path`);
+  return path.resolve(process.argv[index + 1]);
+}
+const dataDir = option('--data-dir', path.resolve(here, '../public/airspace'));
 const routesData = JSON.parse(fs.readFileSync(path.join(dataDir, 'road-routes.json'), 'utf8'));
 const portsData = JSON.parse(fs.readFileSync(path.join(dataDir, 'road-ports.json'), 'utf8'));
 const ports = (portsData.ports || []).map(p => ({
@@ -61,6 +67,17 @@ const data=JSON.parse(document.getElementById('kuro-data').textContent);
 const cvs=document.getElementById('scene'),ctx=cvs.getContext('2d');
 const portFilter=document.getElementById('port-filter'),routeSelect=document.getElementById('route-select'),meshLayer=document.getElementById('mesh-layer'),limit=document.getElementById('limit'),detail=document.getElementById('detail');
 const byPort=new Map(data.ports.map(p=>[p.id,p]));
+const byRoute=new Map(data.routes.map(r=>[r.id,r])),routesByPort=new Map(),searchText=new Map();
+const normalized=value=>String(value??'').normalize('NFKC').toLocaleLowerCase('ja-JP');
+const routeName=r=>(r.fromName||byPort.get(r.from)?.name||r.from)+' → '+(r.toName||byPort.get(r.to)?.name||r.to);
+for(const r of data.routes){
+  searchText.set(r.id,normalized(r.id+' '+routeName(r)+' '+r.from+' '+r.to));
+  for(const id of new Set([r.from,r.to])){if(!routesByPort.has(id))routesByPort.set(id,[]);routesByPort.get(id).push(r)}
+}
+const searchLabel=document.createElement('label');searchLabel.className='control';searchLabel.textContent='経路ID・ポート名で検索';
+const routeSearch=document.createElement('input');routeSearch.id='route-search';routeSearch.type='search';routeSearch.placeholder='例: P01 または 渋谷';routeSearch.setAttribute('aria-label','経路ID・ポート名で検索');searchLabel.append(routeSearch);
+const resultHint=document.createElement('div');resultHint.id='route-search-status';resultHint.className='sub';resultHint.setAttribute('role','status');
+routeSelect.parentElement.before(searchLabel,resultHint);
 document.getElementById('port-count').textContent=data.ports.length;
 document.getElementById('route-count').textContent=data.routes.length.toLocaleString('ja-JP');
 for(const p of data.ports){const o=document.createElement('option');o.value=p.id;o.textContent=p.name||p.id;portFilter.append(o)}
@@ -70,25 +87,59 @@ for(const p of data.ports){include(p.site);include(p.attach)}for(const r of data
 if(!Number.isFinite(box.minX)){box.minX=-500;box.maxX=500;box.minZ=-500;box.maxZ=500}
 const center={x:(box.minX+box.maxX)/2,z:(box.minZ+box.maxZ)/2};
 let yaw=-0.62,pitch=.72,zoom=1,selected='',width=1,height=1,drag=null;
-function visible(){const id=portFilter.value;return id?data.routes.filter(r=>r.from===id||r.to===id):data.routes}
-function routeOptions(){const current=selected;routeSelect.replaceChildren(new Option('選択なし',''));for(const r of visible()){routeSelect.add(new Option((r.fromName||byPort.get(r.from)?.name||r.from)+' → '+(r.toName||byPort.get(r.to)?.name||r.to),r.id))}selected=visible().some(r=>r.id===current)?current:'';routeSelect.value=selected;updateDetail()}
-function updateDetail(){const r=data.routes.find(x=>x.id===selected),p=byPort.get(portFilter.value);if(!r&&!p){detail.textContent='経路またはポートを選択すると詳細を表示します。';return}let lines;if(r){const a=byPort.get(r.from),b=byPort.get(r.to);const len=r.length==null?'未記録':(r.length/1000).toFixed(2)+' km';lines=[(a?.name||r.from)+' → '+(b?.name||r.to),'経路長: '+len,'経由点: '+r.points.length,'サイト⇄車道接続: 未検証']}else{lines=[p.name||p.id,'需要代理スコア: '+(p.score??'未記録')+' / 100','建物用途: '+(p.usage||'未記録'),'周辺建物: '+(p.nearbyBuildings??'未記録')+'棟','サイト⇄車道接続: 未検証']}detail.replaceChildren();for(const [i,s] of lines.entries()){const e=document.createElement(i===0?'b':'div');e.textContent=s;detail.append(e)}}
+let filteredRoutes=[],projection=null,pendingFrame=0,frameCount=0,lastDrawMs=0,visibleIds=[];
+function visible(){return filteredRoutes}
+function routeOptions(){
+  const tokens=normalized(routeSearch.value).trim().split(/\\s+/).filter(Boolean);
+  const source=portFilter.value?(routesByPort.get(portFilter.value)||[]):data.routes;
+  filteredRoutes=tokens.length?source.filter(r=>tokens.every(token=>searchText.get(r.id).includes(token))):source;
+  if(!filteredRoutes.some(r=>r.id===selected))selected='';
+  const options=filteredRoutes.slice(0,200);
+  if(selected&&!options.some(r=>r.id===selected)){if(options.length===200)options.pop();options.push(byRoute.get(selected))}
+  const elements=[new Option('選択なし',''),...options.map(r=>new Option(r.id+' · '+routeName(r),r.id))];
+  routeSelect.replaceChildren(...elements);routeSelect.value=selected;
+  resultHint.textContent='検索一致 '+filteredRoutes.length+' 件 ／ 一覧 '+options.length+' 件'+(filteredRoutes.length>options.length?'。ID・名称を入力して絞り込めます。':'');
+  updateDetail();
+}
+function updateDetail(){const r=byRoute.get(selected),p=byPort.get(portFilter.value);if(!r&&!p){detail.textContent='経路またはポートを選択すると詳細を表示します。';return}let lines;if(r){const a=byPort.get(r.from),b=byPort.get(r.to);const len=r.length==null?'未記録':(r.length/1000).toFixed(2)+' km';lines=[r.id+' · '+(a?.name||r.from)+' → '+(b?.name||r.to),'経路長: '+len,'経由点: '+r.points.length,'サイト⇄車道接続: 未検証']}else{lines=[p.name||p.id,'需要代理スコア: '+(p.score??'未記録')+' / 100','建物用途: '+(p.usage||'未記録'),'周辺建物: '+(p.nearbyBuildings??'未記録')+'棟','サイト⇄車道接続: 未検証']}detail.replaceChildren();for(const [i,s] of lines.entries()){const e=document.createElement(i===0?'b':'div');e.textContent=s;detail.append(e)}}
 function scale(){return Math.min(width,height)*.72/Math.max(box.maxX-box.minX,box.maxZ-box.minZ,500)*zoom}
-function project(p){const dx=p[0]-center.x,dz=p[2]-center.z,c=Math.cos(yaw),s=Math.sin(yaw);const side=dx*c-dz*s,depth=dx*s+dz*c;const k=scale();return [width/2+side*k,height*.56+(depth*Math.sin(pitch)-p[1]*4*Math.cos(pitch))*k]}
+function updateProjection(){const k=scale(),cy=Math.cos(yaw),sy=Math.sin(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);projection={a:cy*k,b:sy*sp*k,c:-sy*k,d:cy*sp*k,e:width/2-center.x*cy*k+center.z*sy*k,f:height*.56-center.x*sy*sp*k-center.z*cy*sp*k,h:4*cp*k}}
+function project(p){const m=projection;return [m.a*p[0]+m.c*p[2]+m.e,m.b*p[0]+m.d*p[2]+m.f-m.h*p[1]]}
 function line(points,color,stroke=1,alpha=1){if(points.length<2)return;ctx.beginPath();points.forEach((p,i)=>{const [x,y]=project(p);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle=color;ctx.lineWidth=stroke;ctx.globalAlpha=alpha;ctx.stroke();ctx.globalAlpha=1}
 function dot(p,color,r){const [x,y]=project(p);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
 function grid(){const x0=Math.floor(box.minX/500)*500,x1=Math.ceil(box.maxX/500)*500,z0=Math.floor(box.minZ/500)*500,z1=Math.ceil(box.maxZ/500)*500;for(let x=x0;x<=x1;x+=500)line([[x,0,z0],[x,0,z1]],'#2b5465',1,.34);for(let z=z0;z<=z1;z+=500)line([[x0,0,z],[x1,0,z]],'#2b5465',1,.34)}
 const meshColor={1:'#d25f69',2:'#9d374e',3:'#e5b566',4:'#4bbe98',5:'#4cbed3'};
-function drawMesh(){const alt=Number(meshLayer.value),cells=data.mesh[alt];if(!cells)return;ctx.globalAlpha=.3;for(const [x0,z0,x1,z1,category] of cells){const a=project([x0,alt,z0]),b=project([x1,alt,z0]),c=project([x1,alt,z1]),d=project([x0,alt,z1]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();ctx.fillStyle=meshColor[category]||'#536579';ctx.fill()}ctx.globalAlpha=1}
-function draw(){ctx.clearRect(0,0,width,height);grid();drawMesh();const list=visible(),n=Math.min(Number(limit.value),list.length);for(let i=0;i<n;i++){const r=list[Math.floor((i+.5)*list.length/n)];if(r.id!==selected)line(r.points,'#2b9ac9',1.25,.48)}const chosen=data.routes.find(r=>r.id===selected);if(chosen){line(chosen.points,'#defbff',3,1);for(const p of [chosen.points[0],chosen.points.at(-1)]){if(p){const ground=[p[0],0,p[2]];line([ground,p],'#b3f2ed',1,.45);dot(p,'#f1ffff',4)}}}for(const p of data.ports){if(p.site)dot(p.site,'#45d4c7',2.7);if(p.attach)dot(p.attach,'#efaa55',2)}const fp=byPort.get(portFilter.value);if(fp){const point=fp.site||fp.attach;if(point){dot(point,'#ffffff',5);const [x,y]=project(point);ctx.fillStyle='#eaf3ff';ctx.font='12px system-ui';ctx.fillText(fp.name||fp.id,x+9,y-8)}}document.getElementById('hud').textContent=n+' / '+list.length+' 経路を表示 · '+data.ports.length+' ポート候補 · メッシュ '+(meshLayer.value==='off'?'非表示':meshLayer.value+' m')}
-function resize(){const rect=cvs.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);width=rect.width;height=rect.height;cvs.width=Math.round(width*dpr);cvs.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
-portFilter.addEventListener('change',()=>{routeOptions();draw()});routeSelect.addEventListener('change',()=>{selected=routeSelect.value;updateDetail();draw()});meshLayer.addEventListener('change',draw);limit.addEventListener('input',()=>{document.getElementById('limit-label').textContent=limit.value;draw()});document.getElementById('reset').addEventListener('click',()=>{yaw=-.62;pitch=.72;zoom=1;draw()});
-cvs.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cvs.setPointerCapture(e.pointerId);cvs.classList.add('dragging')});cvs.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.005;pitch=Math.max(.2,Math.min(1.45,drag[3]+(e.clientY-drag[1])*.005));draw()});cvs.addEventListener('pointerup',()=>{drag=null;cvs.classList.remove('dragging')});cvs.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.3,Math.min(12,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});
-new ResizeObserver(resize).observe(cvs);document.getElementById('limit-label').textContent=limit.value;routeOptions();resize();window.__kuroArtifactReady={ports:data.ports.length,routes:data.routes.length,meshLayers:Object.keys(data.mesh)};
+const meshPaths=new Map();
+function drawMesh(){
+  const alt=Number(meshLayer.value),cells=data.mesh[alt];if(!cells)return;
+  if(!meshPaths.has(alt)){const groups=new Map();for(const [x0,z0,x1,z1,category] of cells){if(!groups.has(category))groups.set(category,new Path2D());groups.get(category).rect(x0,z0,x1-x0,z1-z0)}meshPaths.set(alt,groups)}
+  const m=projection;ctx.save();ctx.globalAlpha=.3;ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f-alt*m.h);
+  for(const [category,path] of meshPaths.get(alt)){ctx.fillStyle=meshColor[category]||'#536579';ctx.fill(path)}ctx.restore();
+}
+function draw(){
+  const started=performance.now();updateProjection();ctx.clearRect(0,0,width,height);grid();drawMesh();
+  const list=visible(),n=Math.min(Number(limit.value),list.length),chosen=byRoute.get(selected);
+  const batch=Array.from({length:n},(_,i)=>list[Math.floor((i+.5)*list.length/n)]);
+  if(chosen&&n&&!batch.some(r=>r.id===chosen.id))batch[n-1]=chosen;
+  visibleIds=batch.map(r=>r.id);
+  for(const r of batch)if(r.id!==selected)line(r.points,'#2b9ac9',1.25,.48);
+  if(chosen){line(chosen.points,'#defbff',3,1);for(const p of [chosen.points[0],chosen.points.at(-1)]){if(p){line([[p[0],0,p[2]],p],'#b3f2ed',1,.45);dot(p,'#f1ffff',4)}}}
+  for(const p of data.ports){if(p.site)dot(p.site,'#45d4c7',2.7);if(p.attach)dot(p.attach,'#efaa55',2)}
+  const fp=byPort.get(portFilter.value);if(fp){const point=fp.site||fp.attach;if(point){dot(point,'#ffffff',5);const [x,y]=project(point);ctx.fillStyle='#eaf3ff';ctx.font='12px system-ui';ctx.fillText(fp.name||fp.id,x+9,y-8)}}
+  document.getElementById('hud').textContent=visibleIds.length+' / '+list.length+' 経路を表示'+(chosen?'（選択経路を含む）':'')+' · '+data.ports.length+' ポート候補 · メッシュ '+(meshLayer.value==='off'?'非表示':meshLayer.value+' m');
+  frameCount++;lastDrawMs=performance.now()-started;
+  window.__kuroArtifactReady={ports:data.ports.length,routes:data.routes.length,meshLayers:Object.keys(data.mesh)};
+}
+function requestDraw(){if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;draw()})}
+function resize(){const rect=cvs.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);width=rect.width;height=rect.height;cvs.width=Math.round(width*dpr);cvs.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);requestDraw()}
+portFilter.addEventListener('change',()=>{routeOptions();requestDraw()});routeSearch.addEventListener('input',()=>{routeOptions();requestDraw()});routeSelect.addEventListener('change',()=>{selected=routeSelect.value;updateDetail();requestDraw()});meshLayer.addEventListener('change',requestDraw);limit.addEventListener('input',()=>{document.getElementById('limit-label').textContent=limit.value;requestDraw()});document.getElementById('reset').addEventListener('click',()=>{yaw=-.62;pitch=.72;zoom=1;requestDraw()});
+cvs.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cvs.setPointerCapture(e.pointerId);cvs.classList.add('dragging')});cvs.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.005;pitch=Math.max(.2,Math.min(1.45,drag[3]+(e.clientY-drag[1])*.005));requestDraw()});cvs.addEventListener('pointerup',()=>{drag=null;cvs.classList.remove('dragging')});cvs.addEventListener('pointercancel',()=>{drag=null;cvs.classList.remove('dragging')});cvs.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.3,Math.min(12,zoom*Math.exp(-e.deltaY*.001)));requestDraw()},{passive:false});
+window.__kuroArtifactDebug={snapshot:()=>({frameCount,lastDrawMs,pending:Boolean(pendingFrame),visibleIds:[...visibleIds],matchedCount:filteredRoutes.length,selected,optionCount:routeSelect.options.length})};
+new ResizeObserver(resize).observe(cvs);document.getElementById('limit-label').textContent=limit.value;routeOptions();resize();
 })();
 </script></body></html>`;
-const output = path.join(dataDir, 'kuro-claude-artifact.html');
-fs.writeFileSync(output, html, 'utf8');
-const bytes = fs.statSync(output).size;
+const output = option('--output', path.join(dataDir, 'kuro-claude-artifact.html'));
+const bytes = Buffer.byteLength(html, 'utf8');
 if (bytes > 20_000_000) throw new Error(`Artifact exceeds 20 MB: ${bytes} bytes`);
+fs.writeFileSync(output, html, 'utf8');
 console.log(JSON.stringify({ output, ports: ports.length, routes: routes.length, bytes }));

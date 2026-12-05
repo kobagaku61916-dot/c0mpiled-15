@@ -8,6 +8,12 @@ Built at c0mpiled-15 (Shibuya, 2026-12-05) by 優矢, gaku and てった. Target
 
 The current five-stage business story and its evidence are in [PITCH.md](./PITCH.md).
 
+## Current road-airspace study
+
+The latest Shibuya study covers 54.75 km² on a 25 m airspace grid and proposes 120 demand-proxy port sites. The 3D road-overhead planner produced 4,971 connected routes from 7,140 unordered port pairs; all 4,971 passed an independent continuous-geometry audit. Existing 40 port IDs and coordinates are preserved. These are planning candidates, not approved flights or verified landing sites.
+
+Run `npm run dev` and open `http://localhost:5173/?net=roads` to inspect the latest routes. The standalone, offline [Claude Artifact HTML](./app/public/airspace-expanded/kuro-claude-artifact.html) includes the 60/100/140 m mesh, ports and routes. See [expanded data and validation](./app/public/airspace-expanded/README.md) for inputs and caveats. Add `&airspaceData=original` to the viewer URL to compare the earlier 40-port study.
+
 ## How it works: a factory, not an app
 
 A human edits one file, `SPEC.md`. The factory does the rest.

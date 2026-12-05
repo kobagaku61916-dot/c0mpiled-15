@@ -1,0 +1,10 @@
+{
+  "status": "pass",
+  "grid_cells": 87600,
+  "old_buildings": 36707,
+  "expanded_buildings": 89170,
+  "west_buildings": 49446,
+  "unknown_cells": 13,
+  "sha256_match": true,
+  "all_binary_lengths_match": true
+}

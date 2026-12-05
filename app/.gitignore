@@ -1,2 +1,4 @@
 public/plateau_buildings.fake.json
-public/models/
+public/models/*
+!public/models/drone.glb
+!public/models/README.md

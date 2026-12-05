@@ -33,9 +33,10 @@ try {
   await page.selectOption('#airspace-mode', 'conditional');
   await page.waitForFunction(() => !document.querySelector('#airspace-mode').disabled);
   await page.selectOption('#airspace-alt', '100');
-  const manifest = JSON.parse(await readFile(new URL('../public/airspace/manifest.json', import.meta.url), 'utf8'));
+  const dataPath = new URL('../public/airspace-expanded/', import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json', dataPath), 'utf8'));
   const layer = manifest.modes.find(m => m.id === 'conditional').layers.find(l => l.alt_m === 100);
-  const cells = await readFile(new URL(`../public/airspace/${layer.file}`, import.meta.url));
+  const cells = await readFile(new URL(layer.file, dataPath));
   let target, nearest = Infinity;
   cells.forEach((cls, index) => {
     if (cls !== 4) return;

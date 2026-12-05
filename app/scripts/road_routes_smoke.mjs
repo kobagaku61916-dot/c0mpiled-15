@@ -33,6 +33,7 @@ try {
   assert.equal(state.oldNetworkVisible, false);
   assert.equal(state.siteMarkers, state.portCount);
   assert.equal(state.attachMarkers, state.attachCount);
+  assert.ok(await page.locator('#roads-route option').count() <= 201, 'large route lists stay bounded');
   assert.match(state.legend, /車道上の 3D 経路/);
   assert.match(state.legend, new RegExp(`指定駅間 ${state.summary.station_successes} / ${state.summary.station_requests} 件成功`));
   assert.match(state.legend, new RegExp(`任意道路内点の実演 ${state.summary.demonstration_routes} 件`));
@@ -45,6 +46,14 @@ try {
     assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('road-generated-paths').children.length), 3);
     assert.match(await page.locator('#roads-selection').textContent(), /道路への距離/);
     await page.click('#roads-focus');
+  }
+  const lateId = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes
+    .filter(route => route.kind === 'demand_port_pair' && route.status === 'success').at(-1)?.id);
+  if (lateId) {
+    await page.fill('#roads-search', lateId);
+    await page.selectOption('#roads-route', lateId);
+    assert.deepEqual(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds), [lateId]);
+    await page.fill('#roads-search', '');
   }
   const failedId = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes.find(route => route.status !== 'success')?.id);
   if (failedId) {

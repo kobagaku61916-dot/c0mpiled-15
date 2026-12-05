@@ -179,7 +179,7 @@ function addFacilities(group, facilities, night) {
   }
 }
 
-function legend(manifest, layers, mode) {
+function legend(manifest, layers, mode, base) {
   const palette = paletteFor(mode);
   const sections = layers.map(({ layer, counts }) => {
     const rows = Array.from(counts, (count, cls) => {
@@ -192,7 +192,7 @@ function legend(manifest, layers, mode) {
   const description = mode === 'conditional'
     ? '市街地も候補に含め、建物実体と規制区域を分けて表示。黄色は設計上の 30 m 余裕や施設の概略位置の追加確認であり、法定の禁止判定ではありません。'
     : '地上管理を仮定した比較です。風の比較は速度 15 m/s の仮定式による落下範囲検査で、運航可否の判定ではありません。';
-  return `<div class="airspace-legend"><h3>${Number(manifest.cell_m)} m 空域候補メッシュ</h3><p class="airspace-warning">空間上の候補です。飛行許可取得済みの区域ではありません。</p><p>${description}</p>${sections}<p>セルをクリックすると分類の理由を表示します。</p><p>高度は平坦な地表を仮定。地形による対地高度（AGL）の変化・羽田の制限表面は未反映。</p><p>未確認：第三者の存在、個別の許可・承認、日没・夜間条件、風雨と機体限界、群衆・イベント、臨時規制。DIDだけでカテゴリーⅢが確定するわけではありません。</p><p>黄色の破線円は概略位置。赤い境界は公式配信データですが、境界誤差や最新の告示との照合が残ります。</p><p><a href="./airspace/README.md" target="_blank" rel="noopener">算出条件・出典</a> ／ <a href="./airspace/manifest.json" target="_blank" rel="noopener">メッシュ定義</a></p></div>`;
+  return `<div class="airspace-legend"><h3>${Number(manifest.cell_m)} m 空域候補メッシュ</h3><p class="airspace-warning">空間上の候補です。飛行許可取得済みの区域ではありません。</p><p>${description}</p>${sections}<p>セルをクリックすると分類の理由を表示します。</p><p>高度は平坦な地表を仮定。地形による対地高度（AGL）の変化・羽田の制限表面は未反映。</p><p>未確認：第三者の存在、個別の許可・承認、日没・夜間条件、風雨と機体限界、群衆・イベント、臨時規制。DIDだけでカテゴリーⅢが確定するわけではありません。</p><p>黄色の破線円は概略位置。赤い境界は公式配信データですが、境界誤差や最新の告示との照合が残ります。</p><p><a href="${base}README.md" target="_blank" rel="noopener">算出条件・出典</a> ／ <a href="${base}manifest.json" target="_blank" rel="noopener">メッシュ定義</a></p></div>`;
 }
 
 /** Scenario sheets are loaded on demand; one mesh per altitude. */
@@ -327,7 +327,7 @@ export async function loadAirspace({ scene, base = './airspace/', night = false 
       return { i, j, alt_m: Number(alt), class: cls, label: paletteFor(mode)[cls].label, mode, scenario: active, reason_bits: bits,
         reasons: Object.entries(manifest.reason_bits || {}).filter(([bit]) => bits & Number(bit)).map(([, name]) => name) };
     },
-    get legendHtml() { return legend(manifest, data.filter(d => altitude === 'all' || Number(d.layer.alt_m) === altitude), mode); },
+    get legendHtml() { return legend(manifest, data.filter(d => altitude === 'all' || Number(d.layer.alt_m) === altitude), mode, root); },
     update(t) { time.value = Number.isFinite(Number(t)) ? Number(t) : 0; },
   };
 }

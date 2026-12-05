@@ -51,12 +51,12 @@ function roadOutline(collection, coordinate) {
   return lines;
 }
 
-function legend(data, ports) {
+function legend(data, ports, base) {
   const stationRequests = data.routes.filter(route => route.kind === 'station_request');
   const stationSuccesses = stationRequests.filter(route => route.status === 'success').length;
   const demonstrations = data.routes.filter(route => route.kind === 'demonstration' && route.status === 'success').length;
   const demand = data.routes.filter(route => route.kind === 'demand_port_pair');
-  return `<h3>車道上の 3D 経路</h3><p><b>候補ポート ${ports.length} 地点</b> ／ 車道接続点間 ${demand.filter(r => r.status === 'success').length} / ${demand.length} 件成功</p><p>指定駅間 ${stationSuccesses} / ${stationRequests.length} 件成功・任意道路内点の実演 ${demonstrations} 件</p><p class="road-note">候補ポートと幾何学的な経路です。施設への導入合意・運航許可・安全性は未確認。</p><div class="road-colors">${[60, 100, 140].map(alt => `<span style="color:${COLORS[alt]}">■ ${alt} m</span>`).join(' ')} <span style="color:${COLORS.change}">■ 上昇・下降</span></div><p>水色点＝建物内の仮ポート候補、橙リング＝車道上空の接続点。両者を結ぶ経路は未検証・未描画。屋上利用適性や離着陸許可は未確認です。</p><p>白球＝個別経路の始点、赤球＝終点。緑線＝車道外形。細線は一括表示、個別の半径 1.5 m の太線は表示用で安全帯ではありません。</p><p>方向別の要求です。逆方向の検証・全便の同時運航・ダイヤ競合は含みません。</p><details><summary>データと未確認条件</summary><p>車道がない表示には LOD2 道路データの未収録・範囲外も含みます。</p><p>未確認：地形・対地高度、第三者・車両、許可・規制の網羅、機体性能、天候。ポートから道路への離着陸接続は別途設計が必要です。</p><p><a href="./airspace/road-routes.json" target="_blank" rel="noopener">探索結果 JSON</a> ／ <a href="./airspace/README.md" target="_blank" rel="noopener">算出条件・出典</a></p></details>`;
+  return `<h3>車道上の 3D 経路</h3><p><b>候補ポート ${ports.length} 地点</b> ／ 車道接続点間 ${demand.filter(r => r.status === 'success').length} / ${demand.length} 件成功</p><p>指定駅間 ${stationSuccesses} / ${stationRequests.length} 件成功・任意道路内点の実演 ${demonstrations} 件</p><p class="road-note">候補ポートと幾何学的な経路です。施設への導入合意・運航許可・安全性は未確認。</p><div class="road-colors">${[60, 100, 140].map(alt => `<span style="color:${COLORS[alt]}">■ ${alt} m</span>`).join(' ')} <span style="color:${COLORS.change}">■ 上昇・下降</span></div><p>水色点＝建物内の仮ポート候補、橙リング＝車道上空の接続点。両者を結ぶ経路は未検証・未描画。屋上利用適性や離着陸許可は未確認です。</p><p>白球＝個別経路の始点、赤球＝終点。緑線＝車道外形。細線は一括表示、個別の半径 1.5 m の太線は表示用で安全帯ではありません。</p><p>方向別の要求です。逆方向の検証・全便の同時運航・ダイヤ競合は含みません。</p><details><summary>データと未確認条件</summary><p>車道がない表示には LOD2 道路データの未収録・範囲外も含みます。</p><p>未確認：地形・対地高度、第三者・車両、許可・規制の網羅、機体性能、天候。ポートから道路への離着陸接続は別途設計が必要です。</p><p><a href="${base}road-routes.json" target="_blank" rel="noopener">探索結果 JSON</a> ／ <a href="${base}README.md" target="_blank" rel="noopener">算出条件・出典</a></p></details>`;
 }
 
 function routeLines(routes) {
@@ -176,7 +176,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     group.add(outline);
   }
   scene.add(group);
-  let selection = { routeId: 'all', portId: 'all', limit: 50 }, shown = [], matches = [];
+  let selection = { routeId: 'all', portId: 'all', search: '', limit: 50 }, shown = [], matches = [];
   let selectedPortLabel = null;
   const portById = new Map(ports.map(port => [port.id, port]));
   const routeLabel = route => {
@@ -186,7 +186,10 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
   };
   function setSelection(next) {
     selection = { ...selection, ...next, limit: Math.min(200, Math.max(1, Number(next.limit ?? selection.limit) || 50)) };
-    matches = data.routes.filter(route => selection.portId === 'all' || route.from_port === selection.portId || route.to_port === selection.portId);
+    const query = String(selection.search || '').trim().toLowerCase();
+    matches = data.routes.filter(route =>
+      (selection.portId === 'all' || route.from_port === selection.portId || route.to_port === selection.portId)
+      && (!query || routeLabel(route).toLowerCase().includes(query)));
     const selected = selection.routeId === 'all' ? null : matches.find(route => route.id === selection.routeId);
     const successful = (selection.routeId === 'all' ? matches : selected ? [selected] : []).filter(route => route.status === 'success');
     shown = successful.length <= selection.limit ? successful : Array.from({ length: selection.limit }, (_, i) => successful[Math.floor(i * successful.length / selection.limit)]);
@@ -213,7 +216,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     }
   }
   setSelection({});
-  return { group, data, ports, ready: true, legendHtml: legend(data, ports), routeLabel, setSelection,
+  return { group, data, ports, ready: true, legendHtml: legend(data, ports, root), routeLabel, setSelection,
     get selection() { return { ...selection }; },
     get visibleRouteIds() { return shown.map(route => route.id); },
     get matchingRoutes() { return matches; },

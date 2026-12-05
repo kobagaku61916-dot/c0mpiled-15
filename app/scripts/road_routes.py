@@ -78,6 +78,7 @@ class RoadPlanner:
         self.altitudes = tuple(altitudes)
         self.envelope = envelope
         self.vertical_clearance = vertical_clearance
+        self._validated_segments = {}
         # A centreline must stay this far inside the measured carriageway.
         self.inset = road.buffer(-envelope)
         self.official_expanded = official.buffer(envelope) if not official.is_empty else official
@@ -219,7 +220,14 @@ class RoadPlanner:
         lattice_altitude_changes = sum(a[1] != b[1] for a, b in zip(points, points[1:]))
         # No corner cutting, smoothing or interpolation: the geometric image is unchanged.
         points = compress_collinear(points)
-        valid = all(self.segment_valid(a, b) for a, b in zip(points, points[1:]))
+        def cached_valid(a, b):
+            # Static geometry is immutable within a planner. Shared physical
+            # segments across thousands of OD requests need one exact check.
+            key = tuple(sorted((tuple(a), tuple(b))))
+            if key not in self._validated_segments:
+                self._validated_segments[key] = self.segment_valid(a, b)
+            return self._validated_segments[key]
+        valid = all(cached_valid(a, b) for a, b in zip(points, points[1:]))
         if not valid:
             raise AssertionError('Post-search continuous segment validation failed')
         length = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
@@ -329,12 +337,12 @@ class RoadPlanner:
                           note='Synthetic endpoints selected inside one actual connected carriageway component; not a successful station route')
 
 
-def load_inputs(directory):
+def load_inputs(directory, building_path=None):
     roads = json.loads((directory / 'roads.geojson').read_text(encoding='utf-8'))
     official = json.loads((directory / 'official-zones.geojson').read_text(encoding='utf-8'))
     road = repaired_polygon_union([project_geometry(shape(f['geometry'])) for f in roads['features'] if f['properties'].get('kind') == 'carriageway'])
     zones = repaired_polygon_union([project_geometry(shape(f['geometry'])) for f in official['features']])
-    buildings_data = json.loads((ROOT / 'app/public/plateau_buildings.json').read_text(encoding='utf-8'))
+    buildings_data = json.loads((building_path or ROOT / 'app/public/plateau_buildings.json').read_text(encoding='utf-8'))
     buildings = []
     for row in buildings_data['b']:
         if len(row) >= 7 and len(row) % 2 == 1 and row[0] > 0:
@@ -418,13 +426,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--grid-m', type=float, default=5.0)
     parser.add_argument('--output-dir', type=Path, default=OUT)
+    parser.add_argument('--region', type=Path)
+    parser.add_argument('--input-dir', type=Path, default=OUT)
+    parser.add_argument('--ports', type=Path)
     args = parser.parse_args()
     if not 1 <= args.grid_m <= 10:
         parser.error('grid-m must be between 1 and 10 metres')
     began = time.monotonic()
-    road, official, buildings = load_inputs(OUT)
-    manifest = json.loads((OUT / 'manifest.json').read_text(encoding='utf-8'))
+    manifest = json.loads((args.input_dir / 'manifest.json').read_text(encoding='utf-8'))
     bounds = (manifest['x0'], manifest['z0'], manifest['x0'] + manifest['nx']*manifest['cell_m'], manifest['z0'] + manifest['nz']*manifest['cell_m'])
+    building_path = ROOT/'app/public/plateau_buildings.json'
+    if args.region:
+        region = json.loads(args.region.read_text(encoding='utf-8'))
+        bounds = tuple(region['bounds'][key] for key in ('x0','z0','x1','z1'))
+        building_path = (args.region.parent/region['building_file']).resolve()
+    road, official, buildings = load_inputs(args.input_dir, building_path)
     planner = RoadPlanner(road, official, buildings, bounds, grid_m=args.grid_m)
     print(f'graph: {planner.nxy} horizontal points, {planner.active.sum()} valid 3D nodes, {planner.graph.nnz} directed edges', flush=True)
     spec_path = ROOT / 'SPEC.md'
@@ -440,7 +456,7 @@ def main():
     successful = sum(route['status'] == 'success' for route in routes)
     if not successful:
         routes.append(planner.demonstration())
-    ports_path = OUT / 'road-ports.json'
+    ports_path = args.ports or args.input_dir/'road-ports.json'
     port_batch = {'status': 'MISSING_PORT_INPUT', 'port_count': 0}
     port_routes = []
     if ports_path.exists():
@@ -451,7 +467,9 @@ def main():
                            'independent_validation_required': True})
         routes.extend(port_routes)
         print(f'port pairs: {len(port_routes)} requests, {sum(r["status"] == "success" for r in port_routes)} successful', flush=True)
-    source_paths = [OUT / 'roads.geojson', OUT / 'official-zones.geojson', ROOT / 'app/public/plateau_buildings.json', spec_path]
+    source_paths = [args.input_dir / 'roads.geojson', args.input_dir / 'official-zones.geojson', building_path, spec_path]
+    if args.region:
+        source_paths.append(args.region.resolve())
     if ports_path.exists():
         source_paths.append(ports_path)
     result = {
@@ -462,6 +480,7 @@ def main():
         'port_data_file': 'road-ports.json' if ports_path.exists() else None,
         'port_geometry_file': 'road-ports.geojson' if ports_path.exists() else None,
         'port_batch': port_batch,
+        'region': {'bounds': dict(zip(('x0','z0','x1','z1'),bounds)), 'building_file': str(building_path)},
         'request_source': {'file': 'SPEC.md', 'section': 'yaml kuro', 'scope': 'station coordinates, names, adjacent station pairs and preferred altitudes',
                            'generated_network_used': False,
                            'altitude_policy': 'Independent study layers 60/100/140 m differ from SPEC layers; access uses the nearest valid study layer to requested_altitude_m',
@@ -471,7 +490,7 @@ def main():
         'parameters': {'grid_m': args.grid_m, 'altitudes_m': planner.altitudes, 'horizontal_envelope_m': planner.envelope,
                        'vertical_clearance_m': planner.vertical_clearance, 'upward_cost_multiplier': 1.5, 'max_station_snap_m': 150,
                        'parameter_status': 'UNVERIFIED_DESIGN_ASSUMPTIONS'},
-        'sources': [{'file': str(p.relative_to(ROOT)).replace('\\', '/'), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in source_paths],
+        'sources': [{'file': str(p.resolve().relative_to(ROOT) if p.resolve().is_relative_to(ROOT) else p.resolve()).replace('\\', '/'), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in source_paths],
         'summary': {'station_requests': sum(r['kind'] == 'station_request' for r in routes), 'station_successes': successful,
                     'station_failures': sum(r['kind'] == 'station_request' and r['status'] != 'success' for r in routes),
                     'demonstration_routes': sum(r['kind'] == 'demonstration' and r['status'] == 'success' for r in routes),
@@ -483,7 +502,7 @@ def main():
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / 'road-routes-diagnostics.json').write_text(json.dumps(diagnostics(planner, stations, routes), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    (args.output_dir / 'road-routes.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (args.output_dir / 'road-routes.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     features = []
     for route in routes:
         if route['status'] != 'success':

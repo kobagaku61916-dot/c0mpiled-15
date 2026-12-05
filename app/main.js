@@ -18,6 +18,7 @@ import { toGeoJSON, toKML, toTripsCSV, toDjiWpmlKmz } from './export.js';
 
 const T0 = performance.now();
 const q = new URLSearchParams(location.search);
+const AIRSPACE_BASE = q.get('airspaceData') === 'original' ? './airspace/' : './airspace-expanded/';
 const SHOT = q.get('shot') === '1';
 const NIGHT = q.get('theme') === 'night';
 const FAKE = q.get('fake') === '1';
@@ -147,7 +148,10 @@ const topOnly = [];
 // ---------- PLATEAU ビル ----------
 const attrib = document.getElementById('attrib');
 const perf = { network_ms: Math.round(performance.now() - T0) };
-const plateauUrl = FAKE ? './plateau_buildings.fake.json' : './plateau_buildings.json';
+const useExpandedCity = !FAKE && AIRSPACE_BASE === './airspace-expanded/'
+  && (q.get('net') === 'roads' || q.get('net') === 'airspace' || q.get('airspace') === '1');
+const plateauUrl = FAKE ? './plateau_buildings.fake.json'
+  : useExpandedCity ? `${AIRSPACE_BASE}plateau_buildings.json` : './plateau_buildings.json';
 const tFetch = performance.now();
 const doc = await fetchPlateau(plateauUrl, (got, total) =>
   setLoading(total ? `Loading PLATEAU buildings… ${Math.round((100 * got) / total)}%` : `Loading PLATEAU buildings… ${(got / 1e6).toFixed(1)} MB`),
@@ -157,7 +161,7 @@ let plateau = null;
 if (doc) {
   const tBuild = performance.now();
   // LOD2 を先に読み、読めた建物だけ LOD1 の箱を省く（読めなければ全部 LOD1 で描く）
-  const lod = FAKE ? null : await loadLod2({ night: NIGHT, onProgress: (f) => setLoading(`Loading LOD2 roofs and walls… ${Math.round(f * 100)}%`) });
+  const lod = FAKE || useExpandedCity ? null : await loadLod2({ night: NIGHT, onProgress: (f) => setLoading(`Loading LOD2 roofs and walls… ${Math.round(f * 100)}%`) });
   const lodOk = lod && lod.failed === 0 && lod.buildings > 0;
   if (!lodOk) doc.lod2 = []; // 1つでも読めなければ LOD2 は使わず、全部 LOD1 の箱で描く（穴を空けない）
   plateau = await buildPlateau(doc, { night: NIGHT, onProgress: (f) => setLoading(`Building 3D city… ${Math.round(f * 100)}%`) });
@@ -168,7 +172,7 @@ if (doc) {
   scene.add(plateau.group);
   if (lodOk) { scene.add(lod.group); perf.lod2_buildings = lod.buildings; perf.lod2_triangles = lod.tris; }
   const fake = /FAKE/i.test(doc.source ?? '') || FAKE;
-  attrib.innerHTML = `Buildings: PLATEAU (MLIT) 2025, Shibuya ward (LOD2 within 1 km, LOD1 beyond)${fake ? ' <b class="warn">· FAKE dev data</b>' : ''}`;
+  attrib.innerHTML = `Buildings: PLATEAU (MLIT) 2025, Shibuya ward (${useExpandedCity ? 'expanded LOD1 study area' : 'LOD2 within 1 km, LOD1 beyond'})${fake ? ' <b class="warn">· FAKE dev data</b>' : ''}`;
 } else {
   // フォールバック: SPEC.md の3棟の箱
   for (const b of spec.buildings) {
@@ -672,7 +676,7 @@ async function setAirspace(on) {
   airspaceBtn.setAttribute('aria-pressed', String(on));
   if (on && !airspace) {
     airspaceStatus.textContent = 'メッシュを読み込み中…';
-    airspaceLoading ??= loadAirspace({ scene, night: NIGHT }).then(async a => {
+    airspaceLoading ??= loadAirspace({ scene, base: AIRSPACE_BASE, night: NIGHT }).then(async a => {
       airspace = a;
       airspaceMode.replaceChildren(...a.modes.map(m => new Option(m.id === 'conditional' ? '条件付き候補（市街地を含む）' : '地上管理の仮定比較', m.id)));
       const wantedMode = q.get('airspaceMode');
@@ -779,14 +783,15 @@ const roadsLegacy = document.getElementById('roads-legacy');
 const roadsOutline = document.getElementById('roads-outline');
 const roadsPorts = document.getElementById('roads-ports');
 const roadsPort = document.getElementById('roads-port');
+const roadsSearch = document.getElementById('roads-search');
 const roadsRoute = document.getElementById('roads-route');
 const roadsLimit = document.getElementById('roads-limit');
 const roadsSelection = document.getElementById('roads-selection');
 function refreshRoadSelection(rebuildOptions = false) {
   if (!roadRoutes) return;
-  roadRoutes.setSelection({ portId: roadsPort.value, routeId: roadsRoute.value, limit: Number(roadsLimit.value) });
+  roadRoutes.setSelection({ portId: roadsPort.value, routeId: roadsRoute.value, search: roadsSearch.value, limit: Number(roadsLimit.value) });
   if (rebuildOptions) {
-    roadsRoute.replaceChildren(new Option('まとめて表示', 'all'), ...roadRoutes.matchingRoutes.map(route => new Option(roadRoutes.routeLabel(route), route.id)));
+    roadsRoute.replaceChildren(new Option('まとめて表示', 'all'), ...roadRoutes.matchingRoutes.slice(0, 200).map(route => new Option(roadRoutes.routeLabel(route), route.id)));
     roadsRoute.value = roadRoutes.selection.routeId;
   }
   roadsSelection.innerHTML = roadRoutes.selectionHtml;
@@ -806,7 +811,7 @@ async function setRoads(on) {
   syncRoadsVisibility();
   if (on && !roadRoutes) {
     roadsStatus.textContent = '車道上の経路を読み込み中…';
-    roadRoutesLoading ??= loadRoadRoutes({ scene }).then(result => {
+    roadRoutesLoading ??= loadRoadRoutes({ scene, base: AIRSPACE_BASE }).then(result => {
       roadRoutes = result;
       roadsLegend.innerHTML = result.legendHtml + '<p>赤い建物は既存 SPEC の衝突表示で、この車道候補経路の検証結果ではありません。</p>';
       result.setOutline(roadsOutline.checked);
@@ -826,6 +831,7 @@ roadsLegacy.onchange = syncRoadsVisibility;
 roadsOutline.onchange = () => roadRoutes?.setOutline(roadsOutline.checked);
 roadsPorts.onchange = () => roadRoutes?.setPorts(roadsPorts.checked);
 roadsPort.onchange = () => { roadsRoute.value = 'all'; refreshRoadSelection(true); };
+roadsSearch.oninput = () => { roadsRoute.value = 'all'; refreshRoadSelection(true); };
 roadsRoute.onchange = () => refreshRoadSelection();
 roadsLimit.onchange = () => refreshRoadSelection();
 let roadsPointerStart = null;

@@ -113,6 +113,21 @@ class RoadPlannerTests(unittest.TestCase):
         self.assertFalse(planner.segment_valid([40, 60, 0], [60, 60, 0]))
         self.assertTrue(planner.segment_valid([40, 100, 0], [60, 100, 0]))
 
+    def test_shared_segment_validation_cache_keeps_reverse_geometry_identical(self):
+        planner = self.planner()
+        a, b = self.node(planner, 0, 0, 100), self.node(planner, 20, 0, 100)
+        original = planner.segment_valid
+        checks = []
+        def tracked(start, end):
+            checks.append((start, end))
+            return original(start, end)
+        planner.segment_valid = tracked
+        forward = planner.route_from_path({}, [a, b])
+        backward = planner.route_from_path({}, [b, a])
+        self.assertEqual(len(checks), 1)
+        self.assertEqual(forward['points'], backward['points'][::-1])
+        self.assertEqual(forward['length_m'], backward['length_m'])
+
 
 if __name__ == '__main__':
     unittest.main()
