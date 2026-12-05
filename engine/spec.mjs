@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
-const REQUIRED = ['layers', 'safety', 'stations', 'lines', 'buildings', 'no_fly', 'service', 'chaos'];
+const REQUIRED = ['layers', 'safety', 'buildings', 'no_fly', 'service', 'chaos'];
 
 export class SpecError extends Error {}
 
@@ -18,12 +18,6 @@ export function loadSpec(path = new URL('../SPEC.md', import.meta.url)) {
   }
   for (const key of REQUIRED) {
     if (spec?.[key] == null) throw new SpecError(`yaml kuro に ${key} がありません`);
-  }
-  for (const [id, line] of Object.entries(spec.lines)) {
-    if (!(line.layer in spec.layers)) throw new SpecError(`路線 ${id} のレイヤー ${line.layer} が layers にありません`);
-    for (const st of line.stations) {
-      if (!(st in spec.stations)) throw new SpecError(`路線 ${id} の駅 ${st} が stations にありません`);
-    }
   }
   return spec;
 }

@@ -1,13 +1,13 @@
-// OD モードのビルド（gakuさん）: SPEC.md + 空路グラフ → app/public/network.json
-// 使い方: KURO_MODE=od node engine/build.mjs   （工場ラインなら KURO_MODE=od npm run factory）
+// ビルド（gakuさん）: SPEC.md + 空路グラフ → app/public/network.json
+// 使い方: node engine/build.mjs（npm run build）。工場ラインは npm run factory
 // 空路グラフは app/public/airways.json（てったさんの出力）。無ければこちらで作り、airways.sample.json に書き出す:
 //   既定は、てったさんの車道上空の経路（app/public/airspace-expanded/road-routes.json）から変換したグラフ（KURO_GRAPH=roads）。
 //   KURO_GRAPH=radial で放射 + 環状（半径 4km）、KURO_GRAPH=grid で碁盤目（同じ範囲・500m 間隔）。
 //   車道のグラフは 60m / 100m / 140m の3層（road-route-altitudes.json と road-route-ramps.json があるとき。KURO_LAYERS=1 で 100m の1層だけ）。
 //   発着点はすべて 100m にあり、東向きの便は 60m、西向きの便は 140m へ斜めに移って巡航する。密度は ROADS_* の値を使う。
 // 禁止区域: SPEC の no_fly に加えて、app/public/airspace/manifest.json（てったさんの空域メッシュ）の施設周辺の円を
-//           OD モードにだけ足す。足した区域は network.json の no_fly に書き、物理ゲートも同じ区域を検査する。
-//           4 路線のモードと SPEC.md には反映しない。円は未検証の概略（代表点 + 仮定の半径）。
+//           足す（KURO_GRAPH=radial / grid のとき）。足した区域は network.json の no_fly に書き、物理ゲートも同じ区域を検査する。
+//           SPEC.md には反映しない。円は未検証の概略（代表点 + 仮定の半径）。
 // 密度: 平常時は同時 NORMAL_CONCURRENT 機。SPEC の chaos.rush_hour_drones があれば、そのぶん同時機体数を足す。
 //       SPEC に od: { concurrent, horizon_s, min_trip_m } があればそちらを使う（無くてもよい）。
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -82,7 +82,7 @@ const cancelled = plan.trips.length - kept.trips.length;
 
 // 色分け用の「路線」= 水平に飛ぶ高度ごとに1本（線路は持たない。空路そのものは graph を見る）
 const alts = [...new Set(kept.trips.map((t) => Number(t.line.slice(1))))].sort((a, b) => a - b);
-const lines = alts.map((alt, i) => ({ id: `L${alt}`, name: `${alt}m layer`, color: COLORS[i % COLORS.length], operator: 'OD', layer: null, stations: [], tracks: { down: [], up: [] } }));
+const lines = alts.map((alt, i) => ({ id: `L${alt}`, name: `${alt}m layer`, color: COLORS[i % COLORS.length], operator: 'OD', layer: null, altitude_m: alt, stations: [], tracks: { down: [], up: [] } }));
 
 const network = {
   spec_hash: createHash('sha1').update(readFileSync(specPath)).digest('hex'),

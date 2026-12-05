@@ -177,13 +177,13 @@ async function captureShots() {
 const PROMPT = `You are a strict reviewer of a 3D drone-airspace visualization called KURO (Shibuya, Tokyo).
 You get three screenshots of the same scene at simulation time t=120s: 1) top-down view, 2) isometric view, 3) street-level view near Shibuya.
 
-Scene facts: drone "lines" fly straight segments between stations, climbing/descending vertically at stations.
-Express layers: line G (orange, #FF9500) cruises at 100 m, line F (brown, #9C5E31) at 140 m; local lines T (red) and H (grey) at 60 m.
-Tall buildings near Shibuya (Scramble Square 230 m, Hikarie 183 m, Cerulean Tower 184 m) must be routed around, and there is a circular no-fly zone (Meiji Shrine / Yoyogi Park) north-west of Shibuya. Line G runs through onto line T at Shibuya (through service).
+Scene facts: drones fly port-to-port along fixed airways above the road network, on three altitude layers.
+Eastbound drones cruise at 60 m, westbound drones at 140 m; ports and short hops are at 100 m, and drones change layers on gentle road-following ramps.
+Tall buildings near Shibuya (Scramble Square 230 m, Hikarie 183 m, Cerulean Tower 184 m) must be routed around, and there is a circular no-fly zone (Meiji Shrine / Yoyogi Park) north-west of Shibuya.
 
 Score each item as an integer 0-10. Be strict: 7 means "clearly acceptable for a live demo", below 7 means a judge would notice a problem or cannot verify the claim from the images. If an element is not visible at all, score it 3 or lower.
 - building_clearance: routes visibly clear the buildings (they go around them, not through them) and stay outside the no-fly zone.
-- crossing_visible: the 100 m (G, orange) and 140 m (F) express layers visibly cross at different heights near Shibuya, and the G->T through service is perceivable.
+- crossing_visible: drones on the 60 m and 140 m layers are visibly at different heights where their paths cross.
 - ui_readable: legend / log / dashboard text is legible at 1280x720 demo size (size, contrast, not overlapping the scene's key content).
 
 Return ONLY a JSON object, no prose, no code fences:

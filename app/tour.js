@@ -20,7 +20,7 @@ function intersection(a, b, c, d) {
 function crossingOf(network) {
   const g = network.lines?.find((line) => line.id === 'G');
   const f = network.lines?.find((line) => line.id === 'F');
-  if (!g || !f) throw new Error('Tour requires G and F in network.lines');
+  if (!g || !f) return [0, 0]; // no fixed lines in the network (road-airway mode): centre the tour on Shibuya Station
   const points = [];
   for (const ga of Object.values(g.tracks ?? {})) for (const fa of Object.values(f.tracks ?? {})) {
     for (let i = 1; i < ga.length; i++) for (let j = 1; j < fa.length; j++) {

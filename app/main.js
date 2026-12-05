@@ -300,6 +300,7 @@ for (const l of network.lines) {
   }
   // 路線と高度のラベル（down の一番長い区間の中ほど）
   const tr = l.tracks.down;
+  if (!tr || tr.length < 2) continue; // 経路を持たない路線（高度ごとの色分け用）はラベルを出さない
   let bi = 1, bl = 0;
   for (let i = 1; i < tr.length; i++) {
     const d = Math.hypot(tr[i][0] - tr[i - 1][0], tr[i][2] - tr[i - 1][2]);
