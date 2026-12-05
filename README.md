@@ -1,83 +1,78 @@
-# KŪRO 空路 — Event-driven timetable compiler for fixed, subway-grade drone airspaces
+# KŪRO 空路
 
-Tokyo's subway runs thousands of trains a day with zero collisions. It does this with fixed tracks, grade-separated crossings, through-service between operators, block signalling and a timetable. When something happens, the tracks do not change. Only the timetable does.
+**Event-driven timetable planning for fixed drone corridors.**
 
-KŪRO brings that model to urban drone traffic. The airspace (lines, altitude layers, crossings) is verified once and then frozen. When a disaster, a big event or a demand spike hits, KŪRO recompiles **only the timetable** (headways, departures, extra or cancelled trips) and ships a new, verified schedule within minutes.
+KŪRO explores how the operating principles of a metro network—fixed routes, shared sections and coordinated departures—can support urban drone traffic. The prototype generates a timetable, checks its modeled constraints and repairs scheduling conflicts.
 
-Built at c0mpiled-15 (Shibuya, 2026-12-05) by 優矢, gaku and てった. Target RFS: **AI for Local Governments**. City governments (B2G) and UTM operators (B2B) are the buyers. We do not run deliveries ourselves.
+Built at c0mpiled-15 in Shibuya by 優矢, gaku and てった.
 
-The current five-stage business story and its evidence are in [PITCH.md](./PITCH.md).
+[3D viewer](#open-the-3d-viewer) · [Video](app/public/videos/README.md) · [Factory demo](docs/development.md#factory-demo) · [Data catalog](docs/data.md) · [Business story](PITCH.md)
 
-## Current road-airspace study
+## Open the 3D viewer
 
-The latest Shibuya study covers 54.75 km² on a 25 m airspace grid and proposes 120 demand-proxy port sites. The 3D road-overhead planner produced 4,971 connected routes from 7,140 unordered port pairs; all 4,971 passed an independent continuous-geometry audit. Existing 40 port IDs and coordinates are preserved. These are planning candidates, not approved flights or verified landing sites.
+Requires **Node.js 22+**. The published study data and display model are included in the repository.
 
-Run `npm run dev` and open `http://localhost:5173/?net=roads` to inspect the latest routes. The standalone, offline [Claude Artifact HTML](./app/public/airspace-expanded/kuro-claude-artifact.html) includes the 60/100/140 m mesh, ports and routes. See [expanded data and validation](./app/public/airspace-expanded/README.md) for inputs and caveats. Add `&airspaceData=original` to the viewer URL to compare the earlier 40-port study.
-
-For a video of the latest road study, use the viewer's road mode and select a route such as `RAMP140-P01-P03` to show a road-following climb and descent. The 8-station G/F/T/H network generated from `SPEC.md` is a separate factory demo with assumed station positions. `airspace-expanded` routes are planning candidates in the viewer; the timetable engine does not yet ingest them. The factory demo remains reproducible with `npm run build`, `npm test`, and `npm run demo` (the visual gate reports SKIP when its API key is unavailable).
-
-## How it works: a factory, not an app
-
-A human edits one file, `SPEC.md`. The factory does the rest.
-
-```
-SPEC.md ──▶ generate ──▶ physics gate ──▶ visual gate ──▶ SHIP
-              ▲              │ FAIL            │ FAIL
-              └── feedback.md ◀─────────────────┘   (up to 3 runs)
+```sh
+npm ci
+npm run dev
 ```
 
-1. **Generate** (`engine/`): builds routes and a timetable from the SPEC. Routes detour around buildings and no-fly zones on fixed altitude layers. The timetable adds slack so the slowest drone in a ±30% gust still arrives on time.
-2. **Physics gate** (`factory/physics_gate.mjs`): samples every drone position over time and checks every pair. It finds near misses (under 50 m horizontal *and* under 30 m vertical), building clearance under 30 m, no-fly zone entries and layer drift. It needs no AI and is deterministic.
-3. **Visual gate** (`factory/visual_judge.mjs`): renders the 3D scene from three cameras with Playwright, and a vision model scores whether the crossings and clearances are visible and the UI is readable.
-4. **Self-repair** (`factory/generate.sh`): on FAIL, the top violations and their hints go into `feedback.md`. A generator agent (`claude -p`) fixes `engine/overrides.json`. It may change the timetable, never the airspace, never the SPEC and never the gates. Without the agent, a deterministic repair lengthens the headway.
-5. Every step is logged as one line in `factory/logs/timeline.log`, which the dashboard streams live.
+Open **http://localhost:5173/?net=roads&airspaceData=expanded** in Chrome or Edge.
 
-Same SPEC + same seed means the same result, every time.
+In **経路の高度**, select **斜め昇降 → 140 m 巡航**, then search for **RAMP140-P01-P03** to inspect a road-following climb from 100 m to 140 m and descent to 100 m. These heights use the study's assumed ground plane.
 
-## The demo (reproducible)
+- [Watch the 48-second video](app/public/videos/shibuya-road-routes.mp4) or open `http://localhost:5173/videos/shibuya-road-routes.mp4` with the server running.
+- [Download the standalone HTML](app/public/airspace-expanded/kuro-claude-artifact.html) and open it locally to explore the airspace mesh and six route modes offline.
+- [Use the Matrice 400 display model](app/public/models/README.md), converted from DJI's official STEP geometry.
 
-```bash
-npm install
-npm run demo:reset      # rush line commented out, overrides cleared, timeline empty
-npm run demo            # normal day: run-1 PASS → SHIP
+## Two working parts
+
+| Part | Input / output | Current scope |
+| --- | --- | --- |
+| **Shibuya road study** | PLATEAU and reference-zone data → `app/public/airspace-expanded/` | Port candidates, road-overhead routes, altitude alternatives and geometry audits |
+| **Timetable factory** | `SPEC.md` + `engine/overrides.json` → `app/public/network.json` | An 8-station, 4-line demo with timetable generation, conflict checks and repair |
+
+**The road study is not yet an input to the timetable engine.** Use `airspace-expanded` for the latest road-route video; use the SPEC network for the scheduling demo.
+
+The road study covers a 54.75 km² analysis grid and 120 candidate sites:
+
+| Route family | Successful candidates |
+| --- | ---: |
+| Primary port-pair routes | 4,971 of 7,140 pairs |
+| Fixed altitude: 60 / 100 / 140 m | 4,570 / 4,965 / 4,971 |
+| Sloped transitions: 60 / 140 m cruise | 2,138 / 2,310 |
+
+Alternative families overlap; these counts are not simultaneous flight capacity. The audits check the geometry under stated assumptions. Terrain-relative altitude, aircraft dynamics, landing connections and flight authorization remain unverified. See the [data catalog and audit boundaries](docs/data.md).
+
+## Run the factory demo
+
+```sh
+npm run build
+npm test
+npm run physics
+npm run demo
 ```
 
-Now uncomment `rush_hour_drones: 50` in `SPEC.md` and run `npm run demo` again:
+The factory uses Bash; on Windows, `npm run demo` selects Git for Windows' Bash. The visual gate needs `ANTHROPIC_API_KEY` and reports **SKIP** without it. A run with SKIP is not fully visually verified. See [setup, commands and the rush-hour scenario](docs/development.md).
 
-```
-run-1 generate built 89 trips · 78 drones · headway 120s (SPEC)
-run-1 physics FAIL 6 violations          ← trailing drones catch up in a gust
-run-1 feedback sent back to generator: near_miss×6
-run-2 repair headway 120s → 180s to clear 6 near misses (timetable only, airspace unchanged)
-run-2 physics PASS 0 violations
-run-2 SHIP headway 180s
+```text
+SPEC + overrides → routes and timetable → physics / visual checks → output
+                         ↑                       │
+                         └──── repair on FAIL ───┘
 ```
 
-`npm run demo` uses the deterministic repair so every take is identical. `npm run factory` (`KURO_GEN=claude`) lets the Claude agent do the repair instead.
+## Repository guide
 
-## Run it
+| Location | Purpose |
+| --- | --- |
+| [docs/](docs/README.md) | Architecture, setup, data catalog and contribution notes |
+| [SPEC.md](SPEC.md) | Machine-readable factory demo input |
+| [PITCH.md](PITCH.md) | Business story, evidence and open assumptions |
+| [engine/](engine/) | Route, trajectory and timetable calculations |
+| [factory/](factory/) | Generation, verification and repair loop |
+| [app/](app/) | Vite + Three.js viewer |
+| [app/scripts/](app/scripts/) | Data generation, audits, export and recording tools |
+| [app/public/](app/public/) | Published datasets, model and video |
+| [tests/](tests/) | Core contract and behavior tests |
 
-```bash
-npm run build     # SPEC.md → app/public/network.json
-npm test          # node --test
-npm run factory   # the full loop
-npm run dev       # 3D viewer + control dashboard (http://localhost:5173/?cam=iso)
-```
-
-Node 22+. The visual gate needs `ANTHROPIC_API_KEY`. Without it, the visual gate reports SKIP and the factory still runs.
-
-## Repository
-
-| Path | What | Owner |
-|---|---|---|
-| `SPEC.md` | The only human input (machines read only the `yaml kuro` block) | 優矢 |
-| `engine/` | SPEC loader, router, trajectory (`positionAt`), timetable, `network.json` | gaku |
-| `factory/` | Orchestrator, generator, feedback and repair (優矢) · physics gate (gaku) · visual gate (てった) | all |
-| `tests/` | Verification tests generated from the SPEC | gaku |
-| `app/` | Vite + Three.js viewer: PLATEAU 3D buildings of Shibuya, lines, drones, timeline | てった |
-
-Coordinates are metres from Shibuya Station (x = east, z = north, y = altitude). Express layers fly at 100 m and 140 m, local lines at 60 m, all under the 150 m limit of Japan's Civil Aeronautics Act. 3D building data comes from Project PLATEAU (MLIT).
-
-## Not in scope today
-
-Real-time re-planning after a drone failure, live map ingestion, authentication and hosting.
+The prototype's clearances, separations and slopes are model assumptions, not regulatory minima or proof of operational safety. Source data and model attribution stay with their published artifacts.

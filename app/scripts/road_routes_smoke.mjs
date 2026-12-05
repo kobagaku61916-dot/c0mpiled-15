@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 // Run with the Vite viewer on localhost:5173.
+const screenshots = new URL('../../factory/logs/screenshots/', import.meta.url);
+await mkdir(screenshots, { recursive: true });
+const screenshotPath = name => fileURLToPath(new URL(name, screenshots));
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -66,7 +71,7 @@ try {
     await page.selectOption('#roads-route', rampState.example.id);
     assert.match(await page.locator('#roads-selection').textContent(), /10.0%/);
     await page.click('#roads-focus');
-    await page.screenshot({ path: 'app/road-routes-ramp.png' });
+    await page.screenshot({ path: screenshotPath('road-routes-ramp.png') });
     await page.fill('#roads-search', '');
     await page.selectOption('#roads-altitude', 'primary');
     await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === 'primary');
@@ -115,7 +120,7 @@ try {
   await page.click('#roadsbtn');
   await page.selectOption('#roads-limit', '50');
   await page.click('#roads-focus');
-  await page.screenshot({ path: 'app/road-routes-smoke.png' });
+  await page.screenshot({ path: screenshotPath('road-routes-smoke.png') });
   if (state.portCount) {
     const point = await page.evaluate(() => {
       const debug = window.__kuroDebug;
@@ -132,7 +137,7 @@ try {
       await page.selectOption('#roads-port', selected.from_port);
       await page.selectOption('#roads-route', selected.id);
       await page.click('#roads-focus');
-      await page.screenshot({ path: 'app/road-routes-selected.png' });
+      await page.screenshot({ path: screenshotPath('road-routes-selected.png') });
     }
   }
   assert.deepEqual(errors, []);
