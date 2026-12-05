@@ -7,9 +7,10 @@
 // ダイヤの読み方（手書きの network.json と同じ）:
 //   arr = 屋上に着地した時刻
 //   dep = 巡航高度に達して水平移動を始める時刻（その直前に VERTICAL_SPEED_MPS で上昇する）
-//   駅間 = 水平移動 → 次の停車点の真上で待機 → 降下して arr に着地
+//   駅間 = 水平移動 → 次の停車点に着いたらすぐ降下 → 屋上で arr を待つ（空中では待たない）
 // 突風は「区間ごとの巡航速度の ±speed_var のぶれ」。seed・便 ID・区間番号だけで決まるので、
-// どの順番で何度呼んでも同じ結果になる。ダイヤより遅くはならず、速い機体は停車点の真上で待つ。
+// どの順番で何度呼んでも同じ結果になる。ダイヤより遅くはならず、速い機体は早く着地して屋上で待つ。
+// つまり arr は「遅くともこの時刻には屋上にいる」時刻で、空中待機（ホバリング）は 0 秒。
 
 export const VERTICAL_SPEED_MPS = 5; // 昇降の速さ。SPEC には無く、手書きダイヤからの逆算
 export const ROOF_DWELL_S = 20; // 屋上での停車時間。同上（ダイヤを作る側が使う）
@@ -135,9 +136,8 @@ export function positionAt(network, trip, t) {
       const b = leg.verts[k];
       return { x: a[0] + (b[0] - a[0]) * u, y: alt, z: a[2] + (b[2] - a[2]) * u };
     }
-    // 次の停車点の真上で待機してから降下
-    const y = t <= leg.descendAt ? alt : Math.max(next.roof, alt - (t - leg.descendAt) * VERTICAL_SPEED_MPS);
-    return { x: next.x, y, z: next.z };
+    // 次の停車点に着いたらすぐ降下し、屋上で arr を待つ
+    return { x: next.x, y: Math.max(next.roof, alt - (t - leg.cruiseEnd) * VERTICAL_SPEED_MPS), z: next.z };
   }
   return null;
 }

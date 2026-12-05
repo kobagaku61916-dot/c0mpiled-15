@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadSpec } from '../engine/spec.mjs';
 import { positionAt, tripSpan, gustSpeed, VERTICAL_SPEED_MPS } from '../engine/trajectory.mjs';
+import { flightStats } from '../engine/metrics.mjs';
 
 // 手書きの経路・便に SPEC の駅を足した network（build.mjs の出力に左右されないようにする）
 function loadNetwork() {
@@ -61,7 +62,8 @@ test('駅では垂直にだけ動き、駅間は巡航高度で動く', () => {
       const dh = Math.hypot(p.x - prev.x, p.z - prev.z);
       const dv = Math.abs(p.y - prev.y);
       if (dh > 1e-9) {
-        near(p.y, alt, 1e-9, `${trip.id} t=${t} 水平移動中の高度`);
+        // 着いた瞬間に降り始めるので、刻みの中で降りたぶん（0.5 秒ぶん）だけは許す
+        near(p.y, alt, VERTICAL_SPEED_MPS * 0.5 + 1e-9, `${trip.id} t=${t} 水平移動中の高度`);
         near(prev.y, alt, 1e-9, `${trip.id} t=${t} 水平移動を始める高度`);
         assert.ok(dh <= 15 * 1.3 * 0.5 + 1e-6, `${trip.id} t=${t} 速すぎる: ${dh * 2} m/s`);
       }
@@ -80,6 +82,19 @@ test('G 線の下りはビルを迂回する通過点を通る', () => {
     best = Math.min(best, Math.hypot(p.x - wx, p.z - wz));
   }
   assert.ok(best < 2, `通過点から ${best}m 離れている`);
+});
+
+test('早着した機体は上空で待たず、すぐ降りて屋上で arr を待つ（空中待機 0 秒）', () => {
+  assert.equal(flightStats(net).hover_s, 0);
+  // 速い機体は arr より前に屋上へ降りている
+  let early = 0;
+  for (const trip of net.trips) {
+    for (let i = 1; i < trip.stops.length; i++) {
+      const st = station(trip.stops[i].station);
+      if (positionAt(net, trip, trip.stops[i].arr - 5).y === st.roof_m) early++;
+    }
+  }
+  assert.ok(early > 0, '早着して屋上で待つ便がある');
 });
 
 test('突風は ±30% の範囲で、ダイヤより遅れない', () => {

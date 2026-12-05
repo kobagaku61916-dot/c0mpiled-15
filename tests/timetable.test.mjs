@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadSpec } from '../engine/spec.mjs';
-import { makeTrips, THROUGH_TRANSFER_S } from '../engine/timetable.mjs';
+import { planTimetable, THROUGH_TRANSFER_S } from '../engine/timetable.mjs';
+import { flightStats } from '../engine/metrics.mjs';
 import { checkPhysics } from '../engine/physics.mjs';
 import { positionAt } from '../engine/trajectory.mjs';
 
@@ -17,8 +18,8 @@ function build({ rush, headway } = {}) {
   const overrides = headway ? { headway_s: headway } : {};
   const stations = Object.entries(spec.stations).map(([id, s]) => ({ id, name: s.name, pos: s.pos, roof_m: s.roof_m }));
   const lines = structuredClone(hw.lines).map((l) => ({ ...l, stations: spec.lines[l.id].stations, altitude_m: spec.layers[spec.lines[l.id].layer] }));
-  const net = { stations, lines, overrides, trips: makeTrips(spec, { stations, lines }, overrides) };
-  return { spec, net };
+  const plan = planTimetable(spec, { stations, lines }, overrides);
+  return { spec, plan, net: { stations, lines, overrides, trips: plan.trips } };
 }
 const onTrack = (net, line, direction) => net.trips.filter((t) => t.line === line && t.direction === direction);
 
@@ -89,20 +90,55 @@ test('ラッシュ 50 機を足すと near_miss で FAIL し、hint は headway_
   assert.ok(r.stats.suggested_headway_s > 120);
 });
 
-test('修復: headway_s を延ばすと PASS（hint の値でも、fallback の 180 秒でも）', () => {
+test('修復: overrides に headway_s が書かれると予約方式になり、必ず PASS する', () => {
+  assert.equal(build({ rush: 50 }).plan.stats.mode, 'naive');
   const bad = build({ rush: 50 });
   const suggested = checkPhysics(bad.net, bad.spec).stats.suggested_headway_s;
-  for (const headway of [suggested, 180]) {
-    const { spec, net } = build({ rush: 50, headway });
+  // fallback の 180 秒でも、hint の値でも、延ばし足りない 60 秒でも通る（足りないぶんは地上で待たせる）
+  for (const headway of [60, 180, suggested]) {
+    const { spec, net, plan } = build({ rush: 50, headway });
+    assert.equal(plan.stats.mode, 'reserved');
     const r = checkPhysics(net, spec);
     assert.equal(r.status, 'PASS', `headway_s ${headway}: ${JSON.stringify(r.violations[0])}`);
     assert.equal(r.stats.headway_s, headway);
+    assert.equal(flightStats(net).hover_s, 0, '空中待機 0 秒');
+    assert.equal(new Set(net.trips.map((t) => t.drone)).size, 78, '便は減らさない');
+  }
+});
+
+test('予約方式: 同じ線路の発車間隔は「追いつかない間隔」以上で、待つのは始発の屋上だけ', () => {
+  const { net, plan } = build({ rush: 50, headway: 180 });
+  assert.ok(plan.stats.ground_wait_total_s > 0);
+  for (const l of net.lines) {
+    for (const dir of ['down', 'up']) {
+      const list = onTrack(net, l.id, dir);
+      const gap = plan.stats.min_gap_s[`${l.id}|${dir}`];
+      for (let k = 1; k < list.length; k++) {
+        assert.ok(list[k].stops[0].arr - list[k - 1].stops[0].arr >= gap, `${l.id} ${dir} ${k}`);
+        // 途中駅の停車時間はどの便も同じ = 途中では待たせていない
+        assert.deepEqual(list[k].stops.map((s) => s.dep - s.arr), list[0].stops.map((s) => s.dep - s.arr));
+      }
+    }
+  }
+});
+
+test('高密度: 200 機・400 機でも予約方式は PASS し、ダイヤ生成と検査で 1 秒以内', () => {
+  for (const rush of [170, 370]) {
+    const t0 = performance.now();
+    const { spec, net, plan } = build({ rush, headway: 180 });
+    const r = checkPhysics(net, spec);
+    const ms = performance.now() - t0;
+    assert.equal(r.status, 'PASS', `${rush}: ${JSON.stringify(r.violations[0])}`);
+    assert.equal(plan.stats.drones, rush + 28);
+    assert.ok(ms < 1000, `${rush} 機で ${Math.round(ms)}ms`);
   }
 });
 
 test('同じ SPEC と overrides なら、ダイヤも検査結果も毎回同じ', () => {
-  const a = build({ rush: 50 });
-  const b = build({ rush: 50 });
-  assert.deepEqual(a.net.trips, b.net.trips);
-  assert.deepEqual(checkPhysics(a.net, a.spec), checkPhysics(b.net, b.spec));
+  for (const opt of [{ rush: 50 }, { rush: 50, headway: 180 }]) {
+    const a = build(opt);
+    const b = build(opt);
+    assert.deepEqual(a.net.trips, b.net.trips);
+    assert.deepEqual(checkPhysics(a.net, a.spec), checkPhysics(b.net, b.spec));
+  }
 });
