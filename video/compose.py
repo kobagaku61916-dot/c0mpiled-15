@@ -1,5 +1,5 @@
 # 90秒の動画を1本につなぐ（優矢）
-# 使い方: python3 video/compose.py   →  video/out/kuro_demo.mp4
+# 使い方: python3 video/compose.py   →  video/out/skyrail_demo.mp4
 # 3D カットは video/render_all.sh で先に書き出しておく。文字・図・ターミナルの場面はここで Pillow で描く。
 import os, shutil, subprocess, math
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -574,7 +574,7 @@ if __name__ == '__main__':
     segs.append(segment('12_end', end_card_frames(1), 5, image='still', fade=0.6))
     lst = os.path.join(TMP, 'list.txt')
     open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
-    final = os.path.join(OUT, 'kuro_demo.mp4')
+    final = os.path.join(OUT, 'skyrail_demo.mp4')
     silent = os.path.join(TMP, 'silent.mp4')
     run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent])
     add_sound(silent, final, V)

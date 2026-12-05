@@ -1,8 +1,10 @@
-# KŪRO 空路 — Event-driven timetable compiler for fixed, subway-grade drone airspaces
+# SKYRAIL — Event-driven timetable compiler for fixed, subway-grade drone airspaces
+
+> Codename during the hackathon: KŪRO (空路, "sky road"). The repository, file names and environment variables (`KURO_GEN`) still use `kuro`.
 
 Tokyo's subway runs thousands of trains a day with zero collisions. It does this with fixed tracks, grade-separated crossings, through-service between operators, block signalling and a timetable. When something happens, the tracks do not change. Only the timetable does.
 
-KŪRO brings that model to urban drone traffic. The airspace (lines, altitude layers, crossings) is verified once and then frozen. When a disaster, a big event or a demand spike hits, KŪRO recompiles **only the timetable** (headways, departures, extra or cancelled trips) and ships a new, verified schedule within minutes.
+SKYRAIL brings that model to urban drone traffic. The airspace (lines, altitude layers, crossings) is verified once and then frozen. When a disaster, a big event or a demand spike hits, SKYRAIL recompiles **only the timetable** (headways, departures, extra or cancelled trips) and ships a new, verified schedule within minutes.
 
 Built at c0mpiled-15 (Shibuya, 2026-12-05) by 優矢, gaku and てった. Target RFS: **AI for Local Governments**. City governments (B2G) and UTM operators (B2B) are the buyers. We do not run deliveries ourselves.
 

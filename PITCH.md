@@ -1,9 +1,9 @@
-# KŪRO の筋書き（5段）
+# SKYRAIL（コードネーム KŪRO）の筋書き（5段）
 
-1. **もう始まっている。** 2025年3月、国の事業で秩父エリア150kmと浜松市30kmのドローン航路が開通し、商用利用が始まった。KŪROは、この既存の航路で使える運航ダイヤの再編成から始め、都市への展開を目指す。([経済産業省](https://www.meti.go.jp/policy/mono_info_service/digital_architecture/uaslines.html))
+1. **もう始まっている。** 2025年3月、国の事業で秩父エリア150kmと浜松市30kmのドローン航路が開通し、商用利用が始まった。SKYRAILは、この既存の航路で使える運航ダイヤの再編成から始め、都市への展開を目指す。([経済産業省](https://www.meti.go.jp/policy/mono_info_service/digital_architecture/uaslines.html))
 2. **都市では、需要と使える空間がぶつかる。** 日本の宅配便は2025年度に51億6178万個だった。一方、渋谷区の配送個数とドローンに置き換えられる割合は、まだ確認できていない。渋谷のデモでは車道上空を候補に、建物と規制区域を考慮した固定航路を探索する。([国土交通省](https://www.mlit.go.jp/report/press/jidosha04_hh_000371.html)) 渋谷での実運航は、機体・操縦者・経路の個別審査と安全対策が前提になる。([国土交通省](https://www.mlit.go.jp/koku/koku_fr10_000042.html))
-3. **詰まるのは、航路を使う順番と時刻だ。** 航路を固定しても、風・祭り・災害・離着陸地点の閉鎖・一時的な規制・ラッシュが起きれば、運航可能な便と区画の予約を見直す必要がある。国の航路仕様も区画と時間スロットで運航を管理する。KŪROは「許可済み航路を変えずに、変更可能な運航ダイヤを再計算する」という課題を狙う。([IPA ドローン航路運航ガイドライン](https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009q0p-att/guidelines-on-the-uas-operations-in-uaslines.pdf)、[同 附属書1](https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009pzx-att/annex-1-uaslines-architecture-and-specifications-including-landing-sites-and-systems.pdf))
-4. **KŪRO がやること。** 運航担当者がイベントを1行で入力すると、ダイヤを生成し、全機の組み合わせを決定論的な物理ゲートで検査する。違反時は時刻や間隔を修正して再検査し、合格した結果を出力する。現在のデモには経路・時刻表の生成と物理ゲートがある。GeoJSON、DJI WPML/KMZ、飛行計画通報の準備用CSVは**試作出力**であり、FlightHub 2／Matrice 400への取り込みやDIPSへの提出は未検証。([DJI WPML仕様](https://developer.dji.com/doc/cloud-api-tutorial/en/api-reference/dji-wpml/overview.html)、[DIPS操作案内](https://www.ossportal.dips.mlit.go.jp/portal/manual?lang=ja))
+3. **詰まるのは、航路を使う順番と時刻だ。** 航路を固定しても、風・祭り・災害・離着陸地点の閉鎖・一時的な規制・ラッシュが起きれば、運航可能な便と区画の予約を見直す必要がある。国の航路仕様も区画と時間スロットで運航を管理する。SKYRAILは「許可済み航路を変えずに、変更可能な運航ダイヤを再計算する」という課題を狙う。([IPA ドローン航路運航ガイドライン](https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009q0p-att/guidelines-on-the-uas-operations-in-uaslines.pdf)、[同 附属書1](https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009pzx-att/annex-1-uaslines-architecture-and-specifications-including-landing-sites-and-systems.pdf))
+4. **SKYRAIL がやること。** 運航担当者がイベントを1行で入力すると、ダイヤを生成し、全機の組み合わせを決定論的な物理ゲートで検査する。違反時は時刻や間隔を修正して再検査し、合格した結果を出力する。現在のデモには経路・時刻表の生成と物理ゲートがある。GeoJSON、DJI WPML/KMZ、飛行計画通報の準備用CSVは**試作出力**であり、FlightHub 2／Matrice 400への取り込みやDIPSへの提出は未検証。([DJI WPML仕様](https://developer.dji.com/doc/cloud-api-tutorial/en/api-reference/dji-wpml/overview.html)、[DIPS操作案内](https://www.ossportal.dips.mlit.go.jp/portal/manual?lang=ja))
 5. **明日からの事業。** 最初の顧客候補は[グリッドスカイウェイ](https://www.gridskyway.com/)のような航路運営者とUTM事業者。自治体の災害対応も用途候補とする。航路網ごとの月額とイベントごとの再計算を料金仮説として、秩父・浜松の既存航路を題材に平日・週末・悪天候の3つのダイヤを作り、運営者へのヒアリングで時間短縮と必要な連携形式を測る。（事業仮説）
 
 ## 数字と製品表現の確認事項

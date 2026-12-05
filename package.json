@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "KŪRO — a factory that turns SPEC.md into verified drone airspace and timetables",
+  "description": "SKYRAIL — a factory that turns SPEC.md into verified drone airspace and timetables",
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node engine/build.mjs",
