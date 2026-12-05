@@ -4,10 +4,11 @@
 // positionAt で全便を DT 秒刻みにサンプリングし、次の4つを総当たりで調べる。
 //   near_miss … 2機が水平 min_separation_m 未満かつ垂直 min_vertical_m 未満（2機とも駅構内なら対象外）
 //   building  … ビルの外周から building_clearance_m 未満、かつ屋上 + building_clearance_m より低い
-//   no_fly    … SPEC の no_fly（イベントで足される通行止めの円）の内側。高度によらず違反
+//   no_fly    … SPEC の no_fly（飛行禁止区域。円か多角形）の内側。高度によらず違反
 //   layer     … 駅構内の外で、高度が路線のレイヤーから LAYER_TOLERANCE_M を超えてずれている
 // 違反は「同じ相手との一続きの出来事」を1件にまとめ、最も危なかった瞬間を記録する。
 import { positionAt, tripSpan } from './trajectory.mjs';
+import { zoneShape, pointInPolygon, distToPolygonEdge } from './nofly.mjs';
 
 export const DT = 0.5; // サンプリング間隔（秒）。最大の相対速度 39 m/s でも 20m しか進まない
 const LAYER_TOLERANCE_M = 5;
@@ -31,7 +32,7 @@ export function checkPhysics(network, spec) {
     x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2,
     z0: b.pos[1] - b.size[1] / 2, z1: b.pos[1] + b.size[1] / 2,
   }));
-  const noFly = spec.no_fly ?? [];
+  const noFly = (spec.no_fly ?? []).map(zoneShape);
   const lineById = new Map(network.lines.map((l) => [l.id, l]));
   const headway = network.overrides?.headway_s ?? spec.service?.headway_s; // いまのダイヤの headway_s
 
@@ -89,11 +90,20 @@ export function checkPhysics(network, spec) {
         }
       }
       for (const z of noFly) {
-        const d = Math.hypot(p.x - z.center[0], p.z - z.center[1]);
-        if (d < z.radius_m) {
-          record(`no_fly|${id}|${z.name}`, t, d - z.radius_m, () => ({
+        if (z.kind === 'poly') {
+          if (p.x < z.x0 || p.x > z.x1 || p.z < z.z0 || p.z > z.z1 || !pointInPolygon(z.pts, p.x, p.z)) continue;
+          const depth = distToPolygonEdge(z.pts, p.x, p.z); // 外周からどれだけ入り込んだか
+          record(`no_fly|${id}|${z.name}`, t, -depth, () => ({
+            type: 'no_fly', trips: [id], object: z.name, t, pos: p, distance_m: depth,
+            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が飛行禁止区域 ${z.name} に ${r1(depth)}m 入り込む。経路が古い。node engine/build.mjs で作り直すと engine/router.mjs が多角形（${z.pts.length} 点）の外を回る経路を引く。`,
+          }));
+          continue;
+        }
+        const d = Math.hypot(p.x - z.cx, p.z - z.cz);
+        if (d < z.r) {
+          record(`no_fly|${id}|${z.name}`, t, d - z.r, () => ({
             type: 'no_fly', trips: [id], object: z.name, t, pos: p, distance_m: d,
-            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が飛行禁止区域 ${z.name} に ${r1(z.radius_m - d)}m 入り込む。経路が古い。node engine/build.mjs で作り直すと engine/router.mjs が円（中心 [${z.center}]、半径 ${z.radius_m}m）の外を回る経路を引く。`,
+            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が飛行禁止区域 ${z.name} に ${r1(z.r - d)}m 入り込む。経路が古い。node engine/build.mjs で作り直すと engine/router.mjs が円（中心 [${z.cx},${z.cz}]、半径 ${z.r}m）の外を回る経路を引く。`,
           }));
         }
       }

@@ -124,3 +124,64 @@ test('同じ SPEC なら経路は毎回同じ。駅を覆う通行止めは、�
   const covered = freshSpec({ closure: { name: '青山一丁目を覆う', center: [2200, 1300], radius_m: 200 } });
   assert.doesNotThrow(() => routeLine(covered, 'G'));
 });
+
+// ---- 多角形の飛行禁止区域（no_fly の polygon）----
+// G 線（表参道〜青山一丁目）をまたぐ L 字。へこんだ形でも外を回れること
+const POLY = { name: '重要施設の周辺（多角形）', polygon: [[1450, 700], [1800, 700], [1800, 1000], [1650, 1000], [1650, 1300], [1450, 1300]] };
+const inPoly = (pts, x, z) => {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    if ((pts[i][1] > z) !== (pts[j][1] > z) && x < ((pts[j][0] - pts[i][0]) * (z - pts[i][1])) / (pts[j][1] - pts[i][1]) + pts[i][0]) inside = !inside;
+  }
+  return inside;
+};
+// 線路を 5m ごとに歩き、多角形の内側に入る点があるか
+function entersPolygon(track, pts) {
+  for (let i = 1; i < track.length; i++) {
+    const [ax, , az] = track[i - 1];
+    const [bx, , bz] = track[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 5));
+    for (let k = 0; k <= n; k++) if (inPoly(pts, ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)) return true;
+  }
+  return false;
+}
+
+test('多角形の no_fly: 古い経路は no_fly で FAIL し、hint が多角形を指す', () => {
+  const stale = factory(freshSpec()).net;
+  const r = checkPhysics(stale, freshSpec({ closure: POLY }));
+  assert.equal(r.status, 'FAIL');
+  const v = r.violations.filter((x) => x.type === 'no_fly');
+  assert.ok(v.length > 0);
+  assert.ok(v.every((x) => x.trips[0].startsWith('G-') && x.object === POLY.name && x.distance_m > 0));
+  assert.match(v[0].hint, /多角形/);
+});
+
+test('多角形の no_fly: 作り直すと G 線が外を回り、平常 PASS・ラッシュ FAIL → 予約ダイヤで PASS', () => {
+  const spec = freshSpec({ closure: POLY });
+  const a = factory(freshSpec());
+  const b = factory(spec);
+  const g = (x) => x.net.lines.find((l) => l.id === 'G').tracks;
+  for (const dir of ['down', 'up']) {
+    assert.ok(entersPolygon(g(a)[dir], POLY.polygon), '前は多角形の中を通っていた');
+    assert.ok(!entersPolygon(g(b)[dir], POLY.polygon), `G ${dir} が多角形の外を回る`);
+  }
+  for (const id of ['F', 'T', 'H']) {
+    assert.deepEqual(b.net.lines.find((l) => l.id === id).tracks, a.net.lines.find((l) => l.id === id).tracks, `${id} 線は変わらない`);
+  }
+  const normal = checkPhysics(b.net, spec);
+  assert.equal(normal.status, 'PASS', JSON.stringify(normal.violations[0]));
+  assert.equal(flightStats(b.net).hover_s, 0);
+
+  const rush = freshSpec({ closure: POLY, rush: 50 });
+  const run1 = checkPhysics(factory(rush).net, rush);
+  assert.equal(run1.status, 'FAIL');
+  assert.equal(run1.stats.by_type.no_fly, 0);
+  const run2 = checkPhysics(factory(rush, { headway_s: 180 }).net, rush);
+  assert.equal(run2.status, 'PASS', JSON.stringify(run2.violations[0]));
+});
+
+test('多角形の no_fly: 同じ SPEC なら同じ経路。形がおかしければ名前つきで止まる', () => {
+  assert.deepEqual(routeLine(freshSpec({ closure: POLY }), 'G'), routeLine(freshSpec({ closure: POLY }), 'G'));
+  assert.throws(() => routeLine(freshSpec({ closure: { name: '点が足りない', polygon: [[0, 0], [1, 1]] } }), 'G'), /点が足りない/);
+  assert.throws(() => routeLine(freshSpec({ closure: { name: '形が無い' } }), 'G'), /形が無い/);
+});

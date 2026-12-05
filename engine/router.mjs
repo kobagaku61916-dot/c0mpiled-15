@@ -5,10 +5,11 @@
 // 引き方:
 //   1. 駅から駅へ、障害物を避ける最短の中心線を引く（障害物の角を節点にした可視グラフ + ダイクストラ法）
 //      ・ビル     … その路線の高度が「高さ + building_clearance_m」より低いビルだけを避ける
-//      ・no_fly   … 飛行禁止区域（円）。高度によらず避ける。SPEC に足せば、次の build で自動的に迂回する
+//      ・no_fly   … 飛行禁止区域（円か多角形。形は nofly.mjs）。高度によらず避ける。SPEC に足せば、次の build で自動的に迂回する
 //   2. 中心線を進行方向の右へ TRACK_OFFSET_M ずらして複線にする（下りと上りで左右に分かれる）
 // 障害物は「余裕高 + 複線のずらし幅 + ROUTE_MARGIN_M」だけ太らせて避けるので、ずらした後の線路も余裕を保つ。
 // 乱数は使わない。同じ SPEC なら毎回同じ経路になる。
+import { zoneShape, pointInPolygon, distToPolygonEdge, segPolygonDistance } from './nofly.mjs';
 
 export const TRACK_OFFSET_M = 40; // 中心線から各線路まで（上りと下りは 80m 離れる）
 const ROUTE_MARGIN_M = 10;
@@ -26,17 +27,21 @@ function obstaclesFor(spec, altitude) {
     out.push({ kind: 'rect', name: b.name, x0: b.pos[0] - b.size[0] / 2 - g, x1: b.pos[0] + b.size[0] / 2 + g, z0: b.pos[1] - b.size[1] / 2 - g, z1: b.pos[1] + b.size[1] / 2 + g });
   }
   for (const z of spec.no_fly ?? []) {
-    out.push({ kind: 'circle', name: z.name, cx: z.center[0], cz: z.center[1], r: z.radius_m + grow });
+    const s = zoneShape(z);
+    out.push(s.kind === 'circle' ? { ...s, r: s.r + grow } : { ...s, grow }); // 多角形は「外周から grow 以内」を障害物とする
   }
   return out;
 }
 
-const contains = (o, [x, z]) => (o.kind === 'rect'
-  ? x > o.x0 + EPS && x < o.x1 - EPS && z > o.z0 + EPS && z < o.z1 - EPS
-  : Math.hypot(x - o.cx, z - o.cz) < o.r - EPS);
+function contains(o, [x, z]) {
+  if (o.kind === 'rect') return x > o.x0 + EPS && x < o.x1 - EPS && z > o.z0 + EPS && z < o.z1 - EPS;
+  if (o.kind === 'poly') return pointInPolygon(o.pts, x, z) || distToPolygonEdge(o.pts, x, z) < o.grow - EPS;
+  return Math.hypot(x - o.cx, z - o.cz) < o.r - EPS;
+}
 
 // 線分 a-b が障害物の内側を通るか（縁に触れるだけなら通らない扱い）
 function blocks(o, a, b) {
+  if (o.kind === 'poly') return segPolygonDistance(o.pts, a, b) < o.grow - EPS;
   if (o.kind === 'circle') {
     const dx = b[0] - a[0];
     const dz = b[1] - a[1];
@@ -71,11 +76,16 @@ function cornersOf(o) {
   if (o.kind === 'rect') {
     return [[o.x0 - 1, o.z0 - 1], [o.x1 + 1, o.z0 - 1], [o.x1 + 1, o.z1 + 1], [o.x0 - 1, o.z1 + 1]];
   }
-  const r = o.r / Math.cos(Math.PI / CIRCLE_SIDES) + 1; // 多角形の辺が円の外に出る半径
-  return Array.from({ length: CIRCLE_SIDES }, (_, i) => {
-    const a = (2 * Math.PI * i) / CIRCLE_SIDES;
-    return [o.cx + r * Math.cos(a), o.cz + r * Math.sin(a)];
-  });
+  // 円は外接する多角形の頂点。多角形は各頂点のまわりに同じ輪を置く（太らせた形の角が丸くなるため）
+  const ring = (cx, cz, radius) => {
+    const r = radius / Math.cos(Math.PI / CIRCLE_SIDES) + 1; // 輪の辺が円の外に出る半径
+    return Array.from({ length: CIRCLE_SIDES }, (_, i) => {
+      const a = (2 * Math.PI * i) / CIRCLE_SIDES;
+      return [cx + r * Math.cos(a), cz + r * Math.sin(a)];
+    });
+  };
+  if (o.kind === 'poly') return o.pts.flatMap(([x, z]) => ring(x, z, o.grow));
+  return ring(o.cx, o.cz, o.r);
 }
 
 // a から b への、障害物を避ける最短の折れ線
