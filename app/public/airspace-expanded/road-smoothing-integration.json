@@ -1,0 +1,59 @@
+{
+  "base_main_commit": "711bdb3",
+  "build": "pass",
+  "first_build_with_empty_overrides": {
+    "physics": "FAIL",
+    "near_misses": 2,
+    "building_violations": 0,
+    "no_fly_violations": 0
+  },
+  "demo": {
+    "status": "SHIP",
+    "iterations": 2,
+    "repair_overrides": {
+      "headway_s": 180
+    },
+    "physics": "PASS",
+    "violations": 0,
+    "visual": "SKIP (no API key)"
+  },
+  "checked_in_network": "app/public/network.json is the repaired snapshot; run npm run demo to reproduce from empty overrides",
+  "engine_and_spec_source_modified": false,
+  "node_tests": {
+    "passed": 37,
+    "total": 37,
+    "command": "node --test",
+    "note": "Initial run while three Python geometry jobs were running exceeded the existing 3-second performance assertion (3.483s); unchanged test passed after those jobs completed"
+  },
+  "python_tests": {
+    "passed": 40,
+    "total": 40
+  },
+  "browser_checks": {
+    "viewer": "pass",
+    "offline_artifact_all_six_modes": "pass",
+    "viewer_build": "pass"
+  },
+  "geometry_audits": {
+    "primary_successes": 4971,
+    "fixed_altitude_successes": 14506,
+    "ramp_successes": 4127,
+    "prototype_successes": 3
+  },
+  "input_sha256": {
+    "road-routes.json": "f768f0d3127206e5c237e85f118be0103d7bf44721fecbb2f3234d13a63bf345",
+    "road-route-altitudes.json": "a339b63abfa5f31cd1826da93888dae0f40f3d11d33a72b8e2f5236bdba8df4e",
+    "road-route-ramps.json": "d04de8bed49dedf24e158ed4c08de65b9501fc691bf7fc352a0ec39fa41fc71f",
+    "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba"
+  },
+  "network_sha256": "6c1407a88ce5e7dbada4135cf7ba7c19afd1450b8ab704e2bf8bc5736cc40927",
+  "limitations": [
+    "Fillet radius is a design assumption; unresolved sharp corners remain",
+    "OD engine rounds coordinates and can splice routes; original-route angle checks are not a certificate for OD trip dynamics",
+    "Actual AGL, landing connections, permissions, weather and aircraft performance remain unverified"
+  ],
+  "checkout_hash_validation": {
+    "checks_passed": 59,
+    "policy": "Generated JSON and GeoJSON preserve exact bytes via .gitattributes (-text)"
+  }
+}

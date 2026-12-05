@@ -1,5 +1,5 @@
 {
-  "validated_at": "2026-12-05T08:46:48.695733+00:00",
+  "validated_at": "2026-12-05T10:01:57.700909+00:00",
   "validator": "independent Shapely full-segment distance/coverage audit; no planner imports",
   "status": "pass_with_unresolved_real_world_conditions",
   "station_request_outcome": {
@@ -13,7 +13,7 @@
     "generated_and_validated": 0,
     "meaning": "Geometric audit does not validate real port sites or flight authorization"
   },
-  "unique_segments_checked": 498,
+  "unique_segments_checked": 433,
   "assumptions": {
     "horizontal_envelope_m": 2.0,
     "vertical_clearance_m": 5.0,
@@ -21,10 +21,10 @@
     "height_datum": "assumed common flat ground; not surveyed AGL or AMSL"
   },
   "input_sha256": {
-    "road-routes.json": "d26cab00db5b45ccbe97bfcf1d1983f22e5ec4484f87bcf717c80f88ce3126d5",
+    "road-routes.json": "f768f0d3127206e5c237e85f118be0103d7bf44721fecbb2f3234d13a63bf345",
     "roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
     "official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
-    "road-route-ramps-prototype.json": "f15af46f7af8be438cda0185389ddffd0bcaf855ba3494f6a87d40b5a980aca7"
+    "road-route-ramps-prototype.json": "1c7f85dcbb9afb18f01986348521172770883fd8d8a1922adfc4721a202d13a9"
   },
   "building_sha256": "977fa8222a99ab7076898a7b7af7cf6c0daded8b61d23e9bdc1ed959ecfd9a43",
   "routes": [
@@ -33,11 +33,11 @@
       "kind": "sloped_altitude_alternative",
       "planner_status": "success",
       "status": "pass",
-      "segments": 142,
+      "segments": 147,
       "failures": [],
-      "minimum_road_boundary_distance_m": 2.018982900121659,
+      "minimum_road_boundary_distance_m": 2.0172423334714935,
       "minimum_official_zone_distance_m": 20.9179935480149,
-      "nearby_blocking_building_distance_m": 15.861814777419863,
+      "nearby_blocking_building_distance_m": 19.035880295709955,
       "vertical_structure_unverified_road_ids": [
         "tran_38bf7d7d-8213-49f7-a46d-40dc52e21e78",
         "tran_4483b275-964a-464b-86e3-8d7bc76e89ab",
@@ -54,11 +54,11 @@
       "kind": "sloped_altitude_alternative",
       "planner_status": "success",
       "status": "pass",
-      "segments": 178,
+      "segments": 143,
       "failures": [],
-      "minimum_road_boundary_distance_m": 2.076234870902041,
-      "minimum_official_zone_distance_m": 139.20288344207054,
-      "nearby_blocking_building_distance_m": 48.93178925810904,
+      "minimum_road_boundary_distance_m": 2.027300091300541,
+      "minimum_official_zone_distance_m": 139.20288344207052,
+      "nearby_blocking_building_distance_m": 14.043864553683223,
       "vertical_structure_unverified_road_ids": [
         "tran_1d811852-dd38-4293-8a86-56d85a35dc2e",
         "tran_656143b0-41f7-44fb-b1f4-3708f9ba7ee0"
@@ -70,10 +70,10 @@
       "kind": "sloped_altitude_alternative",
       "planner_status": "success",
       "status": "pass",
-      "segments": 178,
+      "segments": 143,
       "failures": [],
-      "minimum_road_boundary_distance_m": 2.076234870902041,
-      "minimum_official_zone_distance_m": 139.20288344207054,
+      "minimum_road_boundary_distance_m": 2.027300091300541,
+      "minimum_official_zone_distance_m": 139.20288344207052,
       "nearby_blocking_building_distance_m": null,
       "vertical_structure_unverified_road_ids": [
         "tran_1d811852-dd38-4293-8a86-56d85a35dc2e",

@@ -34,7 +34,7 @@ const routes = successful.map(r => ({
   fromName: r.from_name,
   toName: r.to_name,
   length: r.length_m ?? r.distance_m ?? null,
-  points: r.points.map(p => p.map(v => Math.round(Number(v) * 10) / 10)),
+  points: r.points.map(p => p.map(Number)),
 }));
 const sourceRoutes = new Map((routesData.routes || []).map(r => [r.id, r]));
 const modes = [{ id: 'primary', label: '主経路', color: '#2b9ac9', requests: routesData.summary.port_pair_requests ?? routes.length, successes: routes.length }];
@@ -52,7 +52,7 @@ for (const [file, prefix, title, key, altitudes] of [
       const geometry = r.points || sourceRoutes.get(r.geometry_ref?.route_id)?.points;
       if (!geometry?.length) throw new Error(`Missing geometry for ${r.id}`);
       return { id: r.id, from: r.from_port, to: r.to_port, length: r.length_m,
-        points: geometry.map(p => p.map(v => Math.round(Number(v) * 10) / 10)),
+        points: geometry.map(p => p.map(Number)),
         primary: r.primary_route_id, altitude, gradient: r.max_gradient ?? null };
     });
     modes.push({ id: `${prefix}-${altitude}`, label: `${title} ${altitude} m`, color: prefix === 'ramp' ? '#f3a75c' : '#b59af5',

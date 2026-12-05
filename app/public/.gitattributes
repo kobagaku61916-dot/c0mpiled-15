@@ -1,0 +1,2 @@
+# The integration report records the generated network's exact-byte SHA-256.
+network.json -text

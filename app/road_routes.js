@@ -265,7 +265,11 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
         : activeAltitude.startsWith('ramp')
           ? `<p>車道に沿って最大10%の仮定勾配で上昇・下降する候補を表示中。元の道路上空の端点を維持し、線分ごとの建物・道路・公式区域条件を検査。屋上からの離着陸接続、旋回性能、同時運航は未検証です。</p>`
           : `<p>${activeAltitude} mで連続して成立する定高度の代替候補を表示中。屋上からの離着陸接続、層間分離、同時運航は未検証です。</p>`;
-      return legend(data, ports, root) + altitudeNote;
+      const smoothed = data.routes.some(route => route.validation?.smoothing === 'checked-line-of-sight-and-circular-fillets');
+      const shapeNote = smoothed
+        ? '<p><b>直線化・角の丸めを適用済み</b>。仮定半径10 mが車道内に収まらない角は保持しています。実機の旋回性能は未検証です。</p>'
+        : '';
+      return legend(data, ports, root) + shapeNote + altitudeNote;
     },
     get activeAltitude() { return activeAltitude; },
     get profileHtml() {

@@ -53,6 +53,10 @@ class RoadPlannerTests(unittest.TestCase):
         self.assertEqual(stations['SBY']['name'], '渋谷')
         self.assertEqual(lines[0]['altitude_m'], 75)
 
+    def test_od_only_spec_has_no_legacy_station_requests(self):
+        text = '```yaml kuro\nlayers: {low: 60, access: 100, high: 140}\nsafety: {cruise_speed_mps: 15}\n```\n'
+        self.assertEqual(parse_spec_requests(text), ({}, []))
+
     def planner(self, official=None, buildings=()):
         return RoadPlanner(box(-20, -20, 120, 20), official if official is not None else GeometryCollection(),
                            buildings, (-10, -10, 110, 10), grid_m=5)

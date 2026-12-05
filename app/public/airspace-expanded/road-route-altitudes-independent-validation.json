@@ -7,15 +7,15 @@
     "140.0": 4971
   },
   "references_resolved": 4965,
-  "polyline_vertices_checked": 816870,
+  "polyline_vertices_checked": 784150,
   "request_count": 21420,
   "method": "Every successful full polyline tested against independently constructed road inset, official union and height-filtered building unions; no generator or other auditor imports",
   "horizontal_clearance_m": 2,
   "road_numeric_tolerance_m": 0.001,
   "vertical_clearance_m": 5,
   "input_sha256": {
-    "road-route-altitudes.json": "05251d062b0be96148ca5fbdc5ccb78e50645d90e084a1936339c2eb2fcd8f89",
-    "road-routes.json": "d26cab00db5b45ccbe97bfcf1d1983f22e5ec4484f87bcf717c80f88ce3126d5",
+    "road-route-altitudes.json": "a339b63abfa5f31cd1826da93888dae0f40f3d11d33a72b8e2f5236bdba8df4e",
+    "road-routes.json": "f768f0d3127206e5c237e85f118be0103d7bf44721fecbb2f3234d13a63bf345",
     "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
     "roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
     "official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
@@ -26,5 +26,5 @@
     "Alternative heights do not establish simultaneous capacity or separation."
   ],
   "errors": [],
-  "elapsed_seconds": 9.915
+  "elapsed_seconds": 10.805
 }

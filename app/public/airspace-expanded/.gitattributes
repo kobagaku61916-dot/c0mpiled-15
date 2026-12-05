@@ -1,0 +1,4 @@
+# These generated datasets and provenance reports use SHA-256 of exact bytes.
+# Preserve producer bytes so checkout does not invalidate the recorded hashes.
+*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.geojson -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

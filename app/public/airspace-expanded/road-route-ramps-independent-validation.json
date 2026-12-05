@@ -1,13 +1,13 @@
 {
   "status": "pass",
-  "successful_routes_checked": 4448,
+  "successful_routes_checked": 4127,
   "successes_by_cruise_altitude": {
-    "60.0": 2138,
-    "140.0": 2310
+    "60.0": 1985,
+    "140.0": 2142
   },
-  "total_segments_checked": 374339,
-  "distinct_building_segments_checked": 40320,
-  "maximum_grade": 0.10000000000014563,
+  "total_segments_checked": 293676,
+  "distinct_building_segments_checked": 61914,
+  "maximum_grade": 0.10000000000018072,
   "method": "Independent full-polyline road inset/official union checks, endpoint XYZ equality, all edge slopes, STRtree footprint distances at segment minimum height; no generator/auditor imports",
   "road_tolerance_m": 0.001,
   "horizontal_envelope_m": 2,
@@ -17,12 +17,12 @@
     "Slope bound is a design assumption, not aircraft dynamics certification."
   ],
   "input_sha256": {
-    "road-route-ramps.json": "3e0643dd306d220825522db17d003ef912d34c194821698aa30d45faf6615b48",
+    "road-route-ramps.json": "d04de8bed49dedf24e158ed4c08de65b9501fc691bf7fc352a0ec39fa41fc71f",
     "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
     "roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
     "official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
     "plateau_buildings.json": "977fa8222a99ab7076898a7b7af7cf6c0daded8b61d23e9bdc1ed959ecfd9a43"
   },
   "errors": [],
-  "elapsed_seconds": 28.108
+  "elapsed_seconds": 32.189
 }

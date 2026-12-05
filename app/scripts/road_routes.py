@@ -22,6 +22,7 @@ from shapely.ops import unary_union
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
+from road_smoothing import smooth_horizontal, TURN_RADIUS_M
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'app/public/airspace'
@@ -79,6 +80,7 @@ class RoadPlanner:
         self.envelope = envelope
         self.vertical_clearance = vertical_clearance
         self._validated_segments = {}
+        self._validated_arc_segments = {}
         # A centreline must stay this far inside the measured carriageway.
         self.inset = road.buffer(-envelope)
         self.official_expanded = official.buffer(envelope) if not official.is_empty else official
@@ -92,11 +94,14 @@ class RoadPlanner:
             self.obstacles[alt] = obstacles
         self._build_graph(bounds)
 
-    def segment_valid(self, a, b):
+    def segment_valid(self, a, b, margin=0.):
         """Continuous straight-edge test, including vertical edge swept height."""
         x1, h1, z1 = map(float, a)
         x2, h2, z2 = map(float, b)
         ground = Point(x1, z1) if x1 == x2 and z1 == z2 else LineString([(x1, z1), (x2, z2)])
+        if margin:
+            # Shapely's round buffer is inscribed; inflate to cover the full tube.
+            ground = ground.buffer(margin / math.cos(math.pi/64), quad_segs=16)
         low = min(h1, h2)
         if not self.inset.covers(ground) or self.official_expanded.intersects(ground):
             return False
@@ -218,7 +223,7 @@ class RoadPlanner:
     def route_from_path(self, base, path, **search_metadata):
         points = [self.position(node) for node in path]
         lattice_altitude_changes = sum(a[1] != b[1] for a, b in zip(points, points[1:]))
-        # No corner cutting, smoothing or interpolation: the geometric image is unchanged.
+        # Grid search supplies connectivity; exported geometry is checked separately.
         points = compress_collinear(points)
         def cached_valid(a, b):
             # Static geometry is immutable within a planner. Shared physical
@@ -227,6 +232,12 @@ class RoadPlanner:
             if key not in self._validated_segments:
                 self._validated_segments[key] = self.segment_valid(a, b)
             return self._validated_segments[key]
+        def cached_arc_valid(a, b, margin):
+            key = (tuple(sorted((tuple(a), tuple(b)))), margin)
+            if key not in self._validated_arc_segments:
+                self._validated_arc_segments[key] = self.segment_valid(a, b, margin)
+            return self._validated_arc_segments[key]
+        points, smoothing = smooth_horizontal(points, cached_valid, cached_arc_valid)
         valid = all(cached_valid(a, b) for a, b in zip(points, points[1:]))
         if not valid:
             raise AssertionError('Post-search continuous segment validation failed')
@@ -237,7 +248,11 @@ class RoadPlanner:
                 'lattice_path_nodes': len(path), **search_metadata,
                 'validation': {'continuous_edges_checked': len(points)-1, 'carriageway_envelope_contained': True,
                                'official_zones_avoided': True, 'building_model_clear': True,
-                               'all_edges_pass': valid, 'smoothing': 'none', 'compression': 'exact-same-direction-collinear-only',
+                               'all_edges_pass': valid, 'smoothing': 'checked-line-of-sight-and-circular-fillets',
+                               'compression': 'exact-collinear-then-checked-shortcuts',
+                               'smoothing_metrics': smoothing, 'fillet_radius_m': TURN_RADIUS_M,
+                               'corner_angle_policy': 'Retained waypoints never turn more sharply than their original lattice corner',
+                               'turn_radius_status': 'DESIGN_ASSUMPTION; retained corners need separate manoeuvre planning; exported geometry is a polyline',
                                'operationally_validated': False}}
 
     def port_pairs(self, ports):
@@ -358,12 +373,13 @@ def parse_spec_requests(text):
     if not match:
         raise ValueError('SPEC.md is missing the yaml kuro block')
     spec = yaml.safe_load(match.group(1))
-    stations = {key: {'id': key, **value} for key, value in spec['stations'].items()}
+    # OD-only SPECs contain no legacy station/line requests.
+    stations = {key: {'id': key, **value} for key, value in spec.get('stations', {}).items()}
     for station in stations.values():
         if len(station['pos']) != 2 or not all(math.isfinite(float(v)) for v in station['pos']):
             raise ValueError('Invalid station coordinates in SPEC.md')
     lines = []
-    for key, line in spec['lines'].items():
+    for key, line in spec.get('lines', {}).items():
         if any(station not in stations for station in line['stations']):
             raise ValueError('SPEC line refers to an unknown station')
         lines.append({'id': key, **line, 'altitude_m': spec['layers'][line['layer']]})
@@ -473,7 +489,7 @@ def main():
     if ports_path.exists():
         source_paths.append(ports_path)
     result = {
-        'schema_version': 1, 'algorithm': '3D A* for station requests; shared Dijkstra trees for port batches; same 8-neighbour XY plus vertical weighted graph',
+        'schema_version': 1, 'algorithm': '3D A* / shared Dijkstra lattice search, then continuous-geometry checked line-of-sight shortcuts and circular fillets',
         'road_geometry_file': 'roads.geojson', 'official_geometry_file': 'official-zones.geojson',
         'road_provenance_file': 'roads.provenance.json', 'official_provenance_file': 'official-zones.provenance.json',
         'diagnostics_file': 'road-routes-diagnostics.json',

@@ -1,0 +1,99 @@
+{
+  "baseline_commit": "39e944201509a18ee7bd87519fe17b339692b6ae",
+  "before_sha256": "d26cab00db5b45ccbe97bfcf1d1983f22e5ec4484f87bcf717c80f88ce3126d5",
+  "after_sha256": "f768f0d3127206e5c237e85f118be0103d7bf44721fecbb2f3234d13a63bf345",
+  "scope": "All primary demand-port pairs; horizontal turns only; angle tolerance 0.0001 degree",
+  "before": {
+    "successful_routes": 4971,
+    "vertices": 280181,
+    "length_m": 4028569.803,
+    "turns_over_15_degrees": 270232,
+    "turns_over_45_degrees": 1295,
+    "turns_over_90_degrees": 0,
+    "median_turns_over_15_degrees": 48,
+    "maximum_turn_degrees": 90.0
+  },
+  "after": {
+    "successful_routes": 4971,
+    "vertices": 269848,
+    "length_m": 3849918.155,
+    "turns_over_15_degrees": 9342,
+    "turns_over_45_degrees": 1066,
+    "turns_over_90_degrees": 0,
+    "median_turns_over_15_degrees": 2,
+    "maximum_turn_degrees": 90.00000022989131
+  },
+  "sharp_turn_reduction_percent": 96.543,
+  "checks": {
+    "same_requests_and_statuses": true,
+    "endpoints_preserved": true,
+    "no_route_length_increase": true,
+    "no_route_maximum_turn_increase": true
+  },
+  "limitations": [
+    "Exported polyline geometry only, not flight dynamics or permissions",
+    "OD engine rounds and joins route segments; this comparison does not certify assembled OD trips"
+  ],
+  "examples": [
+    {
+      "id": "PORT-P01-P03",
+      "before": {
+        "successful_routes": 1,
+        "vertices": 64,
+        "length_m": 1068.259,
+        "turns_over_15_degrees": 62,
+        "turns_over_45_degrees": 0,
+        "turns_over_90_degrees": 0,
+        "median_turns_over_15_degrees": 62,
+        "maximum_turn_degrees": 45.0
+      },
+      "after": {
+        "successful_routes": 1,
+        "vertices": 68,
+        "length_m": 1019.522,
+        "turns_over_15_degrees": 0,
+        "turns_over_45_degrees": 0,
+        "turns_over_90_degrees": 0,
+        "median_turns_over_15_degrees": 0,
+        "maximum_turn_degrees": 4.6810067697526865
+      },
+      "smoothing": {
+        "input_vertices": 64,
+        "shortcut_vertices": 11,
+        "rounded_corners": 9,
+        "retained_corners": 0,
+        "output_vertices": 68
+      }
+    },
+    {
+      "id": "PORT-P09-P47",
+      "before": {
+        "successful_routes": 1,
+        "vertices": 31,
+        "length_m": 774.35,
+        "turns_over_15_degrees": 29,
+        "turns_over_45_degrees": 0,
+        "turns_over_90_degrees": 0,
+        "median_turns_over_15_degrees": 29,
+        "maximum_turn_degrees": 45.0
+      },
+      "after": {
+        "successful_routes": 1,
+        "vertices": 82,
+        "length_m": 756.048,
+        "turns_over_15_degrees": 3,
+        "turns_over_45_degrees": 0,
+        "turns_over_90_degrees": 0,
+        "median_turns_over_15_degrees": 3,
+        "maximum_turn_degrees": 45.000000000000114
+      },
+      "smoothing": {
+        "input_vertices": 31,
+        "shortcut_vertices": 15,
+        "rounded_corners": 10,
+        "retained_corners": 3,
+        "output_vertices": 82
+      }
+    }
+  ]
+}

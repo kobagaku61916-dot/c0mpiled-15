@@ -50,12 +50,15 @@ try {
     assert.ok(altitudeState.allAt140);
     await page.selectOption('#roads-altitude', 'ramp140');
     await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === 'ramp140');
-    const rampState = await page.evaluate(() => {
+    const rampState = await page.evaluate(async () => {
       const road = window.__kuroDebug.roadRoutes;
+      const source = await (await fetch('/airspace-expanded/road-route-ramps.json')).json();
       return { successes: road.matchingRoutes.filter(route => route.status === 'success').length,
+        expectedSuccesses: Object.entries(source.summary.successes_by_cruise_altitude).find(([altitude]) => Number(altitude) === 140)?.[1],
         example: road.matchingRoutes.find(route => route.id === 'RAMP140-P01-P03') };
     });
-    assert.equal(rampState.successes, 2310);
+    assert.equal(rampState.successes, rampState.expectedSuccesses);
+    assert.ok(rampState.successes > 2000);
     assert.equal(rampState.example.status, 'success');
     assert.equal(rampState.example.points[0][1], 100);
     assert.equal(rampState.example.points.at(-1)[1], 100);

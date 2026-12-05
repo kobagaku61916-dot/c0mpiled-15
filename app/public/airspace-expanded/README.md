@@ -18,65 +18,69 @@ python app/scripts/airspace_expand.py ../13113_shibuya-ku_pref_2025_citygml_1_op
 
 出典: [PLATEAU公式オープンデータ](https://www.mlit.go.jp/plateau/open-data/)、[国土地理院レイヤー定義](https://maps.gsi.go.jp/layers_txt/layers7.txt)。抽出件数・格子・処理時間は本生成処理の計算結果です。
 
-## 需要候補の増員と車道上空の経路
+## 現在の経路データ
 
-拡張版は120候補、うち100候補が同じ連結車道成分に属します。81,439件の用途付き建物を需要代理指標の計算に使用しました。これは実際の荷物件数や顧客需要を測ったものではありません。既存40候補のID、建物内の仮候補座標、車道上空の接続座標は完全一致で保持しました。旧40候補は `seed-road-ports.json`、互換性の検査結果は `road-ports-compatibility.json` に保存しています。グラフのノード番号と成分番号は範囲拡張によって変わります。
+120候補ポートのIDと車道接続点を保持し、7,140組合せのうち4,971主経路を生成しています。残る2,169要求は不接続です。候補は建物用途などの代理指標から選定したもので、実需要や施設利用の合意ではありません。既存40候補との一致は `road-ports-compatibility.json`、選定条件は `road-ports.json` を参照してください。
 
-主成分には50 m以上の接続点間隔で候補を追加し、その他の追加候補は180 m間隔で選びました。既存候補は移動していません。需要指標70%と地理分散30%のスコアによる貪欲選定で、候補数の数学的最大化や事業性を保証しません。
+| 用途 | ファイル |
+|---|---|
+| 主経路 | `road-routes.json` / `road-routes.geojson` |
+| 60・100・140 mの定高度候補 | `road-route-altitudes.json` |
+| 60・140 m巡航への斜め昇降 | `road-route-ramps.json` |
+| 旧版39e9442との全主経路比較 | `road-smoothing-comparison.json` |
+| メッシュ込みのオフライン表示 | `kuro-claude-artifact.html` |
 
-全120候補の異なる組合せ7,140要求に対し、4,971経路が生成成功、2,169要求は不接続で失敗しました。往復を二重計上せず各組合せに一方向の要求を作っています。既存SPECの駅間要求は引き続き0/7成功で、独立したデモ1本と需要候補間経路を区別しています。成功は車道上空の接続点同士に限り、建物の候補位置から車道までの接続や着陸を保証しません。
+JSONの座標は `[x, y, z]`（東、仮高度、北、単位m）。Three.jsでは `(x, y, -z)` です。`status: success` を選び、定高度候補の `geometry_ref` は同梱の主経路から解決してください。GeoJSONは経緯度と別の高度配列です。ID・端点・要求方向・失敗要求も保持しています。逆方向の飛行許可を意味しません。
 
-経路生成の実測は75.5秒でした。独立実装による `road-routes-validation.json` では、成功した需要候補間4,971経路すべてが幾何監査を通過しました。共有部分をまとめた3,665線分について、機体包絡の仮定を含む車道内包含・公式区域との非交差・建物モデルとの非干渉を検査しています。これは実飛行の承認ではありません。生成JSONは約23.2 MB、GeoJSONは約27.5 MBです。17件の選定・経路単体テストも通過しています。
+## 格子状のうねりの修正
 
-再生成には numpy、scipy、shapely、PyYAML を導入した Python を使用します。以下はリポジトリ直下で実行し、現行 `airspace` を上書きしません。
+5 m格子の探索後に、全区間を検査して通れる直線へ置き換えます。残す角が元の角より鋭くならない条件を付け、直線化による折り返しを防ぎます。余裕がある角には接線でつながる半径10 mの円弧を入れます。この半径は設計仮定で、Matrice 400の認証値ではありません。
+
+短い区間や狭い車道では半径を縮めず、角を残します。円弧は最大5度・弧長2 mごとに分割して折れ線で出力します。曲線と弦の差・座標丸め誤差を含む範囲が、道路内側2 mに収まり、公式区域と対象建物を避けることを確認します。出力する全線分も再検査し、端点と既存の垂直遷移は移動しません。
+
+`validation.smoothing_metrics` に直線化前後の頂点数・丸めた角数・残った角数を記録します。円弧の分割点が増えるため、頂点数だけでは改善を判断できません。15度を超える水平の折れ曲がりは、全4,971主経路で270,232箇所から9,342箇所へ96.5%減り、90度超の折り返しは0件です（角度の数値誤差0.0001度を除く）。P01→P03は62箇所から0箇所です。入力ハッシュと検査結果は `road-smoothing-comparison.json` にあります。
+
+旋回半径を経路全体で保証したものではありません。残った角の減速・停止・旋回方法、速度・加速度・風・電池・実機性能は別途検証が必要です。
+
+## 定高度と斜め昇降
+
+定高度候補も同じ直線化と角の処理を行います。接続XYを移さず、候補の仮屋上高+5 mより上であることを確認します。各高度7,140要求の成否・追加座標列・主経路参照件数は `summary.by_altitude` に記録しています。
+
+斜め昇降は更新した定高度経路のXYを保持して高さを付けます。100→140→100 mには、仮定の勾配10%で道路沿いに計800 m以上必要です。直線化で距離が短くなると成立しなくなる候補もあります。距離不足を垂直線や遠回りで補いません。全14,280要求の成否と理由は `road-route-ramps.json` の `summary` に記録します。
+
+各線分の最低高度を使って建物高+5 mとの干渉を保守的に判定します。`road-route-ramps-prototype.json` の3例も同じ最新版から生成します。P01→P03の140 m候補では100→140→100 mの昇降を確認できます。
+
+再生成では4,127候補が成立しました（60 m巡航1,985、140 m巡航2,142）。旧版から321件減った理由は、直線化で水平距離が短くなり、勾配10%で昇降するための必要距離を確保できなくなったことです。距離不足5,414件、元の定高度候補が不成立4,739件を失敗として保持しています。定高度候補は従来どおり14,506件です。
+
+## 検査とダイヤ側への受け渡し
+
+`road-routes-validation.json`、`road-route-altitudes-validation.json`、`road-route-ramps-validation.json` は全成功経路の全線分を検査します。定高度・昇降には生成器を読み込まない別実装の `*-independent-validation.json` もあります。ハッシュが一致するデータ一式で使用してください。
+
+ハッシュはファイルの実バイト列から計算します。このフォルダのJSON・GeoJSONと `../network.json` は `.gitattributes` で改行の自動変換を無効にし、別環境での取り出しでも入力と監査記録の対応を保ちます。既存のポート・区域データの差分の一部は、この改行保持だけによるものです。
+
+現行mainの `engine/od/roads.mjs` は主経路・定高度候補・昇降候補を読み込んでダイヤ用グラフを作ります。OD側は座標を1 cmに丸め、複数経路の辺をつなぎ替えます。このフォルダの幾何監査と旋回角の比較は元の各候補に対するもので、組み替えたOD軌道の旋回性能や道路内包含を保証しません。取り込んだ版で `npm run build` とダイヤの検査を実行してください。
+
+本版は、空の `engine/overrides.json` で `npm run build` すると、初回の素直組みでニアミス2件になります。`npm run demo` の既存自動修復は予約方式（`headway_s: 180`）へ切り替え、2周目で物理ゲートの違反0件・SHIPになりました。視覚AIゲートはAPIキーなしでSKIPです。同梱 `../network.json` はその修復後の記録で、再生成時は `npm run demo` を実行してください。エンジンやSPECのコードは変更していません。結果と入力ハッシュは `road-smoothing-integration.json` に記録します。
+
+駅・路線がない現行のOD形式SPECでは旧G/F/T/Hの要求を生成しません。任意道路内点の実演1本はポート間4,971本に含めません。既存の `../videos/shibuya-road-routes.mp4` は旧経路の記録です。修正後はビューアまたは同梱HTMLで確認してください。
+
+## 再生成
+
+numpy、scipy、shapely 2以上、PyYAMLを導入したPythonを使い、リポジトリ直下で順に実行します。ポートの再選定は不要です。元の `airspace` は変更しません。
 
 ```powershell
-python app/scripts/road_ports.py --input-dir app/public/airspace-expanded --region app/public/airspace-expanded/expanded-region.json --output-dir app/public/airspace-expanded --count 120 --main-count 100 --main-spacing-m 50 --seed-ports app/public/airspace-expanded/seed-road-ports.json
-python app/scripts/road_routes.py --input-dir app/public/airspace-expanded --region app/public/airspace-expanded/expanded-region.json --output-dir app/public/airspace-expanded --ports app/public/airspace-expanded/road-ports.json
-python app/scripts/validate_road_routes.py --data-dir app/public/airspace-expanded --building-path app/public/airspace-expanded/plateau_buildings.json
 python -m unittest discover -s app/scripts -p '*_test.py'
-```
-
-初回生成は昇格前の `app/public/airspace/road-ports.json` をseed入力としました。保存した `seed-road-ports.json` は同一内容で、互換監査にそのSHA-256を記録しています。元データの出典と計算条件・未検証事項は各provenance、region、ポートと経路JSONも参照してください。
-
-## 定高度の代替候補ファイル
-
-`road-route-altitudes.json` は既存の主経路を変更せず、60/100/140 mごとに同じ車道接続XYを使えるか検査する別成果物です。各高度のグラフから上下移動の辺を取り除き、その層内で連続する経路だけを生成します。端点は仮の屋上高さ+5 mより上で、道路・公式区域・建物の条件を満たす必要があります。成立しない端点を別のXYへ移しません。屋上からその高さまでの離着陸接続は未検証です。
-
-JSONの `routes` は各高度×全ポート組合せの要求です。各項目は `id`、`kind: altitude_alternative`、`altitude_m`、`primary_route_id`、`from_port`、`to_port`、`status` を持ちます。成功時は `points: [[x,高度,z],...]` を保存します。ただし既存主経路が同じ高度・同じ端点で成立している場合は、座標の二重保存を避けて `geometry_ref: {file: road-routes.json, route_id: PORT-...}` で参照します。失敗は `failure_reason`、端点の失敗なら `endpoint_failures` に理由を保持します。高度別件数は `summary.by_altitude` にあり、新たな座標列と既存主経路への参照を区別します。
-
-複数高度の候補は機体間離隔、航路容量、同時運航、ダイヤ競合を検証した結果ではありません。見た目のための上下動や未検証の屋上接続を付け足していません。
-
-生成結果は60 mで4,570成功（適格端点114）、100 mで4,965成功（適格119、すべて既存主経路参照）、140 mで4,971成功（適格120）です。各高度7,140要求、合計21,420要求のうち14,506候補が成立し、新しい座標列は9,541本です。100 mの参照を新規経路として二重計上しません。生成時間は150.8秒、ファイルは約20.05 MBです。
-
-`road-route-altitudes-validation.json` では14,506成功候補すべてについて端点XY・屋上高さ条件・定高度・参照先ハッシュを確認し、独立した幾何監査コードで10,064個の共有線分を検査して通過しました。上下辺を使わずに障害物を越えられないこと、低い端点を勝手に動かさないこと、参照の高度一致、端点改変の検出などを含め単体テスト22件も通過しています。
-
-さらに別担当が作成した `validate_altitude_candidates.py` は生成器・前記監査器を読み込まず、全14,506成功候補・816,870頂点を含むポリラインを別構築の道路内側領域、公式区域、建物領域に照合しました。エラー0、実測9.9秒で、結果は `road-route-altitudes-independent-validation.json` に保存しています。
-
-```powershell
+python app/scripts/road_routes.py --input-dir app/public/airspace-expanded --region app/public/airspace-expanded/expanded-region.json --output-dir app/public/airspace-expanded --ports app/public/airspace-expanded/road-ports.json
 python app/scripts/road_altitudes.py --data-dir app/public/airspace-expanded
-python app/scripts/validate_road_altitudes.py --data-dir app/public/airspace-expanded
-```
-
-## 道路沿いの斜め上昇・下降
-
-`road-route-ramps.json` は定高度候補のXY折れ線を維持し、元ポートの車道接続XYZを始終点とする斜め上昇・巡航・下降の候補です。`road-route-ramps-prototype.json` は先行した実データ3件の試作です。最大勾配10%は未検証の設計仮定で、20 mの高度変更に200 m、40 mに400 mの道路沿い水平距離を必要とします。100→140→100 mには合計800 m以上が必要です。距離不足を垂直線で補いません。
-
-始終点は車道上空の接続点で、建物サイトとの離着陸接続ではありません。道路の角を斜めに横切る平滑化も行いません。区間全体が道路の内側2 mに収まり、公式区域から2 m超離れ、各直線区間の最低高度で建物高+5 mを上回ることを検査します。この建物判定は保守的で、実際には可能な上昇を不成立にする場合があります。水平旋回半径、速度、角での減速、加速度、風、電池、機体の上昇性能は未検証です。
-
-各 `routes` 項目は `kind: sloped_altitude_alternative`、`base_altitude_candidate_id`、`cruise_altitude_m`、ポートID、成否を持ちます。成功時の `points` は連続的に変化する仮高度を含むXYZです。`profile` に進入・退出ランプの水平距離と巡航開始・終了の道程、`max_gradient` に計算した最大勾配を記録します。不成立は `failure_reason` に保存します。既存主経路と定高度候補は変更しません。
-
-先行3件は140 m巡航2件、60 m巡航1件が成立し、別実装の幾何監査で498線分を検査して通過しました。端点XYZ保持、元XY折れ線との一致、勾配・高度プロファイルも検査しています。40 m・20 mの必要距離、曲がり角の保持、垂直辺や道路の隙間の拒否、保守的な建物判定、過大勾配の検出を含む単体テスト28件が通過しています。
-
-全生成では60/140 m巡航の14,280要求から4,448候補が成立しました（60 m巡航2,138、140 m巡航2,310）。必要ランプ距離不足5,093件、元定高度候補が不成立4,739件は失敗理由を保持しています。生成17.5秒、約18.0 MB、成功候補の座標は計378,787頂点です。例 `RAMP140-P25-P119` は100→140 m、`RAMP140-P01-P03` は100→140→100 mの斜め遷移を含みます。
-
-全件の独立監査 `road-route-ramps-validation.json` では4,448成功候補と40,320個の共有線分が通過しました。全要求の網羅、元接続XYZ、元XY折れ線、勾配・高度プロファイル、道路・公式区域・建物の全区間条件を確認しています。これは機体の実運航性能や離着陸・同時運航の検証を意味しません。
-
-```powershell
-python app/scripts/road_ramps.py --data-dir app/public/airspace-expanded --prototype
-python app/scripts/validate_road_ramps.py --data-dir app/public/airspace-expanded --prototype
 python app/scripts/road_ramps.py --data-dir app/public/airspace-expanded
+python app/scripts/road_ramps.py --data-dir app/public/airspace-expanded --prototype
+python app/scripts/validate_road_routes.py --data-dir app/public/airspace-expanded --building-path app/public/airspace-expanded/plateau_buildings.json
+python app/scripts/validate_road_altitudes.py --data-dir app/public/airspace-expanded
+python app/scripts/validate_altitude_candidates.py --data-dir app/public/airspace-expanded
 python app/scripts/validate_road_ramps.py --data-dir app/public/airspace-expanded
+python app/scripts/validate_ramps_independent.py --data-dir app/public/airspace-expanded
+python app/scripts/validate_road_ramps.py --data-dir app/public/airspace-expanded --prototype
+node app/scripts/build_claude_artifact.mjs --data-dir app/public/airspace-expanded
 ```
 
-別担当の独立実装 `validate_ramps_independent.py` でも、成功4,448件・全374,339辺を元の道路・公式区域・建物ポリゴンから再検査し、誤り0件でした。結果は `road-route-ramps-independent-validation.json` です。元の道路接続XYZ、道路境界2m、公式区域2m、建物高+5m、勾配10%以下を確認しています。実際の地形・機体性能・許可・同時運航は対象外です。
+`npm run dev` の後、`http://localhost:5173/?net=roads&airspaceData=expanded` で確認できます。実際の地形・対地高度・電線・許可・離着陸接続や同時運航の可否を証明するデータではありません。
