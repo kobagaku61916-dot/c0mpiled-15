@@ -430,5 +430,5 @@ renderer.setAnimationLoop(() => {
   if (document.activeElement !== scrub) scrub.value = simT;
   controls.update();
   renderer.render(scene, camera);
-  if (++frames === 3) window.__kuroReady = true;
+  if (++frames === 3) window.__kuroReady = window.__KURO_READY = true;
 });
