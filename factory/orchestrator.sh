@@ -15,7 +15,7 @@ if [[ "${KURO_KEEP_OVERRIDES:-}" != "1" ]]; then echo '{}' > engine/overrides.js
 gate() {
   local n="$1" name="$2" script="$3" out rc
   out="$(node "$script" "factory/logs/run-$n" 2>&1)"; rc=$?
-  log "run-$n $(printf '%s\n' "$out" | grep "^$name " | tail -1 || echo "$name ERROR")"
+  log "run-$n $(printf '%s\n' "$out" | grep "^$name " | tail -1 | sed 's/ — .*//' || echo "$name ERROR")"
   [[ $rc -eq 0 ]] || printf '%s\n' "$out" >"factory/logs/run-$n/$name.out"
   return $rc
 }
@@ -26,9 +26,9 @@ reject() {
   PREV="factory/logs/run-$n"
 }
 
-headway() { node -p "require('./engine/overrides.json').headway_s ?? 'SPEC のまま'"; }
+headway() { node --input-type=module -e "import {loadSpec} from './engine/spec.mjs'; import o from './engine/overrides.json' with {type:'json'}; console.log(o.headway_s ? o.headway_s+'s' : loadSpec().service.headway_s+'s (SPEC)')"; }
 
-log "factory start（生成モード ${KURO_GEN:-claude}）"
+log "factory start (repair: ${KURO_GEN:-claude})"
 PREV=""
 for n in 1 2 3; do
   RUN="factory/logs/run-$n"
@@ -44,11 +44,11 @@ for n in 1 2 3; do
   if ! gate "$n" visual factory/visual_judge.mjs; then reject "$n"; continue; fi
 
   if grep -q '"status": "SKIP"' "$RUN"/*.json; then
-    log "run-$n SHIP headway_s=$(headway)（SKIP のゲートあり。未検査）"
+    log "run-$n SHIP headway $(headway) · some gates skipped"
   else
-    log "run-$n SHIP headway_s=$(headway)"
+    log "run-$n SHIP headway $(headway) · verified"
   fi
   exit 0
 done
-log "3周で PASS しなかったので止める。人間の判断が必要"
+log "no PASS after 3 runs, stopping. A human needs to decide"
 exit 1

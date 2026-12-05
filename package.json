@@ -12,7 +12,9 @@
     "factory": "bash factory/orchestrator.sh",
     "test": "node --test tests/*.test.mjs",
     "dev": "vite app",
-    "viewer:build": "vite build app"
+    "viewer:build": "vite build app",
+    "demo": "KURO_GEN=fallback bash factory/orchestrator.sh",
+    "demo:reset": "bash factory/demo_reset.sh"
   },
   "dependencies": {
     "three": "^0.187.0",

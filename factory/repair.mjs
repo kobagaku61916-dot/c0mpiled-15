@@ -22,16 +22,16 @@ const nearMiss = violations.filter((v) => v.type === 'near_miss').length;
 const others = violations.length - nearMiss;
 
 if (nearMiss === 0) {
-  console.log(`repair 何もしない（near_miss なし${others ? `・ほか ${others} 件は運転間隔では直らない` : ''}）`);
+  console.log(`repair nothing to do (no near_miss${others ? `; ${others} other violations need a route fix, not a headway change` : ''})`);
   process.exit(0);
 }
 
 const cap = base * 4;
 const next = Math.min(cap, Math.ceil((current * 1.5) / 10) * 10);
 if (next <= current) {
-  console.log(`repair headway_s ${current}s が上限（${cap}s）なので延ばせない`);
+  console.log(`repair headway already at the cap (${cap}s), cannot lengthen`);
   process.exit(1);
 }
 overrides.headway_s = next;
 writeFileSync(OVERRIDES, JSON.stringify(overrides, null, 2) + '\n');
-console.log(`repair headway_s ${current}→${next}s（near_miss×${nearMiss} を運転間隔で解消）`);
+console.log(`repair headway ${current}s → ${next}s to clear ${nearMiss} near misses (timetable only, airspace unchanged)`);

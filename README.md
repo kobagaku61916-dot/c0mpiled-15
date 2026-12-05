@@ -28,25 +28,22 @@ Same SPEC + same seed means the same result, every time.
 
 ```bash
 npm install
-npm run factory                        # normal day: run-1 PASS → SHIP
+npm run demo:reset      # rush line commented out, overrides cleared, timeline empty
+npm run demo            # normal day: run-1 PASS → SHIP
 ```
 
-Now uncomment `rush_hour_drones: 50` in `SPEC.md` and run again:
-
-```bash
-KURO_GEN=fallback npm run factory
-```
+Now uncomment `rush_hour_drones: 50` in `SPEC.md` and run `npm run demo` again:
 
 ```
-run-1 generate build network.json: 89 trips · 78 drones · headway_s 120
+run-1 generate built 89 trips · 78 drones · headway 120s (SPEC)
 run-1 physics FAIL 6 violations          ← trailing drones catch up in a gust
-run-1 feedback near_miss×6
-run-2 repair headway_s 120→180s          ← timetable changed, airspace untouched
+run-1 feedback sent back to generator: near_miss×6
+run-2 repair headway 120s → 180s to clear 6 near misses (timetable only, airspace unchanged)
 run-2 physics PASS 0 violations
-run-2 SHIP headway_s=180
+run-2 SHIP headway 180s
 ```
 
-`KURO_GEN=claude` (the default) lets the Claude agent do the repair instead of the deterministic rule.
+`npm run demo` uses the deterministic repair so every take is identical. `npm run factory` (`KURO_GEN=claude`) lets the Claude agent do the repair instead.
 
 ## Run it
 

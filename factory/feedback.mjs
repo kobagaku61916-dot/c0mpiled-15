@@ -34,7 +34,7 @@ if (physics?.status === 'FAIL') {
   const v = Array.isArray(physics.violations) ? physics.violations : [];
   const byType = {};
   for (const x of v) byType[x.type ?? '?'] = (byType[x.type ?? '?'] ?? 0) + 1;
-  const counts = Object.entries(byType).map(([k, n]) => `${k}×${n}`).join('・') || '件数不明';
+  const counts = Object.entries(byType).map(([k, n]) => `${k}×${n}`).join(', ') || 'unknown';
   summary.push(counts);
   lines.push(`## 物理ゲート FAIL（${v.length} 件: ${counts}）`, '');
   lines.push('上位10件:', '');
@@ -50,7 +50,7 @@ const visual = readGate('visual');
 if (visual?.status === 'FAIL') {
   const s = visual.scores ?? {};
   const scoreText = Object.entries(s).map(([k, n]) => `${k} ${n}`).join('・');
-  summary.push(`visual ${scoreText}`);
+  summary.push(`visual ${scoreText.replaceAll('・', ', ')}`);
   lines.push('## 視覚ゲート FAIL（全項目 7 以上で PASS）', '', `- 点数: ${scoreText || '不明'}`);
   if (visual.notes) lines.push(`- notes: ${visual.notes}`);
   lines.push('');
@@ -59,4 +59,4 @@ if (visual?.status === 'FAIL') {
 lines.push('## 直してよい範囲', '', '- `engine/overrides.json` と `engine/` のコードだけ。SPEC.md・factory/・tests/ は触らない。検査を緩めて通すのは禁止。', '- 空路（経路・高度）は変えず、ダイヤ（運転間隔・発車時刻・増発・運休）で解く。', '');
 
 writeFileSync(`${runDir}/feedback.md`, lines.join('\n'));
-console.log(`feedback ${summary.join(' / ') || 'FAIL のゲートなし'}`);
+console.log(`feedback sent back to generator: ${summary.join(' / ') || 'no failed gate'}`);
