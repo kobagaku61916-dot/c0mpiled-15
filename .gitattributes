@@ -1,0 +1,6 @@
+# Generated public artifacts stay versioned, but do not dominate GitHub diffs.
+app/public/** linguist-generated=true
+app/public/**/*.md linguist-generated=false
+
+# Preserve binary grid bytes on every platform.
+*.bin binary

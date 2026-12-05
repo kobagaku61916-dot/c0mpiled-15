@@ -1,8 +1,23 @@
-.DS_Store
+# Dependencies and build output
 node_modules/
-.env
-.playwright-mcp/
-factory/logs/run-*/
-factory/logs/timeline.log
 dist/
 app/dist/
+
+# Local configuration and browser state
+.DS_Store
+.env
+.env.*
+!.env.example
+.playwright-mcp/
+.claude/settings.local.json
+
+# Temporary runs, recordings and prototype exports
+/factory/logs/*
+!/factory/logs/.gitkeep
+/app/public/export/
+/app/road-routes-ramp.png
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
