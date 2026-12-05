@@ -26,6 +26,8 @@ export const ROADS_NORMAL_CONCURRENT = 3;
 export const ROADS_RUSH_SHARE = 0.4;
 const ROADS_MIN_TRIP_M = 1200;
 const COLORS = ['#14a89a', '#e0961f', '#7464e8', '#e04f86', '#4c9be8', '#8fbf3f'];
+// 車道の3層は、便がいなくても凡例と空路の線に出す。色と呼び名は高度で固定する
+const ROAD_LAYERS = { 60: { color: '#14a89a', name: 'eastbound cruise' }, 100: { color: '#7464e8', name: 'ports and short hops' }, 140: { color: '#e0961f', name: 'westbound cruise' } };
 
 const specPath = new URL('../../SPEC.md', import.meta.url);
 const outPath = new URL('../../app/public/network.json', import.meta.url);
@@ -81,8 +83,8 @@ const kept = applySunset(weather.suspended ? [] : plan.trips, weather.sunset_s);
 const cancelled = plan.trips.length - kept.trips.length;
 
 // 色分け用の「路線」= 水平に飛ぶ高度ごとに1本（線路は持たない。空路そのものは graph を見る）
-const alts = [...new Set(kept.trips.map((t) => Number(t.line.slice(1))))].sort((a, b) => a - b);
-const lines = alts.map((alt, i) => ({ id: `L${alt}`, name: `${alt}m layer`, color: COLORS[i % COLORS.length], operator: 'OD', layer: null, altitude_m: alt, stations: [], tracks: { down: [], up: [] } }));
+const alts = [...new Set([...graph.layers, ...kept.trips.map((t) => Number(t.line.slice(1)))])].sort((a, b) => a - b);
+const lines = alts.map((alt, i) => ({ id: `L${alt}`, name: (kind === 'roads' && ROAD_LAYERS[alt]?.name) || `${alt}m layer`, color: (kind === 'roads' && ROAD_LAYERS[alt]?.color) || COLORS[i % COLORS.length], operator: 'OD', layer: null, altitude_m: alt, stations: [], tracks: { down: [], up: [] } }));
 
 const network = {
   spec_hash: createHash('sha1').update(readFileSync(specPath)).digest('hex'),

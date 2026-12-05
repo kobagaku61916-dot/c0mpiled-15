@@ -312,6 +312,42 @@ for (const l of network.lines) {
   legacyNetwork.add(lb);
 }
 
+// ---------- 空路グラフ（network.graph.file。engine/build.mjs が書き出す車道上空の3層） ----------
+// エッジを層ごとの色の線で、発着点を点で描く。ファイルが無ければ何も描かない
+if (network.graph?.file) {
+  try {
+    const airways = await fetch(`./${network.graph.file}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
+    if (Array.isArray(airways?.nodes) && Array.isArray(airways?.edges)) {
+      const posOf = new Map(airways.nodes.map((n) => [n.id, n.pos]));
+      const byLayer = new Map();
+      for (const e of airways.edges) {
+        const a = posOf.get(e.from), b = posOf.get(e.to);
+        if (!a || !b) continue;
+        const key = e.layer ?? (a[1] === b[1] ? a[1] : 'ramp');
+        const arr = byLayer.get(key) ?? byLayer.set(key, []).get(key);
+        arr.push(a[0], a[1], -a[2], b[0], b[1], -b[2]);
+      }
+      const airwayGroup = new THREE.Group();
+      airwayGroup.name = 'airway-graph';
+      for (const [layer, arr] of byLayer) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+        const color = new THREE.Color(lineById[`L${layer}`]?.color ?? '#8a8f98');
+        airwayGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: NIGHT ? 0.75 : 0.6, depthWrite: false })));
+      }
+      const pads = airways.nodes.filter((n) => n.pad);
+      if (pads.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pads.flatMap((n) => [n.pos[0], n.pos[1], -n.pos[2]]), 3));
+        airwayGroup.add(new THREE.Points(g, new THREE.PointsMaterial({ color: NIGHT ? 0xffffff : 0x1b1f27, size: 7, sizeAttenuation: false })));
+      }
+      legacyNetwork.add(airwayGroup);
+    }
+  } catch (e) {
+    console.warn('空路グラフを読めないので、線は描きません:', e.message);
+  }
+}
+
 // ---------- 立体交差（別レイヤーの路線どうしが平面で交わる点）の強調 ----------
 function segX(p1, p2, p3, p4) {
   const d = (p2[0] - p1[0]) * (p4[2] - p3[2]) - (p2[2] - p1[2]) * (p4[0] - p3[0]);
