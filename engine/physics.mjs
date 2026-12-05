@@ -1,10 +1,10 @@
 // 物理検査の本体（gakuさん）。factory/physics_gate.mjs とテストが使う。
 // checkPhysics(network, spec) -> { status: PASS|FAIL, violations, stats }
 //
-// positionAt で全便を DT 秒刻みにサンプリングし、次の3つを総当たりで調べる。
-// 飛行禁止区域は検査しない（全域を飛行可能として扱う。SPEC に no_fly が書かれていても見ない）。
+// positionAt で全便を DT 秒刻みにサンプリングし、次の4つを総当たりで調べる。
 //   near_miss … 2機が水平 min_separation_m 未満かつ垂直 min_vertical_m 未満（2機とも駅構内なら対象外）
 //   building  … ビルの外周から building_clearance_m 未満、かつ屋上 + building_clearance_m より低い
+//   no_fly    … SPEC の no_fly（イベントで足される通行止めの円）の内側。高度によらず違反
 //   layer     … 駅構内の外で、高度が路線のレイヤーから LAYER_TOLERANCE_M を超えてずれている
 // 違反は「同じ相手との一続きの出来事」を1件にまとめ、最も危なかった瞬間を記録する。
 import { positionAt, tripSpan } from './trajectory.mjs';
@@ -12,7 +12,7 @@ import { positionAt, tripSpan } from './trajectory.mjs';
 export const DT = 0.5; // サンプリング間隔（秒）。最大の相対速度 39 m/s でも 20m しか進まない
 const LAYER_TOLERANCE_M = 5;
 const MAX_VIOLATIONS = 100; // 出力に載せる上限（総数は stats.violations_total）
-const TYPE_ORDER = { near_miss: 0, building: 1, layer: 2 };
+const TYPE_ORDER = { near_miss: 0, building: 1, no_fly: 2, layer: 3 };
 const SLOWEST = 0.7; // ダイヤは最遅機（巡航 × 0.7）で組まれている
 const FASTEST = 1.3;
 
@@ -31,6 +31,7 @@ export function checkPhysics(network, spec) {
     x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2,
     z0: b.pos[1] - b.size[1] / 2, z1: b.pos[1] + b.size[1] / 2,
   }));
+  const noFly = spec.no_fly ?? [];
   const lineById = new Map(network.lines.map((l) => [l.id, l]));
   const headway = network.overrides?.headway_s ?? spec.service?.headway_s; // いまのダイヤの headway_s
 
@@ -87,6 +88,15 @@ export function checkPhysics(network, spec) {
           }));
         }
       }
+      for (const z of noFly) {
+        const d = Math.hypot(p.x - z.center[0], p.z - z.center[1]);
+        if (d < z.radius_m) {
+          record(`no_fly|${id}|${z.name}`, t, d - z.radius_m, () => ({
+            type: 'no_fly', trips: [id], object: z.name, t, pos: p, distance_m: d,
+            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が飛行禁止区域 ${z.name} に ${r1(z.radius_m - d)}m 入り込む。経路が古い。node engine/build.mjs で作り直すと engine/router.mjs が円（中心 [${z.center}]、半径 ${z.radius_m}m）の外を回る経路を引く。`,
+          }));
+        }
+      }
       if (!inZone && f.layerAlt != null) {
         const off = Math.abs(p.y - f.layerAlt);
         if (off > LAYER_TOLERANCE_M) {
@@ -130,7 +140,7 @@ export function checkPhysics(network, spec) {
       t_first: r1(t_first),
       duration_s: r1(t_last - t_first + DT),
     }));
-  const byType = { near_miss: 0, building: 0, layer: 0 };
+  const byType = { near_miss: 0, building: 0, no_fly: 0, layer: 0 };
   for (const v of all) byType[v.type]++;
 
   return {

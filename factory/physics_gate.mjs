@@ -1,4 +1,4 @@
-// 物理ゲート（要件 F5・gakuさん）: ニアミス・ビル・高度レイヤーを総当たりで検査する（飛行禁止区域は設けない）
+// 物理ゲート（要件 F5・gakuさん）: ニアミス・ビル・飛行禁止区域・高度レイヤーを総当たりで検査する
 // 使い方: node factory/physics_gate.mjs factory/logs/run-1
 // 出力: <runDir>/physics.json  { gate, status: PASS|FAIL|SKIP, duration_ms, violations, stats }
 // 検査の本体は engine/physics.mjs（trajectory.mjs の positionAt で全便をサンプリングする）。

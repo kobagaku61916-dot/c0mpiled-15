@@ -44,7 +44,7 @@ function tripsOn(net, lineId, direction, headway, count) {
 }
 
 function assertShape(v) {
-  assert.ok(['near_miss', 'building', 'layer'].includes(v.type), v.type);
+  assert.ok(['near_miss', 'building', 'no_fly', 'layer'].includes(v.type), v.type);
   assert.ok(Array.isArray(v.trips) && v.trips.length >= 1);
   assert.equal(typeof v.t, 'number');
   for (const k of ['x', 'y', 'z']) assert.equal(typeof v.pos[k], 'number');
@@ -74,12 +74,14 @@ test('ビルの迂回をやめると building で FAIL', () => {
   v.forEach(assertShape);
 });
 
-test('飛行禁止区域は設けない（SPEC の no_fly の円を横切っても違反にしない）', () => {
+test('飛行禁止区域（no_fly）に入ると no_fly で FAIL', () => {
   const net = baseNetwork();
   net.lines.find((l) => l.id === 'F').tracks.down.splice(2, 0, [0, 140, 2000]);
   const r = checkPhysics(net, spec);
-  assert.equal(r.status, 'PASS');
-  assert.ok(!('no_fly' in r.stats.by_type));
+  const v = r.violations.filter((x) => x.type === 'no_fly');
+  assert.deepEqual(v.map((x) => x.trips[0]).sort(), ['F-001', 'F-002']);
+  assert.match(v[0].hint, /明治神宮/);
+  v.forEach(assertShape);
 });
 
 test('レイヤーから外れた高度で飛ぶと layer で FAIL', () => {

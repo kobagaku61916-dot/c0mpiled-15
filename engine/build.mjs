@@ -11,16 +11,8 @@ const outPath = new URL('../app/public/network.json', import.meta.url);
 const spec = loadSpec(specPath);
 const overrides = JSON.parse(readFileSync(new URL('./overrides.json', import.meta.url), 'utf8'));
 
-// router.mjs ができるまでは、手書きの経路を使う（便は timetable.mjs が SPEC から作る）
-const handwritten = JSON.parse(readFileSync(new URL('../tests/fixtures/network.handwritten.json', import.meta.url), 'utf8'));
-function tracksFor(id) {
-  try {
-    return routeLine(spec, id);
-  } catch (e) {
-    if (!String(e.message).startsWith('TODO')) throw e;
-    return handwritten.lines.find((l) => l.id === id)?.tracks ?? { down: [], up: [] };
-  }
-}
+// 経路は router.mjs が SPEC から引く（ビルと no_fly を避けた複線）。便は timetable.mjs が作る
+const tracksFor = (id) => routeLine(spec, id);
 
 const stations = Object.entries(spec.stations).map(([id, s]) => ({ id, name: s.name, pos: s.pos, roof_m: s.roof_m }));
 const lines = Object.entries(spec.lines).map(([id, l]) => ({
