@@ -124,6 +124,18 @@ def select_sites(eligible, attach_xy, components, main_component, scores, ranks,
     return chosen
 
 
+def station_context(stations, building):
+    """Use a station only when the current SPEC actually defines one."""
+    if not stations:
+        return 'Demand site', None, None
+    station = min(stations.values(), key=lambda s: math.hypot(
+        building['x'] - s['pos'][0], building['z'] - s['pos'][1]))
+    name = STATION_NAMES_EN.get(station['name'], station['id'])
+    distance_m = round(math.hypot(
+        building['x'] - station['pos'][0], building['z'] - station['pos'][1]), 1)
+    return f'Near {name}', station['id'], distance_m
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--archive', type=Path, default=ROOT.parent / '13113_shibuya-ku_pref_2025_citygml_1_op.zip')
@@ -219,11 +231,10 @@ def main():
         layer = min(layers, key=lambda k: abs(planner.altitudes[k]-100))
         node = int(layer*planner.nxy+xy_index)
         attach = planner.position(node)
-        station = min(stations.values(), key=lambda s: math.hypot(b['x']-s['pos'][0],b['z']-s['pos'][1]))
+        station_label, station_id, station_distance_m = station_context(stations, b)
         local_usage = collections.Counter(records[j]['usage_label'] for j in nearby[i])
-        station_name = STATION_NAMES_EN.get(station['name'], station['id'])
         usage_name = USAGE_NAMES_EN.get(b['usage_label'], f"building use {b['usage_code']}")
-        ports.append({'id': port_id, 'name': f"Near {station_name} - {usage_name} candidate {number:02d}",
+        ports.append({'id': port_id, 'name': f"{station_label} - {usage_name} candidate {number:02d}",
                       'kind': 'demand_proxy_site', 'status': 'candidate_not_authorized',
                       'position': attach, 'route_attach_position': attach,
                       'site_position': [round(b['x'],3),round(b['height_m'],3),round(b['z'],3)],
@@ -235,8 +246,8 @@ def main():
                                          'weighted_floor_area_proxy':round(float(scores[i]),1),
                                          'nearby_buildings_by_usage':dict(local_usage),
                                          'not_observed_parcel_demand':True},
-                      'site_building':b, 'nearest_spec_station':station['id'],
-                      'station_distance_m':round(math.hypot(b['x']-station['pos'][0],b['z']-station['pos'][1]),1),
+                      'site_building':b, 'nearest_spec_station':station_id,
+                      'station_distance_m':station_distance_m,
                       'vertical_structure_unverified':False,
                       'site_suitability':'Representative point inside building footprint; roof flatness, load and ownership unverified'})
     inputs = [args.input_dir/'roads.geojson',args.input_dir/'official-zones.geojson',building_path,ROOT/'SPEC.md']
@@ -264,7 +275,7 @@ def main():
                              'Building point is not a verified rooftop port; ownership, roof structure and landing safety unknown',
                              'Site-to-road connector not planned or validated; route endpoints are road-airspace attachments',
                              'Terrain, actual AGL, temporary restrictions and route-level bridges remain unresolved',
-                             'SPEC station proximity is a label, not a demand weight or passenger-count measurement'],
+                             'SPEC station proximity, when present, is a label, not a demand weight or passenger-count measurement'],
               'flight_authorized':False}
     (args.output_dir/'road-ports.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     features=[]

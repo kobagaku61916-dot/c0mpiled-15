@@ -1,9 +1,13 @@
 """Geometric and path-search regression tests for the carriageway planner."""
 import unittest
+import hashlib
+import json
+import tempfile
+from pathlib import Path
 import numpy as np
 from shapely.geometry import box, GeometryCollection, Point
 from scipy.sparse.csgraph import dijkstra
-from road_routes import RoadPlanner, parse_spec_requests, component_gap_diagnostics, compress_collinear
+from road_routes import RoadPlanner, parse_spec_requests, component_gap_diagnostics, compress_collinear, reusable_port_routes, ROUTING_ALGORITHM
 
 
 class RoadPlannerTests(unittest.TestCase):
@@ -25,6 +29,60 @@ class RoadPlannerTests(unittest.TestCase):
         routes, _ = planner.port_pairs(ports)
         self.assertEqual(len(routes), 10)
         self.assertEqual(sum(r['status'] == 'failed' for r in routes), 4)
+
+    def test_reuse_only_unchanged_seeded_pairs_with_identical_model(self):
+        planner = self.planner()
+        old_ports = [{'id': str(i), 'position': [x, 60, 0]} for i, x in enumerate([0, 30, 60])]
+        old_routes, _ = planner.port_pairs(old_ports)
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            port_file = folder / 'road-ports.json'
+            port_file.write_text(json.dumps({'ports': old_ports}), encoding='utf-8')
+            sources = [{'file': 'roads.geojson', 'sha256': 'road-hash'},
+                       {'file': 'official-zones.geojson', 'sha256': 'zone-hash'},
+                       {'file': 'plateau_buildings.json', 'sha256': 'building-hash'},
+                       {'file': 'expanded-region.json', 'sha256': 'region-hash'},
+                       {'file': 'SPEC.md', 'sha256': 'spec-hash'}]
+            parameters = {'grid_m': 5.0, 'altitudes_m': [60, 100, 140]}
+            reuse_file = folder / 'road-routes.json'
+            reuse_file.write_text(json.dumps({'algorithm': ROUTING_ALGORITHM, 'summary': {'station_requests': 0}, 'sources': sources + [
+                {'file': 'road-ports.json', 'sha256': hashlib.sha256(port_file.read_bytes()).hexdigest()}],
+                'parameters': parameters, 'routes': old_routes}), encoding='utf-8')
+            new_ports = old_ports + [{'id': '3', 'position': [90, 60, 0]}]
+            cached = reusable_port_routes(reuse_file, sources, parameters, new_ports)
+            self.assertEqual(len(cached), 3)
+            routes, batch = planner.port_pairs(new_ports, cached)
+            self.assertEqual(batch['reused_pair_routes'], 3)
+            self.assertEqual(len(routes), 6)
+            self.assertEqual(batch['shortest_path_tree_runs'], 3)
+            renamed_ports = [{**old_ports[0], 'name': 'English port name'}, *old_ports[1:]]
+            renamed = reusable_port_routes(reuse_file, sources, parameters, renamed_ports)
+            self.assertEqual(len(renamed), 3)
+            renamed_routes, renamed_batch = planner.port_pairs(renamed_ports, renamed)
+            self.assertEqual(renamed_batch['reused_pair_routes'], 3)
+            self.assertEqual(renamed_routes[0]['from_name'], 'English port name')
+            self.assertEqual(renamed_routes[0]['endpoint_access']['from']['port_name'], 'English port name')
+            changed_ports = [{**old_ports[0], 'position': [5, 60, 0]}, *old_ports[1:]]
+            changed = reusable_port_routes(reuse_file, sources, parameters, changed_ports)
+            self.assertEqual(set(changed), {('1', '2')})
+            with self.assertRaisesRegex(ValueError, 'source hashes differ'):
+                reusable_port_routes(reuse_file, [*sources[:-1], {'file': 'SPEC.md', 'sha256': 'changed'}], parameters, new_ports)
+            spec_changed = [*sources[:-1], {'file': 'SPEC.md', 'sha256': 'changed'}]
+            self.assertEqual(len(reusable_port_routes(reuse_file, spec_changed, parameters, new_ports,
+                                                      no_station_requests=True)), 3)
+            changed_map = [{**sources[0], 'sha256': 'changed'}, *sources[1:]]
+            with self.assertRaisesRegex(ValueError, 'source hashes differ'):
+                reusable_port_routes(reuse_file, changed_map, parameters, new_ports, no_station_requests=True)
+            old_result = json.loads(reuse_file.read_text(encoding='utf-8'))
+            old_result['summary']['station_requests'] = 1
+            reuse_file.write_text(json.dumps(old_result), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'source hashes differ'):
+                reusable_port_routes(reuse_file, spec_changed, parameters, new_ports, no_station_requests=True)
+            with self.assertRaisesRegex(ValueError, 'parameters differ'):
+                reusable_port_routes(reuse_file, sources, {**parameters, 'grid_m': 2.5}, new_ports)
+            port_file.write_text('tampered', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'original port file'):
+                reusable_port_routes(reuse_file, sources, parameters, new_ports)
 
     def test_port_site_in_official_zone_cannot_escape_via_road_attach(self):
         planner = self.planner(official=box(45, -10, 55, 10))

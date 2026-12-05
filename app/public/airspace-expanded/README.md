@@ -6,7 +6,7 @@ The input is `13113_shibuya-ku_pref_2025_citygml_1_op.zip`. The dataset contains
 
 All required GSI reference-zone tiles for this area were fetched on 2026-12-05, yielding 37 polygons for 19 facilities. URLs, retrieval times and hashes are in [official-zones.provenance.json](official-zones.provenance.json); overall input hashes and bounds are in [expanded-region.json](expanded-region.json). The temporary-zone layer was unavailable (HTTP 404), which does **not** establish that no temporary restriction exists.
 
-The [evidence index](../../../docs/evidence/README.md), [route decisions](../../../docs/evidence/ROUTE_DECISIONS.md) and [expansion experiment](../../../docs/evidence/EXPANSION_FEASIBILITY.md) distinguish external evidence, calculations, design assumptions and unresolved questions. The experiment does not change the released route dataset below.
+The [evidence index](../../../docs/evidence/README.md), [route decisions](../../../docs/evidence/ROUTE_DECISIONS.md), [expansion experiment](../../../docs/evidence/EXPANSION_FEASIBILITY.md) and [densification record](../../../docs/evidence/DENSIFICATION_EXPERIMENT.md) distinguish external evidence, calculations, design assumptions and unresolved questions. This branch changes the expanded dataset; the original `airspace` directory and `main` branch are unchanged.
 
 To regenerate the base inputs from the repository root, use Python's standard library, Node.js, the original archive and network access:
 
@@ -14,7 +14,7 @@ To regenerate the base inputs from the repository root, use Python's standard li
 python app/scripts/airspace_expand.py ../13113_shibuya-ku_pref_2025_citygml_1_op.zip
 ```
 
-Output goes to this `airspace-expanded` directory; the original `airspace` directory is unchanged. The recorded base-data processing run took 196.2 seconds, an observation rather than a performance guarantee. Subsequent port/route generation requires Python with numpy, scipy, shapely and PyYAML. Use this directory for `--input-dir` and `--output-dir`, and its `expanded-region.json` for `--region`. Port metadata records the actual requested count, spacing and selection settings. Keep existing ports for route regeneration: fresh port selection currently needs legacy SPEC station labels, which the station-free OD SPEC does not supply.
+Output goes to this `airspace-expanded` directory; the original `airspace` directory is unchanged. The recorded base-data processing run took 196.2 seconds, an observation rather than a performance guarantee. Subsequent port/route generation requires Python with numpy, scipy, shapely and PyYAML. Use this directory for `--input-dir` and `--output-dir`, and its `expanded-region.json` for `--region`. Port metadata records the actual requested count, spacing and selection settings. The current selector handles the station-free OD SPEC by using a neutral English demand-site label when no legacy station is available.
 
 This does not prove real flight feasibility. Buildings use the first LOD0 outline, `measuredHeight` and an assumed flat ground datum. DEM, actual AGL, elevated-road relationships, wires, trees, landing sites/connectors, permissions, weather, people and temporary restrictions remain unverified. Official reference zones need comparison against legal notices. A road-airspace attachment and a proposed landing site are different objects.
 
@@ -22,7 +22,9 @@ Sources: [PLATEAU official open data](https://www.mlit.go.jp/plateau/open-data/)
 
 ## Current route datasets
 
-The 120 proposed port IDs and road attachments are preserved. Of 7,140 unordered pairs, 4,971 have successful primary candidates and 2,169 are disconnected. Selection uses building-use and size proxies, not observed parcel demand or site-use agreements. [road-ports-compatibility.json](road-ports-compatibility.json) records compatibility with the original 40 candidates; [road-ports.json](road-ports.json) records selection settings.
+This experimental branch preserves all 120 previously proposed port IDs, sites, and road attachments, then adds 42 sites within the same study rectangle. It has 10,032 validated primary route geometries among 13,041 unordered pairs, compared with 4,971 among 7,140 before densification. The 42 additions use a 25 m minimum horizontal spacing in the main connected road component; this is a site-selection parameter, not aircraft separation or simultaneous capacity. The [route audit](road-routes-validation.json) and [port audit](road-ports-validation.json) record the checks. [seed-road-ports-120.json](seed-road-ports-120.json) preserves the previous port input, and [road-ports.json](road-ports.json) records the new selection settings. Selection uses building-use and size proxies, not observed parcel demand or site-use agreements.
+
+The fixed-level and sloped-transition files below still describe the original 120-port subset on this fast experiment branch. Their input hashes refer to the previous primary dataset; do not interpret their 14,506 fixed-level or 4,127 ramp outcomes as coverage of the new 42 ports. Regenerate and validate those files before using dense port pairs with the altitude or ramp modes in a timetable.
 
 | Purpose | File |
 |---|---|
@@ -41,7 +43,7 @@ After searching the 5 m grid, the generator replaces sections with continuously 
 
 For short segments or narrow roads, the radius is not reduced to force a fit; the corner remains. Arcs are exported as polylines with maximum 5-degree and 2 m arc-length subdivisions. The envelope covering the arc/chord difference and coordinate-rounding error must remain inside the 2 m inset carriageway and avoid reference zones and relevant buildings. Every exported segment is rechecked. Endpoints and existing vertical transitions are preserved.
 
-`validation.smoothing_metrics` records vertices before/after shortcuts, rounded corners and retained corners. Arc sampling can add vertices, so vertex count alone does not measure improvement. Across 4,971 primary routes, horizontal turns exceeding 15 degrees fell from 270,232 to 9,342, a 96.5% reduction. There are no turns exceeding 90 degrees after allowing 0.0001 degree of numerical error. P01->P03 went from 62 turns exceeding 15 degrees to zero. Input hashes and comparison checks are in [road-smoothing-comparison.json](road-smoothing-comparison.json).
+`validation.smoothing_metrics` records vertices before/after shortcuts, rounded corners and retained corners. Arc sampling can add vertices, so vertex count alone does not measure improvement. In the preserved 120-port baseline, across 4,971 primary routes, horizontal turns exceeding 15 degrees fell from 270,232 to 9,342, a 96.5% reduction. That comparison does not include the 42 newly added ports. There were no turns exceeding 90 degrees after allowing 0.0001 degree of numerical error. P01->P03 went from 62 turns exceeding 15 degrees to zero. Input hashes and comparison checks are in [road-smoothing-comparison.json](road-smoothing-comparison.json).
 
 A 10 m turn radius is not guaranteed everywhere. Retained corners require separate speed, stopping and turning decisions. Acceleration, wind, energy and actual aircraft performance remain unvalidated.
 
@@ -63,13 +65,21 @@ Hashes refer to actual file bytes. `.gitattributes` disables automatic newline c
 
 The current `engine/od/roads.mjs` imports primary, fixed-level and ramp candidates into a timetable graph. It rounds coordinates to 1 cm and can join edges from different candidates. This folder's geometry audits and turn comparisons concern original candidates; they do not guarantee containment or turning performance of assembled OD trajectories. Run `npm run build` and the schedule checks for the version being consumed.
 
-For this recorded baseline, `npm run build` with empty `engine/overrides.json` produces two initial near-miss detections. The existing `npm run demo` repair switches to reservation mode (`headway_s: 180`); its second iteration records zero physics violations and SHIP. The visual AI gate is SKIP without an API key. The accompanying `../network.json` is that repaired snapshot; use `npm run demo` to reproduce the repair workflow. This geometry update did not change engine or SPEC source. Results and hashes are in [road-smoothing-integration.json](road-smoothing-integration.json). A sampled PASS or SHIP is not an operational safety certificate.
+In the 162-port experiment, `npm run build` completes and `npm run demo` ships on its first run with 13 trips, 120 s headway, and zero modeled physics violations. The visual AI gate is SKIP without an API key. The accompanying `../network.json` is the generated snapshot. The earlier two-near-miss, second-run repair result in [road-smoothing-integration.json](road-smoothing-integration.json) belongs to the 120-port baseline and its input hashes do not match this experiment. A sampled PASS or SHIP is not an operational safety certificate.
 
-The current station-free OD SPEC generates no legacy G/F/T/H requests. One synthetic road-internal demonstration is separate from the 4,971 port pairs. The existing `../videos/shibuya-road-routes.mp4` predates smoothing. Use the viewer or accompanying HTML for the updated geometry.
+The current station-free OD SPEC generates no legacy G/F/T/H requests. One synthetic road-internal demonstration is separate from the 10,032 successful port pairs. The existing `../videos/shibuya-road-routes.mp4` predates smoothing and densification. Use the viewer or accompanying HTML for the updated geometry.
 
 ## Regeneration
 
-Use Python with numpy, scipy, shapely 2+ and PyYAML, from the repository root, in this order. Existing ports need not be reselected. These commands rewrite this dataset, so run them in an experiment checkout while another team member is using the released data. The original `airspace` dataset is not changed.
+Use Python with numpy, scipy, shapely 2+ and PyYAML, from the repository root, in this order. These commands rewrite this dataset, so run them in an experiment checkout while another team member is using the released data. The original `airspace` dataset is not changed. To reproduce the dense port selection, first run:
+
+```powershell
+python app/scripts/road_ports.py --archive ../13113_shibuya-ku_pref_2025_citygml_1_op.zip --input-dir app/public/airspace-expanded --region app/public/airspace-expanded/expanded-region.json --output-dir app/public/airspace-expanded --seed-ports app/public/airspace-expanded/seed-road-ports-120.json --count 162 --main-count 142 --main-spacing-m 25 --other-spacing-m 180
+python app/scripts/validate_road_ports.py --input-dir app/public/airspace-expanded --archive ../13113_shibuya-ku_pref_2025_citygml_1_op.zip
+python app/scripts/road_site_connectors.py --data-dir app/public/airspace-expanded
+```
+
+The route generator can reuse the original 120-port pair results if the planning inputs and seeded port geometry match. Keep the original `road-routes.json` and `road-ports.json` together outside the output directory, and pass that original route file with `--reuse-routes`. Reuse is optional; omitting it recomputes every pair.
 
 ```powershell
 python -m unittest discover -s app/scripts -p '*_test.py'

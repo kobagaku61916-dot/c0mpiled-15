@@ -126,8 +126,8 @@ let data=JSON.parse(dataElement.textContent);
 if(data.encoding==='gzip-base64'){
   const bytes=Uint8Array.from(atob(data.payload),c=>c.charCodeAt(0));
   data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-  dataElement.textContent=JSON.stringify(data);
 }
+window.__kuroArtifactData=data;
 const modes=data.modes||[{id:'primary',label:'Primary routes',color:'#2b9ac9',successes:data.routes.length,requests:data.routes.length}];
 let activeMode=modes[0],activeRoutes=data.routes;
 const cvs=document.getElementById('scene'),ctx=cvs.getContext('2d');

@@ -1,17 +1,18 @@
 # Evidence and decisions
 
-Reviewed on 2026-12-05 against the `360f66f` implementation baseline. This work is on `docs/evidence-and-business-plan`; it does not update `main`. Route expansion experiments are read-only and do not replace the checked-in route network.
+Reviewed on 2026-12-05. The current route densification work is on `experiment/double-road-routes`; `main` is unchanged. Earlier evidence and smoothing comparisons refer to their recorded 120-port baseline unless explicitly updated for the 162-port experiment.
 
 ## Read by question
 
 | Question | Record |
 |---|---|
 | Why carriageways, these ports, these heights, and these paths? | [Route decisions](ROUTE_DECISIONS.md) |
+| How were primary routes doubled within the same study area, and what passed validation? | [Densification experiment](DENSIFICATION_EXPERIMENT.md) |
 | Are narrow streets missing, and how many more connections can a finer grid recover? | [Expansion feasibility](EXPANSION_FEASIBILITY.md) |
 | Which public numbers and regulatory statements are supported? | [Claim ledger](CLAIMS_LEDGER.md) |
 | Which timetable settings are assumptions rather than safety requirements? | [Operating assumptions](OPERATING_ASSUMPTIONS.md) |
 | Who might pay, for what, and how will price be established? | [Business plan](BUSINESS_PLAN.md) |
-| What can be recomputed from the current files? | [Audit script](../../app/scripts/audit_route_evidence.py) |
+| What can be recomputed from the current files? | [Audit script](../../app/scripts/audit_route_evidence.py); saved recount files remain the 120-port baseline |
 | Did the English documentation change the scenario or timetable? | [Revalidation record](revalidation.json): parsed SPEC values and scheduled paths are unchanged; only the network's SPEC hash was refreshed |
 
 ## Decisions made now
@@ -32,7 +33,7 @@ Reviewed on 2026-12-05 against the `360f66f` implementation baseline. This work 
 
 The inventory covers consequential published claims, route/port selection, operational thresholds, geometry counts, and commercial assumptions. It is not a citation for every coordinate, colour, UI dimension, historical log entry, or source-code literal. Generated geographical names and upstream provenance retain their source spelling.
 
-Repository Markdown prose is in English. Existing source-code comments, runtime messages, upstream labels, and historical artifacts retain their existing language. The SPEC's original proper names remain data identifiers. Its prose was translated without changing parsed values; fixed LF line endings preserve its byte-level hash across checkouts.
+Repository Markdown prose is in English. Source labels and historical artifacts may retain their original spelling; new code comments, runtime messages and documentation are in English. The SPEC's original proper names remain data identifiers. Its prose was translated without changing parsed values; fixed LF line endings preserve its byte-level hash across checkouts.
 
 ## Updating a claim
 

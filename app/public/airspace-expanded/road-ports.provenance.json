@@ -153,7 +153,7 @@
   "source_archive": "13113_shibuya-ku_pref_2025_citygml_1_op.zip",
   "source_archive_bytes": 649325272,
   "eligible_site_count": 10757,
-  "port_count": 120,
+  "port_count": 162,
   "sources": [
     "https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/",
     "https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_03/",
@@ -161,7 +161,7 @@
   ],
   "main_component_eligible_sites": 1152,
   "selected_components": {
-    "2457": 100,
+    "2457": 142,
     "4980": 7,
     "2021": 1,
     "7805": 1,
@@ -177,5 +177,5 @@
     "4374": 1,
     "4490": 1
   },
-  "same_component_pair_count": 4971
+  "same_component_pair_count": 10032
 }

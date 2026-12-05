@@ -35,7 +35,7 @@ try {
   assert.equal(state.oldNetworkVisible, false);
   assert.equal(state.siteMarkers, state.portCount);
   assert.equal(state.attachMarkers, state.attachCount);
-  const connectorFile = state.portCount === 120 ? '/airspace-expanded/road-site-connectors.json' : '/airspace/road-site-connectors.json';
+  const connectorFile = '/airspace-expanded/road-site-connectors.json';
   const connectorData = await page.evaluate(async file => (await (await fetch(file)).json()), connectorFile);
   const modelClear = connectorData.connectors.filter(item => item.status === 'model_clear_candidate');
   assert.equal(connectorData.summary.port_count, state.portCount);
@@ -46,7 +46,7 @@ try {
   assert.match(state.legend, /Road-overhead 3D routes/);
   assert.match(state.legend, new RegExp(`Station requests: ${state.summary.station_successes} / ${state.summary.station_requests} successful`));
   assert.match(state.legend, new RegExp(`arbitrary-road demonstrations: ${state.summary.demonstration_routes} cases`));
-  if (state.portCount === 120) {
+  if (state.portCount >= 120) {
     await page.selectOption('#roads-altitude', '140');
     await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === '140');
     assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.group.getObjectByName('road-site-connector-proposed-P01')?.visible), false,

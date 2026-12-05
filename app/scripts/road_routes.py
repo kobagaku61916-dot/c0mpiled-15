@@ -26,6 +26,7 @@ from road_smoothing import smooth_horizontal, TURN_RADIUS_M
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'app/public/airspace'
+ROUTING_ALGORITHM = '3D A* / shared Dijkstra lattice search, then continuous-geometry checked line-of-sight shortcuts and circular fillets'
 LAT0, LON0 = 35.6580, 139.7016
 KX, KZ = 111319.49 * math.cos(math.radians(LAT0)), 110940.0
 UNRESOLVED = [
@@ -53,6 +54,48 @@ def repaired_polygon_union(geometries):
         elif hasattr(geometry, 'geoms'):
             parts.extend(g for g in geometry.geoms if g.geom_type in ('Polygon', 'MultiPolygon'))
     return unary_union(parts) if parts else GeometryCollection()
+
+
+def reusable_port_routes(reuse_path, current_sources, current_parameters, current_ports, no_station_requests=False):
+    """Return only unchanged seeded-port pairs from an identical planning model.
+
+    The port file is deliberately excluded from the model-source comparison: its
+    new entries are the reason for reuse. Old entries must match exactly instead.
+    """
+    old = json.loads(reuse_path.read_text(encoding='utf-8'))
+    current_hashes = {Path(source['file']).name: source['sha256'] for source in current_sources
+                      if Path(source['file']).name != 'road-ports.json'}
+    old_hashes = {Path(source['file']).name: source['sha256'] for source in old.get('sources', [])
+                  if Path(source['file']).name != 'road-ports.json'}
+    if no_station_requests and old.get('summary', {}).get('station_requests') == 0:
+        # SPEC's station declarations are irrelevant when neither run has any.
+        # Geometry, region, and routing parameters remain strict matches.
+        current_hashes.pop('SPEC.md', None)
+        old_hashes.pop('SPEC.md', None)
+    if not current_hashes or old_hashes != current_hashes:
+        raise ValueError('Cannot reuse routes: road, zone, building, region, or SPEC source hashes differ')
+    if old.get('parameters') != current_parameters or old.get('algorithm') != ROUTING_ALGORITHM:
+        raise ValueError('Cannot reuse routes: graph or routing parameters differ')
+    old_port_path = reuse_path.parent / 'road-ports.json'
+    old_port_hash = next((s['sha256'] for s in old.get('sources', [])
+                          if Path(s['file']).name == 'road-ports.json'), None)
+    if not old_port_path.exists() or old_port_hash != hashlib.sha256(old_port_path.read_bytes()).hexdigest():
+        raise ValueError('Cannot reuse routes: original port file is missing or differs from its recorded hash')
+    old_ports = json.loads(old_port_path.read_text(encoding='utf-8'))['ports']
+    now = {port['id']: port for port in current_ports}
+    geometry_keys = ('position', 'route_attach_position', 'site_position', 'connector_distance_m',
+                     'connector_distance_reference', 'component_hint', 'graph_node_hint')
+    unchanged = {port['id'] for port in old_ports if port['id'] in now and
+                 all(now[port['id']].get(key) == port.get(key) for key in geometry_keys)}
+    cache = {}
+    for route in old.get('routes', []):
+        if route.get('kind') != 'demand_port_pair':
+            continue
+        pair = (route.get('from_port'), route.get('to_port'))
+        if all(port_id in unchanged for port_id in pair) and route.get('id') == f'PORT-{pair[0]}-{pair[1]}' \
+                and route.get('status') in ('success', 'failed'):
+            cache[pair] = route
+    return cache
 
 
 def compress_collinear(points):
@@ -255,7 +298,7 @@ class RoadPlanner:
                                'turn_radius_status': 'DESIGN_ASSUMPTION; retained corners need separate manoeuvre planning; exported geometry is a polyline',
                                'operationally_validated': False}}
 
-    def port_pairs(self, ports):
+    def port_pairs(self, ports, reusable_routes=None):
         """All unordered input pairs, with one declared direction and shared trees.
 
         Dijkstra solves the same weighted graph as A*, once per valid departure
@@ -289,7 +332,8 @@ class RoadPlanner:
             access['site_to_road_connector_distance_reference'] = port.get('connector_distance_reference', 'unspecified')
             access['site_to_road_connector_verified'] = False
             accesses.append((node, access))
-        routes, tree_runs = [], 0
+        routes, tree_runs, reused = [], 0, 0
+        reusable_routes = reusable_routes or {}
         for i, origin in enumerate(ports):
             start, start_access = accesses[i]
             distances = predecessors = None
@@ -302,6 +346,17 @@ class RoadPlanner:
                         'color': '#00e5ff', 'endpoint_access': {'from': start_access, 'to': goal_access},
                         'points': [], 'unresolved': UNRESOLVED, 'flight_authorized': False,
                         'demand_status': 'PROXY_BASED_HYPOTHETICAL_REQUEST_NOT_ACTUAL_CUSTOMER_DEMAND'}
+                cached = reusable_routes.get((origin['id'], destination['id']))
+                def same_access(old_access, new_access):
+                    return ({key: value for key, value in old_access.items() if key != 'port_name'}
+                            == {key: value for key, value in new_access.items() if key != 'port_name'})
+                old_access = cached.get('endpoint_access', {}) if cached is not None else {}
+                if cached is not None and all(same_access(old_access.get(end, {}), base['endpoint_access'][end])
+                                              for end in ('from', 'to')):
+                    routes.append({**cached, **base, 'points': cached.get('points', []),
+                                   'status': cached['status']})
+                    reused += 1
+                    continue
                 if start is None or goal is None:
                     routes.append({**base, 'status': 'failed', 'failure_reason': 'PORT_ACCESS_FAILED'})
                     continue
@@ -329,6 +384,7 @@ class RoadPlanner:
         return routes, {'port_count': len(ports), 'all_unordered_pair_count': len(ports)*(len(ports)-1)//2,
                         'direction_policy': 'Input order i<j: one directed request per unordered pair; reverse flight not implied',
                         'shortest_path_tree_runs': tree_runs,
+                        'reused_pair_routes': reused,
                         'valid_port_accesses': sum(node is not None for node, _ in accesses),
                         'failure_counts': {reason: sum(r.get('failure_reason') == reason for r in routes)
                                            for reason in sorted({r['failure_reason'] for r in routes if r['status'] == 'failed'})},
@@ -445,6 +501,7 @@ def main():
     parser.add_argument('--region', type=Path)
     parser.add_argument('--input-dir', type=Path, default=OUT)
     parser.add_argument('--ports', type=Path)
+    parser.add_argument('--reuse-routes', type=Path, help='Previously generated road-routes.json with identical planning inputs')
     args = parser.parse_args()
     if not 1 <= args.grid_m <= 10:
         parser.error('grid-m must be between 1 and 10 metres')
@@ -473,23 +530,30 @@ def main():
     if not successful:
         routes.append(planner.demonstration())
     ports_path = args.ports or args.input_dir/'road-ports.json'
-    port_batch = {'status': 'MISSING_PORT_INPUT', 'port_count': 0}
-    port_routes = []
-    if ports_path.exists():
-        port_input = json.loads(ports_path.read_text(encoding='utf-8'))
-        port_routes, port_batch = planner.port_pairs(port_input['ports'])
-        port_batch.update({'status': 'GENERATED', 'input_file': 'road-ports.json',
-                           'demand_verified': False, 'landing_authorized': False,
-                           'independent_validation_required': True})
-        routes.extend(port_routes)
-        print(f'port pairs: {len(port_routes)} requests, {sum(r["status"] == "success" for r in port_routes)} successful', flush=True)
     source_paths = [args.input_dir / 'roads.geojson', args.input_dir / 'official-zones.geojson', building_path, spec_path]
     if args.region:
         source_paths.append(args.region.resolve())
     if ports_path.exists():
         source_paths.append(ports_path)
+    sources = [{'file': str(p.resolve().relative_to(ROOT) if p.resolve().is_relative_to(ROOT) else p.resolve()).replace('\\', '/'),
+                'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in source_paths]
+    parameters = {'grid_m': args.grid_m, 'altitudes_m': list(planner.altitudes), 'horizontal_envelope_m': planner.envelope,
+                  'vertical_clearance_m': planner.vertical_clearance, 'upward_cost_multiplier': 1.5, 'max_station_snap_m': 150,
+                  'parameter_status': 'UNVERIFIED_DESIGN_ASSUMPTIONS'}
+    port_batch = {'status': 'MISSING_PORT_INPUT', 'port_count': 0}
+    port_routes = []
+    if ports_path.exists():
+        port_input = json.loads(ports_path.read_text(encoding='utf-8'))
+        reusable = reusable_port_routes(args.reuse_routes, sources, parameters, port_input['ports'],
+                                        no_station_requests=not stations and not lines) if args.reuse_routes else None
+        port_routes, port_batch = planner.port_pairs(port_input['ports'], reusable)
+        port_batch.update({'status': 'GENERATED', 'input_file': 'road-ports.json',
+                           'demand_verified': False, 'landing_authorized': False,
+                           'independent_validation_required': True})
+        routes.extend(port_routes)
+        print(f'port pairs: {len(port_routes)} requests, {sum(r["status"] == "success" for r in port_routes)} successful', flush=True)
     result = {
-        'schema_version': 1, 'algorithm': '3D A* / shared Dijkstra lattice search, then continuous-geometry checked line-of-sight shortcuts and circular fillets',
+        'schema_version': 1, 'algorithm': ROUTING_ALGORITHM,
         'road_geometry_file': 'roads.geojson', 'official_geometry_file': 'official-zones.geojson',
         'road_provenance_file': 'roads.provenance.json', 'official_provenance_file': 'official-zones.provenance.json',
         'diagnostics_file': 'road-routes-diagnostics.json',
@@ -503,10 +567,8 @@ def main():
                            'nonofficial_no_fly_circles_applied': False},
         'coordinate_system': {'origin_lat': LAT0, 'origin_lon': LON0, 'kx': KX, 'kz': KZ, 'axes': '[x, altitude, z]',
                               'altitude_reference': 'Assumed flat local ground datum; actual AGL unverified'},
-        'parameters': {'grid_m': args.grid_m, 'altitudes_m': planner.altitudes, 'horizontal_envelope_m': planner.envelope,
-                       'vertical_clearance_m': planner.vertical_clearance, 'upward_cost_multiplier': 1.5, 'max_station_snap_m': 150,
-                       'parameter_status': 'UNVERIFIED_DESIGN_ASSUMPTIONS'},
-        'sources': [{'file': str(p.resolve().relative_to(ROOT) if p.resolve().is_relative_to(ROOT) else p.resolve()).replace('\\', '/'), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in source_paths],
+        'parameters': parameters,
+        'sources': sources,
         'summary': {'station_requests': sum(r['kind'] == 'station_request' for r in routes), 'station_successes': successful,
                     'station_failures': sum(r['kind'] == 'station_request' and r['status'] != 'success' for r in routes),
                     'demonstration_routes': sum(r['kind'] == 'demonstration' and r['status'] == 'success' for r in routes),

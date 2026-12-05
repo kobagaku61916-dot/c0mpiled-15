@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T08:28:55.657865+00:00",
+  "generated_at": "2026-12-05T11:06:45.931794+00:00",
   "coordinate_system": {
     "axes": "[x, assumed local altitude, z]",
     "origin_lat": 35.658,
@@ -8,12 +8,12 @@
     "kx": 90448.31756642951,
     "kz": 110940.0
   },
-  "requested_port_count": 120,
-  "port_count": 120,
+  "requested_port_count": 162,
+  "port_count": 162,
   "ports": [
     {
       "id": "P01",
-      "name": "渋谷周辺・商業施設候補01",
+      "name": "Demand site - commercial facility candidate 01",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -67,14 +67,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 1731.7762344870798
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 231.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P02",
-      "name": "渋谷周辺・共同住宅候補02",
+      "name": "Demand site - apartment building candidate 02",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -129,14 +129,14 @@
         "raw_storeys_attribute": 6.0,
         "weighted_floor_area_proxy": 823.5011928002498
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 602.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P03",
-      "name": "表参道周辺・業務施設候補03",
+      "name": "Demand site - office facility candidate 03",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -190,14 +190,14 @@
         "raw_storeys_attribute": 6.0,
         "weighted_floor_area_proxy": 434.8944526384736
       },
-      "nearest_spec_station": "OMS",
-      "station_distance_m": 306.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P04",
-      "name": "渋谷周辺・業務施設候補04",
+      "name": "Demand site - office facility candidate 04",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -252,14 +252,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 7544.842690768886
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 567.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P05",
-      "name": "渋谷周辺・業務施設候補05",
+      "name": "Demand site - office facility candidate 05",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -314,14 +314,14 @@
         "raw_storeys_attribute": 13.0,
         "weighted_floor_area_proxy": 8497.653644340426
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 516.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P06",
-      "name": "渋谷周辺・商業施設候補06",
+      "name": "Demand site - commercial facility candidate 06",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -377,14 +377,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 702.1906699385854
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 566.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P07",
-      "name": "渋谷周辺・業務施設候補07",
+      "name": "Demand site - office facility candidate 07",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -439,14 +439,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 2588.324996357399
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 159.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P08",
-      "name": "渋谷周辺・業務施設候補08",
+      "name": "Demand site - office facility candidate 08",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -501,14 +501,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 1974.771081919379
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 321.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P09",
-      "name": "渋谷周辺・商業施設候補09",
+      "name": "Demand site - commercial facility candidate 09",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -564,14 +564,14 @@
         "raw_storeys_attribute": 22.0,
         "weighted_floor_area_proxy": 18974.91663385531
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 573.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P10",
-      "name": "渋谷周辺・業務施設候補10",
+      "name": "Demand site - office facility candidate 10",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -627,14 +627,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 1428.6900764774566
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 342.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P11",
-      "name": "渋谷周辺・商業施設候補11",
+      "name": "Demand site - commercial facility candidate 11",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -690,14 +690,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 5740.065007938989
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 526.5,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P12",
-      "name": "渋谷周辺・業務施設候補12",
+      "name": "Demand site - office facility candidate 12",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -752,14 +752,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 7431.969475502409
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 345.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P13",
-      "name": "渋谷周辺・業務施設候補13",
+      "name": "Demand site - office facility candidate 13",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -814,14 +814,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 1137.807996277576
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 367.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P14",
-      "name": "渋谷周辺・商業施設候補14",
+      "name": "Demand site - commercial facility candidate 14",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -877,14 +877,14 @@
         "raw_storeys_attribute": 6.0,
         "weighted_floor_area_proxy": 679.3285427053926
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 293.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P15",
-      "name": "渋谷周辺・業務施設候補15",
+      "name": "Demand site - office facility candidate 15",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -938,14 +938,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 1981.4941244278634
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 82.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P16",
-      "name": "渋谷周辺・運輸倉庫施設候補16",
+      "name": "Demand site - transport and warehouse facility candidate 16",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -999,14 +999,14 @@
         "raw_storeys_attribute": 2.0,
         "weighted_floor_area_proxy": 6306.200197109555
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 138.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P17",
-      "name": "渋谷周辺・業務施設候補17",
+      "name": "Demand site - office facility candidate 17",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1061,14 +1061,14 @@
         "raw_storeys_attribute": 11.0,
         "weighted_floor_area_proxy": 843.8383589966547
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 327.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P18",
-      "name": "渋谷周辺・共同住宅候補18",
+      "name": "Demand site - apartment building candidate 18",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1123,14 +1123,14 @@
         "raw_storeys_attribute": 5.0,
         "weighted_floor_area_proxy": 1468.7167988456665
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 893.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P19",
-      "name": "渋谷周辺・店舗等併用住宅候補19",
+      "name": "Demand site - residence with shop candidate 19",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1184,14 +1184,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 251.89289374442683
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 416.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P20",
-      "name": "表参道周辺・業務施設候補20",
+      "name": "Demand site - office facility candidate 20",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1246,14 +1246,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 1206.8741835147607
       },
-      "nearest_spec_station": "OMS",
-      "station_distance_m": 636.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P21",
-      "name": "渋谷周辺・商業施設候補21",
+      "name": "Demand site - commercial facility candidate 21",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1309,14 +1309,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 19158.092168189793
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 401.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P22",
-      "name": "渋谷周辺・商業施設候補22",
+      "name": "Demand site - commercial facility candidate 22",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1372,14 +1372,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 8538.83784602795
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 435.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P23",
-      "name": "渋谷周辺・共同住宅候補23",
+      "name": "Demand site - apartment building candidate 23",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1434,14 +1434,14 @@
         "raw_storeys_attribute": 13.0,
         "weighted_floor_area_proxy": 18544.581068558
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 504.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P24",
-      "name": "渋谷周辺・運輸倉庫施設候補24",
+      "name": "Demand site - transport and warehouse facility candidate 24",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1494,14 +1494,14 @@
         "raw_storeys_attribute": 2.0,
         "weighted_floor_area_proxy": 731.7140367613189
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 81.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P25",
-      "name": "新宿三丁目周辺・業務施設候補25",
+      "name": "Demand site - office facility candidate 25",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1556,14 +1556,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 420.71765019825637
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 792.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P26",
-      "name": "恵比寿周辺・店舗等併用住宅候補26",
+      "name": "Demand site - residence with shop candidate 26",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1619,14 +1619,14 @@
         "raw_storeys_attribute": 5.0,
         "weighted_floor_area_proxy": 649.3781073208338
       },
-      "nearest_spec_station": "EBS",
-      "station_distance_m": 140.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P27",
-      "name": "新宿三丁目周辺・業務施設候補27",
+      "name": "Demand site - office facility candidate 27",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1681,14 +1681,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 2434.3578786994094
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 1652.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P28",
-      "name": "新宿三丁目周辺・業務施設候補28",
+      "name": "Demand site - office facility candidate 28",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1743,14 +1743,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 887.159039357499
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 136.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P29",
-      "name": "中目黒周辺・作業所併用住宅候補29",
+      "name": "Demand site - residence with workshop candidate 29",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1805,14 +1805,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 235.42266294620703
       },
-      "nearest_spec_station": "NKM",
-      "station_distance_m": 312.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P30",
-      "name": "恵比寿周辺・業務施設候補30",
+      "name": "Demand site - office facility candidate 30",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1867,14 +1867,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 2681.3135578124625
       },
-      "nearest_spec_station": "EBS",
-      "station_distance_m": 1396.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P31",
-      "name": "新宿三丁目周辺・業務施設候補31",
+      "name": "Demand site - office facility candidate 31",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1928,14 +1928,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 2808.510351922667
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 1253.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P32",
-      "name": "恵比寿周辺・業務施設候補32",
+      "name": "Demand site - office facility candidate 32",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -1991,14 +1991,14 @@
         "raw_storeys_attribute": 5.0,
         "weighted_floor_area_proxy": 407.7932430621817
       },
-      "nearest_spec_station": "EBS",
-      "station_distance_m": 348.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P33",
-      "name": "新宿三丁目周辺・宿泊施設候補33",
+      "name": "Demand site - lodging facility candidate 33",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2050,14 +2050,14 @@
         "raw_storeys_attribute": 47.0,
         "weighted_floor_area_proxy": 3237.7814687539653
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 980.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P34",
-      "name": "恵比寿周辺・業務施設候補34",
+      "name": "Demand site - office facility candidate 34",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2112,14 +2112,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 423.9780152814101
       },
-      "nearest_spec_station": "EBS",
-      "station_distance_m": 231.5,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P35",
-      "name": "新宿三丁目周辺・業務施設候補35",
+      "name": "Demand site - office facility candidate 35",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2172,14 +2172,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 11773.369128421864
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 593.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P36",
-      "name": "代官山周辺・業務施設候補36",
+      "name": "Demand site - office facility candidate 36",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2235,14 +2235,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 460.0571257723569
       },
-      "nearest_spec_station": "DKY",
-      "station_distance_m": 382.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P37",
-      "name": "新宿三丁目周辺・業務施設候補37",
+      "name": "Demand site - office facility candidate 37",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2297,14 +2297,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 2426.670108892394
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 970.5,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P38",
-      "name": "新宿三丁目周辺・共同住宅候補38",
+      "name": "Demand site - apartment building candidate 38",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2359,14 +2359,14 @@
         "raw_storeys_attribute": 2.0,
         "weighted_floor_area_proxy": 208.83385506364732
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 1710.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P39",
-      "name": "新宿三丁目周辺・商業施設候補39",
+      "name": "Demand site - commercial facility candidate 39",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2420,14 +2420,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 62119.381816871355
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 402.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P40",
-      "name": "恵比寿周辺・業務施設候補40",
+      "name": "Demand site - office facility candidate 40",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2483,14 +2483,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 1346.7099603100255
       },
-      "nearest_spec_station": "EBS",
-      "station_distance_m": 105.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P41",
-      "name": "渋谷周辺・住宅候補41",
+      "name": "Demand site - building use 411 candidate 41",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2545,14 +2545,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 216.05332602943804
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 662.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P42",
-      "name": "渋谷周辺・業務施設候補42",
+      "name": "Demand site - office facility candidate 42",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2607,14 +2607,14 @@
         "raw_storeys_attribute": 11.0,
         "weighted_floor_area_proxy": 17828.02643830588
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 573.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P43",
-      "name": "渋谷周辺・業務施設候補43",
+      "name": "Demand site - office facility candidate 43",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2670,14 +2670,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 690.8837982599077
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 446.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P44",
-      "name": "渋谷周辺・業務施設候補44",
+      "name": "Demand site - office facility candidate 44",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2731,14 +2731,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 815.2036569437612
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 177.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P45",
-      "name": "渋谷周辺・文教厚生施設候補45",
+      "name": "Demand site - building use 422 candidate 45",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2794,14 +2794,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 425.86135656560106
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 423.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P46",
-      "name": "渋谷周辺・業務施設候補46",
+      "name": "Demand site - office facility candidate 46",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2857,14 +2857,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 1673.3899972265024
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 643.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P47",
-      "name": "渋谷周辺・商業施設候補47",
+      "name": "Demand site - commercial facility candidate 47",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2919,14 +2919,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 909.3884711312428
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 263.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P48",
-      "name": "渋谷周辺・業務施設候補48",
+      "name": "Demand site - office facility candidate 48",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -2982,14 +2982,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 5533.719672802381
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 551.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P49",
-      "name": "渋谷周辺・業務施設候補49",
+      "name": "Demand site - office facility candidate 49",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3045,14 +3045,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 729.8027272464567
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 538.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P50",
-      "name": "渋谷周辺・業務施設候補50",
+      "name": "Demand site - office facility candidate 50",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3108,14 +3108,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 1126.5350029791828
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 292.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P51",
-      "name": "渋谷周辺・店舗等併用住宅候補51",
+      "name": "Demand site - residence with shop candidate 51",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3170,14 +3170,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 328.66860568255026
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 729.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P52",
-      "name": "渋谷周辺・業務施設候補52",
+      "name": "Demand site - office facility candidate 52",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3231,14 +3231,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 8799.624494591746
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 161.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P53",
-      "name": "渋谷周辺・文教厚生施設候補53",
+      "name": "Demand site - building use 422 candidate 53",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3294,14 +3294,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 266.8885529149757
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 203.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P54",
-      "name": "渋谷周辺・商業施設候補54",
+      "name": "Demand site - commercial facility candidate 54",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3356,14 +3356,14 @@
         "raw_storeys_attribute": 12.0,
         "weighted_floor_area_proxy": 21081.564237214334
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 463.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P55",
-      "name": "渋谷周辺・業務施設候補55",
+      "name": "Demand site - office facility candidate 55",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3418,14 +3418,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 613.5064076377727
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 298.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P56",
-      "name": "渋谷周辺・共同住宅候補56",
+      "name": "Demand site - apartment building candidate 56",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3481,14 +3481,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 1440.446191945873
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 425.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P57",
-      "name": "渋谷周辺・文教厚生施設候補57",
+      "name": "Demand site - building use 422 candidate 57",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3543,14 +3543,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 207.38608949464924
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 317.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P58",
-      "name": "渋谷周辺・業務施設候補58",
+      "name": "Demand site - office facility candidate 58",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3605,14 +3605,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 5057.107211532593
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 282.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P59",
-      "name": "渋谷周辺・業務施設候補59",
+      "name": "Demand site - office facility candidate 59",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3668,14 +3668,14 @@
         "raw_storeys_attribute": 11.0,
         "weighted_floor_area_proxy": 15710.880125540874
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 281.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P60",
-      "name": "渋谷周辺・業務施設候補60",
+      "name": "Demand site - office facility candidate 60",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3730,14 +3730,14 @@
         "raw_storeys_attribute": 11.0,
         "weighted_floor_area_proxy": 3480.651161957038
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 411.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P61",
-      "name": "渋谷周辺・業務施設候補61",
+      "name": "Demand site - office facility candidate 61",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3792,14 +3792,14 @@
         "raw_storeys_attribute": 11.0,
         "weighted_floor_area_proxy": 9731.888852194035
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 704.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P62",
-      "name": "渋谷周辺・業務施設候補62",
+      "name": "Demand site - office facility candidate 62",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3855,14 +3855,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 1802.3363932306086
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 517.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P63",
-      "name": "渋谷周辺・商業施設候補63",
+      "name": "Demand site - commercial facility candidate 63",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3918,14 +3918,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 7232.741742152256
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 492.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P64",
-      "name": "渋谷周辺・商業施設候補64",
+      "name": "Demand site - commercial facility candidate 64",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -3980,14 +3980,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 7761.789398718416
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 313.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P65",
-      "name": "渋谷周辺・商業施設候補65",
+      "name": "Demand site - commercial facility candidate 65",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4043,14 +4043,14 @@
         "raw_storeys_attribute": 6.0,
         "weighted_floor_area_proxy": 622.1598698776984
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 497.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P66",
-      "name": "渋谷周辺・業務施設候補66",
+      "name": "Demand site - office facility candidate 66",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4105,14 +4105,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 333.37696276336175
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 365.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P67",
-      "name": "渋谷周辺・業務施設候補67",
+      "name": "Demand site - office facility candidate 67",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4168,14 +4168,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 14139.562466742591
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 499.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P68",
-      "name": "渋谷周辺・業務施設候補68",
+      "name": "Demand site - office facility candidate 68",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4230,14 +4230,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 5062.636479574836
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 233.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P69",
-      "name": "渋谷周辺・業務施設候補69",
+      "name": "Demand site - office facility candidate 69",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4291,14 +4291,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 1866.738938605124
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 186.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P70",
-      "name": "渋谷周辺・店舗等併用住宅候補70",
+      "name": "Demand site - residence with shop candidate 70",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4354,14 +4354,14 @@
         "raw_storeys_attribute": 5.0,
         "weighted_floor_area_proxy": 407.2449301174112
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 417.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P71",
-      "name": "渋谷周辺・業務施設候補71",
+      "name": "Demand site - office facility candidate 71",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4416,14 +4416,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 1378.3654706469515
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 461.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P72",
-      "name": "表参道周辺・文教厚生施設候補72",
+      "name": "Demand site - building use 422 candidate 72",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4476,14 +4476,14 @@
         "raw_storeys_attribute": 14.0,
         "weighted_floor_area_proxy": 4996.406078433553
       },
-      "nearest_spec_station": "OMS",
-      "station_distance_m": 496.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P73",
-      "name": "渋谷周辺・商業施設候補73",
+      "name": "Demand site - commercial facility candidate 73",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4538,14 +4538,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 752.4445168521836
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 397.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P74",
-      "name": "渋谷周辺・宿泊施設候補74",
+      "name": "Demand site - lodging facility candidate 74",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4599,14 +4599,14 @@
         "raw_storeys_attribute": 40.0,
         "weighted_floor_area_proxy": 7575.980392365487
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 269.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P75",
-      "name": "渋谷周辺・商業施設候補75",
+      "name": "Demand site - commercial facility candidate 75",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4662,14 +4662,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 284.4452785955066
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 225.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P76",
-      "name": "渋谷周辺・運輸倉庫施設候補76",
+      "name": "Demand site - transport and warehouse facility candidate 76",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4723,14 +4723,14 @@
         "raw_storeys_attribute": 2.0,
         "weighted_floor_area_proxy": 419.2635856599115
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 37.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P77",
-      "name": "渋谷周辺・商業施設候補77",
+      "name": "Demand site - commercial facility candidate 77",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4786,14 +4786,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 655.7611598631117
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 352.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P78",
-      "name": "渋谷周辺・共同住宅候補78",
+      "name": "Demand site - apartment building candidate 78",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4849,14 +4849,14 @@
         "raw_storeys_attribute": 17.0,
         "weighted_floor_area_proxy": 7755.794460698748
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 397.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P79",
-      "name": "渋谷周辺・文教厚生施設候補79",
+      "name": "Demand site - building use 422 candidate 79",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4911,14 +4911,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 528.5644424216069
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 131.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P80",
-      "name": "渋谷周辺・業務施設候補80",
+      "name": "Demand site - office facility candidate 80",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -4974,14 +4974,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 3571.5461124918206
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 356.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P81",
-      "name": "渋谷周辺・業務施設候補81",
+      "name": "Demand site - office facility candidate 81",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5037,14 +5037,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 1585.8596788274483
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 474.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P82",
-      "name": "渋谷周辺・商業施設候補82",
+      "name": "Demand site - commercial facility candidate 82",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5100,14 +5100,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 1121.6890988153984
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 419.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P83",
-      "name": "渋谷周辺・共同住宅候補83",
+      "name": "Demand site - apartment building candidate 83",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5162,14 +5162,14 @@
         "raw_storeys_attribute": 18.0,
         "weighted_floor_area_proxy": 8770.180538893059
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 429.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P84",
-      "name": "渋谷周辺・業務施設候補84",
+      "name": "Demand site - office facility candidate 84",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5225,14 +5225,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 353.38633011816
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 839.5,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P85",
-      "name": "渋谷周辺・共同住宅候補85",
+      "name": "Demand site - apartment building candidate 85",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5287,14 +5287,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 1079.7088641973596
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 458.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P86",
-      "name": "渋谷周辺・業務施設候補86",
+      "name": "Demand site - office facility candidate 86",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5349,14 +5349,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 2728.8889513752983
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 532.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P87",
-      "name": "渋谷周辺・業務施設候補87",
+      "name": "Demand site - office facility candidate 87",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5412,14 +5412,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 517.8476019167056
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 575.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P88",
-      "name": "渋谷周辺・業務施設候補88",
+      "name": "Demand site - office facility candidate 88",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5475,14 +5475,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 1655.9149068719455
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 257.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P89",
-      "name": "渋谷周辺・業務施設候補89",
+      "name": "Demand site - office facility candidate 89",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5538,14 +5538,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 3249.2533917828196
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 499.3,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P90",
-      "name": "渋谷周辺・店舗等併用住宅候補90",
+      "name": "Demand site - residence with shop candidate 90",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5601,14 +5601,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 982.9533935765791
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 501.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P91",
-      "name": "渋谷周辺・業務施設候補91",
+      "name": "Demand site - office facility candidate 91",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5664,14 +5664,14 @@
         "raw_storeys_attribute": 14.0,
         "weighted_floor_area_proxy": 26051.19324634468
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 343.5,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P92",
-      "name": "渋谷周辺・商業施設候補92",
+      "name": "Demand site - commercial facility candidate 92",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5726,14 +5726,14 @@
         "raw_storeys_attribute": 14.0,
         "weighted_floor_area_proxy": 20807.768460531737
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 217.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P93",
-      "name": "渋谷周辺・商業施設候補93",
+      "name": "Demand site - commercial facility candidate 93",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5788,14 +5788,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 33356.552342517425
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 401.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P94",
-      "name": "渋谷周辺・業務施設候補94",
+      "name": "Demand site - office facility candidate 94",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5850,14 +5850,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 2205.9084868105924
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 451.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P95",
-      "name": "渋谷周辺・商業施設候補95",
+      "name": "Demand site - commercial facility candidate 95",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5912,14 +5912,14 @@
         "raw_storeys_attribute": 10.0,
         "weighted_floor_area_proxy": 4272.108261611279
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 349.0,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P96",
-      "name": "渋谷周辺・業務施設候補96",
+      "name": "Demand site - office facility candidate 96",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -5975,14 +5975,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 1652.1626977240303
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 494.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P97",
-      "name": "渋谷周辺・業務施設候補97",
+      "name": "Demand site - office facility candidate 97",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6037,14 +6037,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 1116.0605918915328
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 392.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P98",
-      "name": "渋谷周辺・商業施設候補98",
+      "name": "Demand site - commercial facility candidate 98",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6100,14 +6100,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 1576.9967319715217
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 460.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P99",
-      "name": "渋谷周辺・共同住宅候補99",
+      "name": "Demand site - apartment building candidate 99",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6163,14 +6163,14 @@
         "raw_storeys_attribute": 15.0,
         "weighted_floor_area_proxy": 7295.48240172701
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 882.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P100",
-      "name": "渋谷周辺・業務施設候補100",
+      "name": "Demand site - office facility candidate 100",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6226,14 +6226,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 248.74574757420675
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 481.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P101",
-      "name": "渋谷周辺・業務施設候補101",
+      "name": "Demand site - office facility candidate 101",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6289,14 +6289,14 @@
         "raw_storeys_attribute": 6.0,
         "weighted_floor_area_proxy": 1406.0397183756554
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 367.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P102",
-      "name": "渋谷周辺・共同住宅候補102",
+      "name": "Demand site - apartment building candidate 102",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6351,14 +6351,14 @@
         "raw_storeys_attribute": 14.0,
         "weighted_floor_area_proxy": 1029.45449294967
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 674.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P103",
-      "name": "渋谷周辺・業務施設候補103",
+      "name": "Demand site - office facility candidate 103",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6414,14 +6414,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 722.5568737460634
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 366.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P104",
-      "name": "渋谷周辺・業務施設候補104",
+      "name": "Demand site - office facility candidate 104",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6477,14 +6477,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 3055.6822369577512
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 157.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P105",
-      "name": "表参道周辺・業務施設候補105",
+      "name": "Demand site - office facility candidate 105",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6539,14 +6539,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 492.8553261483182
       },
-      "nearest_spec_station": "OMS",
-      "station_distance_m": 596.9,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P106",
-      "name": "渋谷周辺・業務施設候補106",
+      "name": "Demand site - office facility candidate 106",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6601,14 +6601,14 @@
         "raw_storeys_attribute": 9.0,
         "weighted_floor_area_proxy": 840.5118464709726
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 574.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P107",
-      "name": "渋谷周辺・業務施設候補107",
+      "name": "Demand site - office facility candidate 107",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6663,14 +6663,14 @@
         "raw_storeys_attribute": 11.0,
         "weighted_floor_area_proxy": 1763.2226903979586
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 540.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P108",
-      "name": "渋谷周辺・業務施設候補108",
+      "name": "Demand site - office facility candidate 108",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6726,14 +6726,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 654.2990649730764
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 556.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P109",
-      "name": "渋谷周辺・業務施設候補109",
+      "name": "Demand site - office facility candidate 109",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6788,14 +6788,14 @@
         "raw_storeys_attribute": 6.0,
         "weighted_floor_area_proxy": 463.5078458727235
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 613.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P110",
-      "name": "渋谷周辺・住宅候補110",
+      "name": "Demand site - building use 411 candidate 110",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6850,14 +6850,14 @@
         "raw_storeys_attribute": 2.0,
         "weighted_floor_area_proxy": 174.02408276480216
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 745.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P111",
-      "name": "渋谷周辺・業務施設候補111",
+      "name": "Demand site - office facility candidate 111",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6913,14 +6913,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 3432.6369131463257
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 512.6,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P112",
-      "name": "渋谷周辺・業務施設候補112",
+      "name": "Demand site - office facility candidate 112",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -6975,14 +6975,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 730.4373609378123
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 617.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P113",
-      "name": "渋谷周辺・業務施設候補113",
+      "name": "Demand site - office facility candidate 113",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7037,14 +7037,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 6740.324912833284
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 572.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P114",
-      "name": "渋谷周辺・店舗等併用住宅候補114",
+      "name": "Demand site - residence with shop candidate 114",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7100,14 +7100,14 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 160.32369436429303
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 917.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P115",
-      "name": "渋谷周辺・業務施設候補115",
+      "name": "Demand site - office facility candidate 115",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7163,14 +7163,14 @@
         "raw_storeys_attribute": 7.0,
         "weighted_floor_area_proxy": 403.6195764394566
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 601.7,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P116",
-      "name": "渋谷周辺・共同住宅候補116",
+      "name": "Demand site - apartment building candidate 116",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7224,14 +7224,14 @@
         "raw_storeys_attribute": 14.0,
         "weighted_floor_area_proxy": 7144.62934446675
       },
-      "nearest_spec_station": "SBY",
-      "station_distance_m": 856.4,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P117",
-      "name": "新宿三丁目周辺・共同住宅候補117",
+      "name": "Demand site - apartment building candidate 117",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7287,14 +7287,14 @@
         "raw_storeys_attribute": 4.0,
         "weighted_floor_area_proxy": 576.155304827314
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 2142.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P118",
-      "name": "明治神宮前周辺・店舗等併用住宅候補118",
+      "name": "Demand site - residence with shop candidate 118",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7350,14 +7350,14 @@
         "raw_storeys_attribute": 8.0,
         "weighted_floor_area_proxy": 494.94130635315565
       },
-      "nearest_spec_station": "MJN",
-      "station_distance_m": 3614.1,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P119",
-      "name": "新宿三丁目周辺・業務施設候補119",
+      "name": "Demand site - office facility candidate 119",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7412,14 +7412,14 @@
         "raw_storeys_attribute": 22.0,
         "weighted_floor_area_proxy": 46528.74516764348
       },
-      "nearest_spec_station": "SJK",
-      "station_distance_m": 2124.8,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     },
     {
       "id": "P120",
-      "name": "明治神宮前周辺・住宅候補120",
+      "name": "Demand site - building use 411 candidate 120",
       "kind": "demand_proxy_site",
       "status": "candidate_not_authorized",
       "position": [
@@ -7475,8 +7475,2614 @@
         "raw_storeys_attribute": 3.0,
         "weighted_floor_area_proxy": 117.68874028470346
       },
-      "nearest_spec_station": "MJN",
-      "station_distance_m": 2824.2,
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P121",
+      "name": "Demand site - office facility candidate 121",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        30.0,
+        100.0,
+        170.0
+      ],
+      "route_attach_position": [
+        30.0,
+        100.0,
+        170.0
+      ],
+      "site_position": [
+        30.513,
+        38.3,
+        186.432
+      ],
+      "connector_distance_m": 16.44,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38423,
+      "demand_score": 99.72,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 260,
+        "weighted_floor_area_proxy": 1104174.8,
+        "nearby_buildings_by_usage": {
+          "業務施設": 88,
+          "商業施設": 120,
+          "運輸倉庫施設": 6,
+          "官公庁施設": 3,
+          "店舗等併用住宅": 20,
+          "文教厚生施設": 18,
+          "共同住宅": 2,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_2f738de4-0ac0-4938-90b5-12b10fdb27b0",
+        "x": 30.513447470709245,
+        "z": 186.43175016369767,
+        "height_m": 38.3,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 89.60682340988146,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 896.0682340988146
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P122",
+      "name": "Demand site - office facility candidate 122",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        100.0,
+        100.0,
+        335.0
+      ],
+      "route_attach_position": [
+        100.0,
+        100.0,
+        335.0
+      ],
+      "site_position": [
+        102.097,
+        30.6,
+        326.169
+      ],
+      "connector_distance_m": 9.077,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39618,
+      "demand_score": 99.77,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 324,
+        "weighted_floor_area_proxy": 1119989.6,
+        "nearby_buildings_by_usage": {
+          "商業施設": 81,
+          "業務施設": 133,
+          "店舗等併用住宅": 46,
+          "文教厚生施設": 25,
+          "共同住宅": 19,
+          "住宅": 13,
+          "官公庁施設": 2,
+          "宿泊施設": 2,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_7031412a-9738-45d2-919a-b0ea0bf7aacb",
+        "x": 102.0970219850289,
+        "z": 326.16896598730364,
+        "height_m": 30.6,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 87.20196979521013,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 784.8177281568912
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P123",
+      "name": "Demand site - office facility candidate 123",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        345.0,
+        100.0,
+        235.0
+      ],
+      "route_attach_position": [
+        345.0,
+        100.0,
+        235.0
+      ],
+      "site_position": [
+        345.97,
+        29.7,
+        251.785
+      ],
+      "connector_distance_m": 16.813,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39012,
+      "demand_score": 99.62,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 381,
+        "weighted_floor_area_proxy": 1083562.9,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 28,
+          "業務施設": 211,
+          "文教厚生施設": 22,
+          "店舗等併用住宅": 74,
+          "住宅": 13,
+          "商業施設": 25,
+          "運輸倉庫施設": 3,
+          "宿泊施設": 3,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_7f76e4e6-5d92-42e5-85e2-28cbcdc1bbb4",
+        "x": 345.9695493871286,
+        "z": 251.78486506324518,
+        "height_m": 29.7,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 97.52969838398414,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 975.2969838398415
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P124",
+      "name": "Demand site - office facility candidate 124",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -355.0,
+        100.0,
+        105.0
+      ],
+      "route_attach_position": [
+        -355.0,
+        100.0,
+        105.0
+      ],
+      "site_position": [
+        -346.474,
+        33.2,
+        80.779
+      ],
+      "connector_distance_m": 25.678,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 37611,
+      "demand_score": 99.57,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 588,
+        "weighted_floor_area_proxy": 1073314.6,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 102,
+          "業務施設": 113,
+          "商業施設": 314,
+          "共同住宅": 26,
+          "住宅": 15,
+          "宿泊施設": 6,
+          "運輸倉庫施設": 3,
+          "文教厚生施設": 7,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_43f4cf1a-ab25-45b3-8418-9e7514e914ba",
+        "x": -346.4744897968754,
+        "z": 80.77895781230495,
+        "height_m": 33.2,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 479.52056638634804,
+        "storeys_proxy": 12.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 12.0,
+        "weighted_floor_area_proxy": 5754.246796636176
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P125",
+      "name": "Demand site - office facility candidate 125",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        60.0,
+        100.0,
+        280.0
+      ],
+      "route_attach_position": [
+        60.0,
+        100.0,
+        280.0
+      ],
+      "site_position": [
+        36.226,
+        33.4,
+        278.882
+      ],
+      "connector_distance_m": 23.8,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39299,
+      "demand_score": 99.43,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 302,
+        "weighted_floor_area_proxy": 1051836.8,
+        "nearby_buildings_by_usage": {
+          "運輸倉庫施設": 7,
+          "商業施設": 123,
+          "店舗等併用住宅": 35,
+          "業務施設": 100,
+          "文教厚生施設": 24,
+          "共同住宅": 7,
+          "官公庁施設": 2,
+          "宿泊施設": 3,
+          "住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_dc89f474-122c-4804-a794-b6b8d9f7190a",
+        "x": 36.22589662840635,
+        "z": 278.8820095509917,
+        "height_m": 33.4,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 157.70510950026778,
+        "storeys_proxy": 11.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 11.0,
+        "weighted_floor_area_proxy": 1734.7562045029456
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P126",
+      "name": "Demand site - office facility candidate 126",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        190.0,
+        100.0,
+        200.0
+      ],
+      "route_attach_position": [
+        190.0,
+        100.0,
+        200.0
+      ],
+      "site_position": [
+        187.115,
+        13.7,
+        212.229
+      ],
+      "connector_distance_m": 12.565,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38768,
+      "demand_score": 99.53,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 303,
+        "weighted_floor_area_proxy": 1068191.8,
+        "nearby_buildings_by_usage": {
+          "業務施設": 163,
+          "運輸倉庫施設": 7,
+          "官公庁施設": 4,
+          "店舗等併用住宅": 43,
+          "商業施設": 39,
+          "共同住宅": 17,
+          "文教厚生施設": 22,
+          "住宅": 5,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_fe5e2264-8789-4c4f-920f-a086cd49a4c7",
+        "x": 187.1148943464659,
+        "z": 212.22914003627187,
+        "height_m": 13.7,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 53.85518294406941,
+        "storeys_proxy": 4.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 4.0,
+        "weighted_floor_area_proxy": 215.42073177627765
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P127",
+      "name": "Demand site - office facility candidate 127",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        260.0,
+        100.0,
+        -80.0
+      ],
+      "route_attach_position": [
+        260.0,
+        100.0,
+        -80.0
+      ],
+      "site_position": [
+        274.468,
+        32.1,
+        -90.597
+      ],
+      "connector_distance_m": 17.934,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 35187,
+      "demand_score": 99.08,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 324,
+        "weighted_floor_area_proxy": 995278.0,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 35,
+          "文教厚生施設": 20,
+          "業務施設": 172,
+          "作業所併用住宅": 1,
+          "店舗等併用住宅": 43,
+          "商業施設": 14,
+          "運輸倉庫施設": 5,
+          "宿泊施設": 8,
+          "官公庁施設": 2,
+          "住宅": 24
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_f19f5ef5-fe76-4d2a-94d8-2043f8ac8fb5",
+        "x": 274.46807478165107,
+        "z": -90.59723936667602,
+        "height_m": 32.1,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 379.80580646629664,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 3038.446451730373
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P128",
+      "name": "Demand site - commercial facility candidate 128",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        105.0,
+        100.0,
+        180.0
+      ],
+      "route_attach_position": [
+        105.0,
+        100.0,
+        180.0
+      ],
+      "site_position": [
+        104.042,
+        33.0,
+        203.71
+      ],
+      "connector_distance_m": 23.73,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38573,
+      "demand_score": 99.43,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 247,
+        "weighted_floor_area_proxy": 1051214.1,
+        "nearby_buildings_by_usage": {
+          "業務施設": 115,
+          "運輸倉庫施設": 6,
+          "官公庁施設": 4,
+          "店舗等併用住宅": 27,
+          "商業施設": 61,
+          "文教厚生施設": 22,
+          "共同住宅": 5,
+          "住宅": 3,
+          "宿泊施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_86d1a7bd-d648-4111-9375-d685bf1863fc",
+        "x": 104.04197155487304,
+        "z": 203.7102170293177,
+        "height_m": 33.0,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 245.12132065725194,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 2647.310263098321
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P129",
+      "name": "Demand site - office facility candidate 129",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        65.0,
+        100.0,
+        385.0
+      ],
+      "route_attach_position": [
+        65.0,
+        100.0,
+        385.0
+      ],
+      "site_position": [
+        92.178,
+        45.1,
+        383.574
+      ],
+      "connector_distance_m": 27.216,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39934,
+      "demand_score": 99.24,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 348,
+        "weighted_floor_area_proxy": 1015104.7,
+        "nearby_buildings_by_usage": {
+          "商業施設": 94,
+          "業務施設": 129,
+          "文教厚生施設": 30,
+          "共同住宅": 21,
+          "店舗等併用住宅": 50,
+          "住宅": 17,
+          "官公庁施設": 2,
+          "宿泊施設": 2,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_154949fc-cd10-40cc-be90-5bc9787daecb",
+        "x": 92.17833239636086,
+        "z": 383.574235183778,
+        "height_m": 45.1,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 1464.5861201134928,
+        "storeys_proxy": 13.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 13.0,
+        "weighted_floor_area_proxy": 19039.619561475407
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P130",
+      "name": "Demand site - office facility candidate 130",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        260.0,
+        100.0,
+        215.0
+      ],
+      "route_attach_position": [
+        260.0,
+        100.0,
+        215.0
+      ],
+      "site_position": [
+        249.549,
+        27.7,
+        236.362
+      ],
+      "connector_distance_m": 23.781,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38874,
+      "demand_score": 99.77,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 330,
+        "weighted_floor_area_proxy": 1120932.0,
+        "nearby_buildings_by_usage": {
+          "業務施設": 180,
+          "官公庁施設": 4,
+          "店舗等併用住宅": 61,
+          "共同住宅": 20,
+          "商業施設": 29,
+          "文教厚生施設": 22,
+          "運輸倉庫施設": 3,
+          "住宅": 8,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_520bd0cd-52a4-4343-8004-6362fc3a11f0",
+        "x": 249.5489142685588,
+        "z": 236.3619158726776,
+        "height_m": 27.7,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 166.3617110317222,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1497.2553992854998
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P131",
+      "name": "Demand site - commercial facility candidate 131",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -360.0,
+        100.0,
+        250.0
+      ],
+      "route_attach_position": [
+        -360.0,
+        100.0,
+        250.0
+      ],
+      "site_position": [
+        -364.095,
+        9.9,
+        237.348
+      ],
+      "connector_distance_m": 13.298,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39101,
+      "demand_score": 99.6,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 575,
+        "weighted_floor_area_proxy": 1079173.4,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 96,
+          "商業施設": 347,
+          "業務施設": 68,
+          "住宅": 27,
+          "共同住宅": 17,
+          "官公庁施設": 2,
+          "文教厚生施設": 11,
+          "宿泊施設": 3,
+          "運輸倉庫施設": 2,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_cbfd46b9-8e99-4894-a3d4-badabeaad0a7",
+        "x": -364.09475280451414,
+        "z": 237.34780963747724,
+        "height_m": 9.9,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 82.98595353859199,
+        "storeys_proxy": 3.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 3.0,
+        "weighted_floor_area_proxy": 298.74943273893115
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P132",
+      "name": "Demand site - residence with shop candidate 132",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        340.0,
+        100.0,
+        295.0
+      ],
+      "route_attach_position": [
+        340.0,
+        100.0,
+        295.0
+      ],
+      "site_position": [
+        332.89,
+        24.3,
+        283.032
+      ],
+      "connector_distance_m": 13.92,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39391,
+      "demand_score": 99.59,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 373,
+        "weighted_floor_area_proxy": 1076516.4,
+        "nearby_buildings_by_usage": {
+          "業務施設": 196,
+          "共同住宅": 26,
+          "商業施設": 30,
+          "文教厚生施設": 23,
+          "店舗等併用住宅": 71,
+          "住宅": 18,
+          "運輸倉庫施設": 3,
+          "宿泊施設": 4,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_1f78b024-1977-4699-bdb7-93bca73247c1",
+        "x": 332.89010622313106,
+        "z": 283.03244122571937,
+        "height_m": 24.3,
+        "usage_code": "413",
+        "usage_label": "店舗等併用住宅",
+        "footprint_area_m2": 129.5173595659224,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 1036.1388765273791
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P133",
+      "name": "Demand site - office facility candidate 133",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        340.0,
+        100.0,
+        175.0
+      ],
+      "route_attach_position": [
+        340.0,
+        100.0,
+        175.0
+      ],
+      "site_position": [
+        323.2,
+        40.9,
+        178.615
+      ],
+      "connector_distance_m": 17.185,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38512,
+      "demand_score": 99.69,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 400,
+        "weighted_floor_area_proxy": 1096253.2,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 25,
+          "文教厚生施設": 31,
+          "業務施設": 230,
+          "官公庁施設": 4,
+          "店舗等併用住宅": 69,
+          "商業施設": 25,
+          "住宅": 8,
+          "運輸倉庫施設": 4,
+          "宿泊施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_51ab0dca-7397-4545-974c-314c13c32a4f",
+        "x": 323.1997977467138,
+        "z": 178.61452721112897,
+        "height_m": 40.9,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 322.64580066888925,
+        "storeys_proxy": 12.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 12.0,
+        "weighted_floor_area_proxy": 3871.749608026671
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P134",
+      "name": "Demand site - office facility candidate 134",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        215.0,
+        100.0,
+        -65.0
+      ],
+      "route_attach_position": [
+        215.0,
+        100.0,
+        -65.0
+      ],
+      "site_position": [
+        230.706,
+        36.5,
+        -52.592
+      ],
+      "connector_distance_m": 20.015,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 35335,
+      "demand_score": 98.99,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 285,
+        "weighted_floor_area_proxy": 981947.2,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 21,
+          "文教厚生施設": 18,
+          "業務施設": 167,
+          "作業所併用住宅": 1,
+          "商業施設": 23,
+          "店舗等併用住宅": 31,
+          "運輸倉庫施設": 7,
+          "官公庁施設": 2,
+          "住宅": 10,
+          "宿泊施設": 5
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_e9b08829-cf4a-4fae-838e-d12fdb79352e",
+        "x": 230.70552054051961,
+        "z": -52.59234419869159,
+        "height_m": 36.5,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 669.6675083577079,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 6696.675083577079
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P135",
+      "name": "Demand site - office facility candidate 135",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -450.0,
+        100.0,
+        270.0
+      ],
+      "route_attach_position": [
+        -450.0,
+        100.0,
+        270.0
+      ],
+      "site_position": [
+        -438.248,
+        17.8,
+        252.881
+      ],
+      "connector_distance_m": 20.764,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39220,
+      "demand_score": 99.26,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 648,
+        "weighted_floor_area_proxy": 1019496.3,
+        "nearby_buildings_by_usage": {
+          "商業施設": 324,
+          "業務施設": 77,
+          "住宅": 63,
+          "店舗等併用住宅": 117,
+          "共同住宅": 46,
+          "官公庁施設": 2,
+          "文教厚生施設": 13,
+          "宿泊施設": 2,
+          "運輸倉庫施設": 2,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_e78c37e9-2cb4-4a8b-8f1c-800bd864d6f2",
+        "x": -438.2480426880612,
+        "z": 252.88119933581868,
+        "height_m": 17.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 78.98976678048744,
+        "storeys_proxy": 5.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 5.0,
+        "weighted_floor_area_proxy": 394.94883390243723
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P136",
+      "name": "Demand site - office facility candidate 136",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        310.0,
+        100.0,
+        10.0
+      ],
+      "route_attach_position": [
+        310.0,
+        100.0,
+        10.0
+      ],
+      "site_position": [
+        307.548,
+        30.9,
+        -9.67
+      ],
+      "connector_distance_m": 19.822,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 36179,
+      "demand_score": 99.58,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 331,
+        "weighted_floor_area_proxy": 1075547.9,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 22,
+          "文教厚生施設": 21,
+          "作業所併用住宅": 1,
+          "業務施設": 200,
+          "店舗等併用住宅": 42,
+          "商業施設": 18,
+          "運輸倉庫施設": 7,
+          "官公庁施設": 3,
+          "住宅": 14,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_890d3ff7-015b-4ba8-b020-8afd28667cf3",
+        "x": 307.54780854947563,
+        "z": -9.669843610831279,
+        "height_m": 30.9,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 131.74941649453257,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1185.7447484507932
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P137",
+      "name": "Demand site - commercial facility candidate 137",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -420.0,
+        100.0,
+        50.0
+      ],
+      "route_attach_position": [
+        -420.0,
+        100.0,
+        50.0
+      ],
+      "site_position": [
+        -435.842,
+        6.1,
+        63.081
+      ],
+      "connector_distance_m": 20.544,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 37018,
+      "demand_score": 99.31,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 703,
+        "weighted_floor_area_proxy": 1029241.4,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 154,
+          "業務施設": 133,
+          "商業施設": 289,
+          "共同住宅": 63,
+          "住宅": 45,
+          "宿泊施設": 4,
+          "運輸倉庫施設": 3,
+          "文教厚生施設": 10,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_74caa790-0b5a-41d0-be53-dada86467721",
+        "x": -435.8418862690087,
+        "z": 63.08067788846017,
+        "height_m": 6.1,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 172.7805476536161,
+        "storeys_proxy": 2.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 2.0,
+        "weighted_floor_area_proxy": 414.67331436867863
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P138",
+      "name": "Demand site - commercial facility candidate 138",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -475.0,
+        100.0,
+        -50.0
+      ],
+      "route_attach_position": [
+        -475.0,
+        100.0,
+        -50.0
+      ],
+      "site_position": [
+        -448.876,
+        6.5,
+        -51.176
+      ],
+      "connector_distance_m": 26.15,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 35463,
+      "demand_score": 99.14,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 709,
+        "weighted_floor_area_proxy": 1001572.7,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 166,
+          "住宅": 54,
+          "業務施設": 165,
+          "商業施設": 220,
+          "共同住宅": 74,
+          "文教厚生施設": 12,
+          "宿泊施設": 8,
+          "運輸倉庫施設": 8,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_671e4744-d5ad-4cf7-b8d2-3f5085cc7918",
+        "x": -448.8762093424109,
+        "z": -51.17610978581922,
+        "height_m": 6.5,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 108.99888657591573,
+        "storeys_proxy": 1.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 1.0,
+        "weighted_floor_area_proxy": 130.79866389109887
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P139",
+      "name": "Demand site - commercial facility candidate 139",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -70.0,
+        100.0,
+        295.0
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        295.0
+      ],
+      "site_position": [
+        -48.428,
+        24.4,
+        294.988
+      ],
+      "connector_distance_m": 21.572,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39386,
+      "demand_score": 99.8,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 333,
+        "weighted_floor_area_proxy": 1134116.2,
+        "nearby_buildings_by_usage": {
+          "業務施設": 73,
+          "商業施設": 196,
+          "店舗等併用住宅": 33,
+          "文教厚生施設": 20,
+          "共同住宅": 2,
+          "官公庁施設": 2,
+          "宿泊施設": 3,
+          "運輸倉庫施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_567f24ad-36ea-46b5-9b19-2bd7725249c2",
+        "x": -48.42836777060323,
+        "z": 294.98772624753514,
+        "height_m": 24.4,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 305.10258962883677,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 3295.107967991437
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P140",
+      "name": "Demand site - residence with shop candidate 140",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -290.0,
+        100.0,
+        230.0
+      ],
+      "route_attach_position": [
+        -290.0,
+        100.0,
+        230.0
+      ],
+      "site_position": [
+        -297.244,
+        31.0,
+        242.498
+      ],
+      "connector_distance_m": 14.446,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38969,
+      "demand_score": 99.46,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 536,
+        "weighted_floor_area_proxy": 1057500.8,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 91,
+          "商業施設": 342,
+          "業務施設": 65,
+          "住宅": 8,
+          "官公庁施設": 3,
+          "共同住宅": 6,
+          "文教厚生施設": 14,
+          "宿泊施設": 3,
+          "運輸倉庫施設": 2,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_7b1e09f8-cc6a-4261-99f5-57be6cc973c3",
+        "x": -297.24427793905807,
+        "z": 242.49830369726146,
+        "height_m": 31.0,
+        "usage_code": "413",
+        "usage_label": "店舗等併用住宅",
+        "footprint_area_m2": 111.03416786041176,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 888.273342883294
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P141",
+      "name": "Demand site - commercial facility candidate 141",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -85.0,
+        100.0,
+        210.0
+      ],
+      "route_attach_position": [
+        -85.0,
+        100.0,
+        210.0
+      ],
+      "site_position": [
+        -111.527,
+        45.9,
+        212.039
+      ],
+      "connector_distance_m": 26.606,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38831,
+      "demand_score": 99.56,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 403,
+        "weighted_floor_area_proxy": 1072306.4,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 49,
+          "商業施設": 254,
+          "業務施設": 69,
+          "文教厚生施設": 15,
+          "宿泊施設": 4,
+          "運輸倉庫施設": 8,
+          "住宅": 2,
+          "共同住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_5f7ff4f3-a620-4fd0-a380-3ec46435cd27",
+        "x": -111.52732726832207,
+        "z": 212.03869747033286,
+        "height_m": 45.9,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 707.6414916812805,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 6793.358320140293
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P142",
+      "name": "Demand site - lodging facility candidate 142",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -120.0,
+        100.0,
+        85.0
+      ],
+      "route_attach_position": [
+        -120.0,
+        100.0,
+        85.0
+      ],
+      "site_position": [
+        -118.982,
+        18.9,
+        87.449
+      ],
+      "connector_distance_m": 2.652,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 37408,
+      "demand_score": 99.64,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 373,
+        "weighted_floor_area_proxy": 1085702.0,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 54,
+          "商業施設": 208,
+          "業務施設": 82,
+          "運輸倉庫施設": 8,
+          "住宅": 4,
+          "宿泊施設": 4,
+          "文教厚生施設": 12,
+          "共同住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_84560e8a-53da-47bf-a0c8-93a0e6d434b5",
+        "x": -118.98232496362533,
+        "z": 87.4490508440487,
+        "height_m": 18.9,
+        "usage_code": "403",
+        "usage_label": "宿泊施設",
+        "footprint_area_m2": 1153.4167230632825,
+        "storeys_proxy": 5.3999999999999995,
+        "storeys_source": "height_divided_by_3.5",
+        "raw_storeys_attribute": 24.0,
+        "weighted_floor_area_proxy": 3737.070182725035
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P143",
+      "name": "Demand site - office facility candidate 143",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        165.0,
+        100.0,
+        390.0
+      ],
+      "route_attach_position": [
+        165.0,
+        100.0,
+        390.0
+      ],
+      "site_position": [
+        157.284,
+        44.8,
+        374.332
+      ],
+      "connector_distance_m": 17.465,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39965,
+      "demand_score": 98.9,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 355,
+        "weighted_floor_area_proxy": 968162.9,
+        "nearby_buildings_by_usage": {
+          "業務施設": 140,
+          "商業施設": 66,
+          "店舗等併用住宅": 62,
+          "文教厚生施設": 27,
+          "住宅": 28,
+          "共同住宅": 25,
+          "官公庁施設": 2,
+          "宿泊施設": 2,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_4214b4de-3a90-47ee-bfaa-95d3186d7e62",
+        "x": 157.2839254149511,
+        "z": 374.3315122372593,
+        "height_m": 44.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 219.63055733239733,
+        "storeys_proxy": 12.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 12.0,
+        "weighted_floor_area_proxy": 2635.566687988768
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P144",
+      "name": "Demand site - office facility candidate 144",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -435.0,
+        100.0,
+        -125.0
+      ],
+      "route_attach_position": [
+        -435.0,
+        100.0,
+        -125.0
+      ],
+      "site_position": [
+        -447.865,
+        31.8,
+        -134.333
+      ],
+      "connector_distance_m": 15.893,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 34719,
+      "demand_score": 98.73,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 662,
+        "weighted_floor_area_proxy": 944572.1,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 74,
+          "店舗等併用住宅": 154,
+          "住宅": 66,
+          "文教厚生施設": 16,
+          "業務施設": 173,
+          "商業施設": 160,
+          "宿泊施設": 10,
+          "運輸倉庫施設": 8,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_b5b6128d-2ea2-4167-9fcf-e62e82e8e013",
+        "x": -447.8645204866162,
+        "z": -134.3325235304674,
+        "height_m": 31.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 95.56879504678571,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 860.1191554210714
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P145",
+      "name": "Demand site - office facility candidate 145",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -185.0,
+        100.0,
+        -105.0
+      ],
+      "route_attach_position": [
+        -185.0,
+        100.0,
+        -105.0
+      ],
+      "site_position": [
+        -183.889,
+        27.6,
+        -86.89
+      ],
+      "connector_distance_m": 18.144,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 34909,
+      "demand_score": 99.03,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 380,
+        "weighted_floor_area_proxy": 988037.5,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 80,
+          "業務施設": 118,
+          "商業施設": 124,
+          "共同住宅": 15,
+          "文教厚生施設": 16,
+          "運輸倉庫施設": 8,
+          "住宅": 9,
+          "宿泊施設": 10
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_8ccbd847-2ab5-41cd-a2c4-c57774f98a8f",
+        "x": -183.8893922346711,
+        "z": -86.88962424690004,
+        "height_m": 27.6,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 198.54284398250556,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 1588.3427518600445
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P146",
+      "name": "Demand site - commercial facility candidate 146",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -115.0,
+        100.0,
+        430.0
+      ],
+      "route_attach_position": [
+        -115.0,
+        100.0,
+        430.0
+      ],
+      "site_position": [
+        -128.514,
+        33.8,
+        417.31
+      ],
+      "connector_distance_m": 18.538,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 40212,
+      "demand_score": 98.82,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 400,
+        "weighted_floor_area_proxy": 955718.0,
+        "nearby_buildings_by_usage": {
+          "商業施設": 219,
+          "店舗等併用住宅": 54,
+          "業務施設": 88,
+          "官公庁施設": 5,
+          "住宅": 3,
+          "共同住宅": 5,
+          "宿泊施設": 4,
+          "文教厚生施設": 19,
+          "作業所併用住宅": 1,
+          "運輸倉庫施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_9251e03b-723d-4457-8c60-bf1a34f974f1",
+        "x": -128.51372893945506,
+        "z": 417.31010325030513,
+        "height_m": 33.8,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 296.856008290353,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 2493.590469638965
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P147",
+      "name": "Demand site - office facility candidate 147",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -395.0,
+        100.0,
+        -170.0
+      ],
+      "route_attach_position": [
+        -395.0,
+        100.0,
+        -170.0
+      ],
+      "site_position": [
+        -386.234,
+        31.0,
+        -158.542
+      ],
+      "connector_distance_m": 14.426,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 34354,
+      "demand_score": 98.94,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 577,
+        "weighted_floor_area_proxy": 974869.6,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 124,
+          "住宅": 58,
+          "文教厚生施設": 14,
+          "業務施設": 176,
+          "共同住宅": 47,
+          "商業施設": 144,
+          "宿泊施設": 9,
+          "運輸倉庫施設": 4,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_e1a89a3b-faba-411b-8976-bc117b5ef63d",
+        "x": -386.23384617170234,
+        "z": -158.54239649513863,
+        "height_m": 31.0,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 663.6903256685697,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 5973.212931017128
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P148",
+      "name": "Demand site - commercial facility candidate 148",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -285.0,
+        100.0,
+        140.0
+      ],
+      "route_attach_position": [
+        -285.0,
+        100.0,
+        140.0
+      ],
+      "site_position": [
+        -297.598,
+        36.9,
+        163.396
+      ],
+      "connector_distance_m": 26.572,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 37987,
+      "demand_score": 99.75,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 543,
+        "weighted_floor_area_proxy": 1112111.4,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 91,
+          "商業施設": 330,
+          "業務施設": 86,
+          "共同住宅": 10,
+          "運輸倉庫施設": 2,
+          "住宅": 7,
+          "宿泊施設": 4,
+          "文教厚生施設": 11,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_8ddd90a2-c147-4499-8302-a65409731020",
+        "x": -297.5984394941195,
+        "z": 163.3958987814015,
+        "height_m": 36.9,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 1537.880801012981,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 12918.19872850904
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P149",
+      "name": "Demand site - transport and warehouse facility candidate 149",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -50.0,
+        100.0,
+        20.0
+      ],
+      "route_attach_position": [
+        -50.0,
+        100.0,
+        20.0
+      ],
+      "site_position": [
+        0.232,
+        19.1,
+        40.471
+      ],
+      "connector_distance_m": 54.243,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 36332,
+      "demand_score": 99.73,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 310,
+        "weighted_floor_area_proxy": 1106064.1,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 42,
+          "商業施設": 126,
+          "業務施設": 110,
+          "運輸倉庫施設": 8,
+          "住宅": 1,
+          "宿泊施設": 7,
+          "文教厚生施設": 14,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_d7fb4726-719f-47a1-a94f-4d0a1e89a2e0",
+        "x": 0.23192418172599005,
+        "z": 40.47070362825657,
+        "height_m": 19.1,
+        "usage_code": "431",
+        "usage_label": "運輸倉庫施設",
+        "footprint_area_m2": 4793.800111157161,
+        "storeys_proxy": 2.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 2.0,
+        "weighted_floor_area_proxy": 11505.120266777187
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P150",
+      "name": "Demand site - commercial facility candidate 150",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -70.0,
+        100.0,
+        495.0
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        495.0
+      ],
+      "site_position": [
+        -48.693,
+        32.9,
+        496.108
+      ],
+      "connector_distance_m": 21.336,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 40591,
+      "demand_score": 98.59,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 397,
+        "weighted_floor_area_proxy": 928299.9,
+        "nearby_buildings_by_usage": {
+          "商業施設": 153,
+          "店舗等併用住宅": 70,
+          "業務施設": 108,
+          "共同住宅": 15,
+          "宿泊施設": 4,
+          "文教厚生施設": 25,
+          "住宅": 11,
+          "官公庁施設": 7,
+          "作業所併用住宅": 1,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_70601e2a-f023-402e-ac8e-e49634f1019e",
+        "x": -48.69257597394041,
+        "z": 496.1082967045672,
+        "height_m": 32.9,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 101.56030573409996,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1096.8513019282796
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P151",
+      "name": "Demand site - office facility candidate 151",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -150.0,
+        100.0,
+        -90.0
+      ],
+      "route_attach_position": [
+        -150.0,
+        100.0,
+        -90.0
+      ],
+      "site_position": [
+        -159.924,
+        24.8,
+        -77.307
+      ],
+      "connector_distance_m": 16.112,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 35049,
+      "demand_score": 99.17,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 356,
+        "weighted_floor_area_proxy": 1005661.4,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 78,
+          "業務施設": 106,
+          "商業施設": 115,
+          "共同住宅": 14,
+          "文教厚生施設": 16,
+          "運輸倉庫施設": 8,
+          "住宅": 9,
+          "宿泊施設": 10
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_9968d17d-2199-4212-b134-d05a18697a85",
+        "x": -159.92357499149685,
+        "z": -77.3071444686854,
+        "height_m": 24.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 105.88755301513899,
+        "storeys_proxy": 6.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 6.0,
+        "weighted_floor_area_proxy": 635.3253180908339
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P152",
+      "name": "Demand site - office facility candidate 152",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        410.0,
+        100.0,
+        265.0
+      ],
+      "route_attach_position": [
+        410.0,
+        100.0,
+        265.0
+      ],
+      "site_position": [
+        403.629,
+        32.7,
+        286.562
+      ],
+      "connector_distance_m": 22.484,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39204,
+      "demand_score": 99.15,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 368,
+        "weighted_floor_area_proxy": 1002184.0,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 77,
+          "業務施設": 193,
+          "商業施設": 20,
+          "文教厚生施設": 28,
+          "共同住宅": 29,
+          "運輸倉庫施設": 3,
+          "宿泊施設": 3,
+          "官公庁施設": 2,
+          "住宅": 12,
+          "作業所併用住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_f9ce819f-7852-4e08-b890-8c87648f2163",
+        "x": 403.6291044536812,
+        "z": 286.5622069551191,
+        "height_m": 32.7,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 118.39679303935415,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1065.5711373541874
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P153",
+      "name": "Demand site - building use 422 candidate 153",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -175.0,
+        100.0,
+        480.0
+      ],
+      "route_attach_position": [
+        -175.0,
+        100.0,
+        480.0
+      ],
+      "site_position": [
+        -173.805,
+        21.8,
+        499.995
+      ],
+      "connector_distance_m": 20.03,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 40511,
+      "demand_score": 99.12,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 388,
+        "weighted_floor_area_proxy": 999903.4,
+        "nearby_buildings_by_usage": {
+          "商業施設": 204,
+          "店舗等併用住宅": 52,
+          "業務施設": 86,
+          "官公庁施設": 11,
+          "住宅": 3,
+          "共同住宅": 12,
+          "宿泊施設": 3,
+          "文教厚生施設": 15,
+          "作業所併用住宅": 1,
+          "運輸倉庫施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_59e5238b-b3cd-4900-8c60-8375b5296354",
+        "x": -173.80532561285708,
+        "z": 499.99470082604887,
+        "height_m": 21.8,
+        "usage_code": "422",
+        "usage_label": "文教厚生施設",
+        "footprint_area_m2": 589.3659970440002,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 1414.4783929056005
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P154",
+      "name": "Demand site - building use 422 candidate 154",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        75.0,
+        100.0,
+        205.0
+      ],
+      "route_attach_position": [
+        75.0,
+        100.0,
+        205.0
+      ],
+      "site_position": [
+        91.381,
+        31.1,
+        202.572
+      ],
+      "connector_distance_m": 16.56,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38802,
+      "demand_score": 99.42,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 242,
+        "weighted_floor_area_proxy": 1050328.6,
+        "nearby_buildings_by_usage": {
+          "業務施設": 110,
+          "運輸倉庫施設": 6,
+          "官公庁施設": 4,
+          "商業施設": 69,
+          "文教厚生施設": 22,
+          "共同住宅": 4,
+          "店舗等併用住宅": 23,
+          "宿泊施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_83703e63-6226-4ee4-81e4-b044f82ed0b4",
+        "x": 91.38097236840727,
+        "z": 202.57156526873894,
+        "height_m": 31.1,
+        "usage_code": "422",
+        "usage_label": "文教厚生施設",
+        "footprint_area_m2": 93.38812613743292,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 252.14794057106886
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P155",
+      "name": "Demand site - office facility candidate 155",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        250.0,
+        100.0,
+        5.0
+      ],
+      "route_attach_position": [
+        250.0,
+        100.0,
+        5.0
+      ],
+      "site_position": [
+        251.786,
+        30.5,
+        -16.476
+      ],
+      "connector_distance_m": 21.55,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 36099,
+      "demand_score": 99.22,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 290,
+        "weighted_floor_area_proxy": 1013354.5,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 16,
+          "文教厚生施設": 22,
+          "作業所併用住宅": 1,
+          "業務施設": 172,
+          "商業施設": 22,
+          "店舗等併用住宅": 29,
+          "運輸倉庫施設": 8,
+          "官公庁施設": 3,
+          "住宅": 12,
+          "宿泊施設": 5
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_d8cbc204-636f-41a2-8b8a-dc8a659d31b3",
+        "x": 251.78581204111407,
+        "z": -16.475542930621145,
+        "height_m": 30.5,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 99.59842193106533,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 896.385797379588
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P156",
+      "name": "Demand site - office facility candidate 156",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -510.0,
+        100.0,
+        -95.0
+      ],
+      "route_attach_position": [
+        -510.0,
+        100.0,
+        -95.0
+      ],
+      "site_position": [
+        -501.327,
+        32.8,
+        -104.752
+      ],
+      "connector_distance_m": 13.051,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 34993,
+      "demand_score": 98.5,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 717,
+        "weighted_floor_area_proxy": 917319.2,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 99,
+          "店舗等併用住宅": 171,
+          "住宅": 79,
+          "業務施設": 173,
+          "商業施設": 161,
+          "文教厚生施設": 18,
+          "宿泊施設": 7,
+          "運輸倉庫施設": 8,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_ca87d63e-0a51-4733-8bb8-60b082df574b",
+        "x": -501.32665909059426,
+        "z": -104.75245695278737,
+        "height_m": 32.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 76.67698275423504,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 766.7698275423504
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P157",
+      "name": "Demand site - commercial facility candidate 157",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -70.0,
+        100.0,
+        370.0
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        370.0
+      ],
+      "site_position": [
+        -46.728,
+        34.3,
+        372.034
+      ],
+      "connector_distance_m": 23.361,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39845,
+      "demand_score": 98.77,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 367,
+        "weighted_floor_area_proxy": 949452.1,
+        "nearby_buildings_by_usage": {
+          "商業施設": 189,
+          "店舗等併用住宅": 48,
+          "業務施設": 88,
+          "共同住宅": 9,
+          "宿泊施設": 5,
+          "文教厚生施設": 20,
+          "住宅": 2,
+          "官公庁施設": 3,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_13f1e6b6-9be1-4c36-ba69-39d599cb1448",
+        "x": -46.72775856286225,
+        "z": 372.0341684292863,
+        "height_m": 34.3,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 117.47015100712369,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1268.6776308769356
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P158",
+      "name": "Demand site - office facility candidate 158",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        290.0,
+        100.0,
+        335.0
+      ],
+      "route_attach_position": [
+        290.0,
+        100.0,
+        335.0
+      ],
+      "site_position": [
+        299.362,
+        21.3,
+        348.03
+      ],
+      "connector_distance_m": 16.045,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 39636,
+      "demand_score": 99.5,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 385,
+        "weighted_floor_area_proxy": 1062127.0,
+        "nearby_buildings_by_usage": {
+          "業務施設": 170,
+          "商業施設": 41,
+          "店舗等併用住宅": 78,
+          "文教厚生施設": 25,
+          "住宅": 35,
+          "共同住宅": 28,
+          "運輸倉庫施設": 2,
+          "宿泊施設": 4,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_302500de-1705-4b25-a0a8-11d29977d328",
+        "x": 299.36218348328,
+        "z": 348.03019321911194,
+        "height_m": 21.3,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 221.5749855146858,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 1551.0248986028007
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P159",
+      "name": "Demand site - residence with shop candidate 159",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -30.0,
+        100.0,
+        -120.0
+      ],
+      "route_attach_position": [
+        -30.0,
+        100.0,
+        -120.0
+      ],
+      "site_position": [
+        -34.246,
+        21.9,
+        -135.526
+      ],
+      "connector_distance_m": 16.096,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 34784,
+      "demand_score": 98.54,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 321,
+        "weighted_floor_area_proxy": 922681.7,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 81,
+          "業務施設": 116,
+          "商業施設": 52,
+          "文教厚生施設": 18,
+          "共同住宅": 21,
+          "運輸倉庫施設": 8,
+          "住宅": 13,
+          "宿泊施設": 10,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_3c1abd9d-a023-4a8e-b0d7-2fc2d12ef24b",
+        "x": -34.246173804987684,
+        "z": -135.52628594144608,
+        "height_m": 21.9,
+        "usage_code": "413",
+        "usage_label": "店舗等併用住宅",
+        "footprint_area_m2": 214.74560838940252,
+        "storeys_proxy": 6.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 6.0,
+        "weighted_floor_area_proxy": 1288.4736503364152
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P160",
+      "name": "Demand site - office facility candidate 160",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -115.0,
+        100.0,
+        -110.0
+      ],
+      "route_attach_position": [
+        -115.0,
+        100.0,
+        -110.0
+      ],
+      "site_position": [
+        -105.127,
+        21.8,
+        -126.477
+      ],
+      "connector_distance_m": 19.209,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 34877,
+      "demand_score": 98.83,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 349,
+        "weighted_floor_area_proxy": 956403.4,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 85,
+          "業務施設": 107,
+          "商業施設": 88,
+          "共同住宅": 22,
+          "文教厚生施設": 18,
+          "運輸倉庫施設": 9,
+          "住宅": 11,
+          "宿泊施設": 9
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_4f19f636-048e-4e47-8299-a6fdbeb8e812",
+        "x": -105.12701660122143,
+        "z": -126.47701129117955,
+        "height_m": 21.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 272.6518492753194,
+        "storeys_proxy": 6.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 6.0,
+        "weighted_floor_area_proxy": 1635.9110956519166
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P161",
+      "name": "Demand site - transport and warehouse facility candidate 161",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        10.0,
+        100.0,
+        -30.0
+      ],
+      "route_attach_position": [
+        10.0,
+        100.0,
+        -30.0
+      ],
+      "site_position": [
+        9.448,
+        13.6,
+        -10.627
+      ],
+      "connector_distance_m": 19.381,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 35669,
+      "demand_score": 99.44,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 292,
+        "weighted_floor_area_proxy": 1053447.7,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 44,
+          "商業施設": 93,
+          "業務施設": 123,
+          "運輸倉庫施設": 8,
+          "住宅": 1,
+          "宿泊施設": 9,
+          "文教厚生施設": 11,
+          "官公庁施設": 2,
+          "共同住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_1e7ccbe9-00e9-4756-bb12-bb123c5c3c1e",
+        "x": 9.447513769341422,
+        "z": -10.627197156383161,
+        "height_m": 13.6,
+        "usage_code": "431",
+        "usage_label": "運輸倉庫施設",
+        "footprint_area_m2": 1052.2493834405832,
+        "storeys_proxy": 2.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 2.0,
+        "weighted_floor_area_proxy": 2525.3985202573995
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P162",
+      "name": "Demand site - building use 422 candidate 162",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        295.0,
+        100.0,
+        205.0
+      ],
+      "route_attach_position": [
+        295.0,
+        100.0,
+        205.0
+      ],
+      "site_position": [
+        287.266,
+        31.8,
+        198.298
+      ],
+      "connector_distance_m": 10.234,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2457,
+      "graph_node_hint": 38813,
+      "demand_score": 99.55,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 378,
+        "weighted_floor_area_proxy": 1069663.2,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 21,
+          "業務施設": 215,
+          "官公庁施設": 4,
+          "文教厚生施設": 28,
+          "店舗等併用住宅": 66,
+          "商業施設": 28,
+          "住宅": 8,
+          "運輸倉庫施設": 4,
+          "宿泊施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_b5bfeb90-4a5e-4e1b-9ef4-1acfa3e21c3d",
+        "x": 287.26587934741525,
+        "z": 198.29826856826065,
+        "height_m": 31.8,
+        "usage_code": "422",
+        "usage_label": "文教厚生施設",
+        "footprint_area_m2": 123.53935433751829,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 333.55625671129934
+      },
+      "nearest_spec_station": null,
+      "station_distance_m": null,
       "vertical_structure_unverified": false,
       "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
     }
@@ -7488,7 +10094,7 @@
       "x1": 2500,
       "z1": 4600
     },
-    "building_file": "C:\\Users\\tetta\\OneDrive\\Desktop\\C0mpile\\c0mpiled-15\\app\\public\\airspace-expanded\\plateau_buildings.json"
+    "building_file": "C:\\Users\\tetta\\AppData\\Local\\Temp\\kuro-evidence-20261205\\app\\public\\airspace-expanded\\plateau_buildings.json"
   },
   "method": {
     "demand": "300m catchment sum of usage-weighted capped footprint-area * storeys proxy",
@@ -7507,13 +10113,13 @@
       "431": 1.2
     },
     "selection": "Preserve seed sites, then main component quota, then dispersed sites; score 0.7 demand percentile + 0.3 dispersion",
-    "requested_main_count": 100,
-    "main_spacing_m": 50.0,
-    "other_spacing_m": 180,
-    "preserved_seed_count": 40,
+    "requested_main_count": 142,
+    "main_spacing_m": 25.0,
+    "other_spacing_m": 180.0,
+    "preserved_seed_count": 120,
     "main_component_policy": "Most seed sites, then graph size; without seeds, largest eligible graph component",
     "main_component": 2457,
-    "main_component_quota_achieved": 100,
+    "main_component_quota_achieved": 142,
     "max_site_attachment_distance_m": 150,
     "no_component_preference": false,
     "site_min_height_m": 6,
@@ -7531,16 +10137,16 @@
     "app/public/airspace-expanded/roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
     "app/public/airspace-expanded/official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
     "app/public/airspace-expanded/plateau_buildings.json": "977fa8222a99ab7076898a7b7af7cf6c0daded8b61d23e9bdc1ed959ecfd9a43",
-    "SPEC.md": "15783e20917227c1e23007f69f8fc2072134af723ac0df92340dca2000e3ec5e",
+    "SPEC.md": "0ec4ef82ddd4492f8f79338f0385b3acd4645ddda05abcfa4a4d88748f67cadf",
     "app/public/airspace-expanded/expanded-region.json": "6cbf1ae33b9717cb4960315ab593b0dd4967ba21bd1eec7a0b37b5ed53c662d4",
-    "app/public/airspace/road-ports.json": "6759292352f3b8d5fcd9d6157b53e1189f6c8fb89ad5cbce04b9065a670032af"
+    "app/public/airspace-expanded/seed-road-ports-120.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba"
   },
   "limitations": [
     "Demand scores are planning assumptions, not observed parcels, customers or revenue",
     "Building point is not a verified rooftop port; ownership, roof structure and landing safety unknown",
     "Site-to-road connector not planned or validated; route endpoints are road-airspace attachments",
     "Terrain, actual AGL, temporary restrictions and route-level bridges remain unresolved",
-    "SPEC station proximity is a label, not a demand weight or passenger-count measurement"
+    "SPEC station proximity, when present, is a label, not a demand weight or passenger-count measurement"
   ],
   "flight_authorized": false
 }

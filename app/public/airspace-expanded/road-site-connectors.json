@@ -15,14 +15,14 @@
     "max_study_altitude_m": 145.0
   },
   "inputs_sha256": {
-    "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
+    "road-ports.json": "57fc9ced5b4a29d9309e25d76f7a56e5a51a057d5f706a7beb2fcf7d2c5b166a",
     "official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
     "plateau_buildings.json": "977fa8222a99ab7076898a7b7af7cf6c0daded8b61d23e9bdc1ed959ecfd9a43"
   },
   "summary": {
-    "port_count": 120,
+    "port_count": 162,
     "counts": {
-      "model_clear_candidate": 117,
+      "model_clear_candidate": 159,
       "MODEL_OBSTACLE_AT_SITE_CLEARANCE": 3
     }
   },
@@ -4895,6 +4895,1728 @@
           -2220.0,
           100.0,
           2155.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P121",
+      "site_position": [
+        30.513,
+        38.3,
+        186.432
+      ],
+      "route_attach_position": [
+        30.0,
+        100.0,
+        170.0
+      ],
+      "points": [
+        [
+          30.513,
+          43.3,
+          186.432
+        ],
+        [
+          30.513,
+          100.0,
+          186.432
+        ],
+        [
+          30.0,
+          100.0,
+          170.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P122",
+      "site_position": [
+        102.097,
+        30.6,
+        326.169
+      ],
+      "route_attach_position": [
+        100.0,
+        100.0,
+        335.0
+      ],
+      "points": [
+        [
+          102.097,
+          35.6,
+          326.169
+        ],
+        [
+          102.097,
+          100.0,
+          326.169
+        ],
+        [
+          100.0,
+          100.0,
+          335.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P123",
+      "site_position": [
+        345.97,
+        29.7,
+        251.785
+      ],
+      "route_attach_position": [
+        345.0,
+        100.0,
+        235.0
+      ],
+      "points": [
+        [
+          345.97,
+          34.7,
+          251.785
+        ],
+        [
+          345.97,
+          100.0,
+          251.785
+        ],
+        [
+          345.0,
+          100.0,
+          235.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P124",
+      "site_position": [
+        -346.474,
+        33.2,
+        80.779
+      ],
+      "route_attach_position": [
+        -355.0,
+        100.0,
+        105.0
+      ],
+      "points": [
+        [
+          -346.474,
+          38.2,
+          80.779
+        ],
+        [
+          -346.474,
+          100.0,
+          80.779
+        ],
+        [
+          -355.0,
+          100.0,
+          105.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P125",
+      "site_position": [
+        36.226,
+        33.4,
+        278.882
+      ],
+      "route_attach_position": [
+        60.0,
+        100.0,
+        280.0
+      ],
+      "points": [
+        [
+          36.226,
+          38.4,
+          278.882
+        ],
+        [
+          36.226,
+          100.0,
+          278.882
+        ],
+        [
+          60.0,
+          100.0,
+          280.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P126",
+      "site_position": [
+        187.115,
+        13.7,
+        212.229
+      ],
+      "route_attach_position": [
+        190.0,
+        100.0,
+        200.0
+      ],
+      "points": [
+        [
+          187.115,
+          18.7,
+          212.229
+        ],
+        [
+          187.115,
+          100.0,
+          212.229
+        ],
+        [
+          190.0,
+          100.0,
+          200.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P127",
+      "site_position": [
+        274.468,
+        32.1,
+        -90.597
+      ],
+      "route_attach_position": [
+        260.0,
+        100.0,
+        -80.0
+      ],
+      "points": [
+        [
+          274.468,
+          37.1,
+          -90.597
+        ],
+        [
+          274.468,
+          100.0,
+          -90.597
+        ],
+        [
+          260.0,
+          100.0,
+          -80.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P128",
+      "site_position": [
+        104.042,
+        33.0,
+        203.71
+      ],
+      "route_attach_position": [
+        105.0,
+        100.0,
+        180.0
+      ],
+      "points": [
+        [
+          104.042,
+          38.0,
+          203.71
+        ],
+        [
+          104.042,
+          100.0,
+          203.71
+        ],
+        [
+          105.0,
+          100.0,
+          180.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P129",
+      "site_position": [
+        92.178,
+        45.1,
+        383.574
+      ],
+      "route_attach_position": [
+        65.0,
+        100.0,
+        385.0
+      ],
+      "points": [
+        [
+          92.178,
+          50.1,
+          383.574
+        ],
+        [
+          92.178,
+          100.0,
+          383.574
+        ],
+        [
+          65.0,
+          100.0,
+          385.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P130",
+      "site_position": [
+        249.549,
+        27.7,
+        236.362
+      ],
+      "route_attach_position": [
+        260.0,
+        100.0,
+        215.0
+      ],
+      "points": [
+        [
+          249.549,
+          32.7,
+          236.362
+        ],
+        [
+          249.549,
+          100.0,
+          236.362
+        ],
+        [
+          260.0,
+          100.0,
+          215.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P131",
+      "site_position": [
+        -364.095,
+        9.9,
+        237.348
+      ],
+      "route_attach_position": [
+        -360.0,
+        100.0,
+        250.0
+      ],
+      "points": [
+        [
+          -364.095,
+          14.9,
+          237.348
+        ],
+        [
+          -364.095,
+          100.0,
+          237.348
+        ],
+        [
+          -360.0,
+          100.0,
+          250.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P132",
+      "site_position": [
+        332.89,
+        24.3,
+        283.032
+      ],
+      "route_attach_position": [
+        340.0,
+        100.0,
+        295.0
+      ],
+      "points": [
+        [
+          332.89,
+          29.3,
+          283.032
+        ],
+        [
+          332.89,
+          100.0,
+          283.032
+        ],
+        [
+          340.0,
+          100.0,
+          295.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P133",
+      "site_position": [
+        323.2,
+        40.9,
+        178.615
+      ],
+      "route_attach_position": [
+        340.0,
+        100.0,
+        175.0
+      ],
+      "points": [
+        [
+          323.2,
+          45.9,
+          178.615
+        ],
+        [
+          323.2,
+          100.0,
+          178.615
+        ],
+        [
+          340.0,
+          100.0,
+          175.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P134",
+      "site_position": [
+        230.706,
+        36.5,
+        -52.592
+      ],
+      "route_attach_position": [
+        215.0,
+        100.0,
+        -65.0
+      ],
+      "points": [
+        [
+          230.706,
+          41.5,
+          -52.592
+        ],
+        [
+          230.706,
+          100.0,
+          -52.592
+        ],
+        [
+          215.0,
+          100.0,
+          -65.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P135",
+      "site_position": [
+        -438.248,
+        17.8,
+        252.881
+      ],
+      "route_attach_position": [
+        -450.0,
+        100.0,
+        270.0
+      ],
+      "points": [
+        [
+          -438.248,
+          22.8,
+          252.881
+        ],
+        [
+          -438.248,
+          100.0,
+          252.881
+        ],
+        [
+          -450.0,
+          100.0,
+          270.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P136",
+      "site_position": [
+        307.548,
+        30.9,
+        -9.67
+      ],
+      "route_attach_position": [
+        310.0,
+        100.0,
+        10.0
+      ],
+      "points": [
+        [
+          307.548,
+          35.9,
+          -9.67
+        ],
+        [
+          307.548,
+          100.0,
+          -9.67
+        ],
+        [
+          310.0,
+          100.0,
+          10.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P137",
+      "site_position": [
+        -435.842,
+        6.1,
+        63.081
+      ],
+      "route_attach_position": [
+        -420.0,
+        100.0,
+        50.0
+      ],
+      "points": [
+        [
+          -435.842,
+          11.1,
+          63.081
+        ],
+        [
+          -435.842,
+          100.0,
+          63.081
+        ],
+        [
+          -420.0,
+          100.0,
+          50.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P138",
+      "site_position": [
+        -448.876,
+        6.5,
+        -51.176
+      ],
+      "route_attach_position": [
+        -475.0,
+        100.0,
+        -50.0
+      ],
+      "points": [
+        [
+          -448.876,
+          11.5,
+          -51.176
+        ],
+        [
+          -448.876,
+          100.0,
+          -51.176
+        ],
+        [
+          -475.0,
+          100.0,
+          -50.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P139",
+      "site_position": [
+        -48.428,
+        24.4,
+        294.988
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        295.0
+      ],
+      "points": [
+        [
+          -48.428,
+          29.4,
+          294.988
+        ],
+        [
+          -48.428,
+          100.0,
+          294.988
+        ],
+        [
+          -70.0,
+          100.0,
+          295.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P140",
+      "site_position": [
+        -297.244,
+        31.0,
+        242.498
+      ],
+      "route_attach_position": [
+        -290.0,
+        100.0,
+        230.0
+      ],
+      "points": [
+        [
+          -297.244,
+          36.0,
+          242.498
+        ],
+        [
+          -297.244,
+          100.0,
+          242.498
+        ],
+        [
+          -290.0,
+          100.0,
+          230.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P141",
+      "site_position": [
+        -111.527,
+        45.9,
+        212.039
+      ],
+      "route_attach_position": [
+        -85.0,
+        100.0,
+        210.0
+      ],
+      "points": [
+        [
+          -111.527,
+          50.9,
+          212.039
+        ],
+        [
+          -111.527,
+          100.0,
+          212.039
+        ],
+        [
+          -85.0,
+          100.0,
+          210.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P142",
+      "site_position": [
+        -118.982,
+        18.9,
+        87.449
+      ],
+      "route_attach_position": [
+        -120.0,
+        100.0,
+        85.0
+      ],
+      "points": [
+        [
+          -118.982,
+          23.9,
+          87.449
+        ],
+        [
+          -118.982,
+          100.0,
+          87.449
+        ],
+        [
+          -120.0,
+          100.0,
+          85.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P143",
+      "site_position": [
+        157.284,
+        44.8,
+        374.332
+      ],
+      "route_attach_position": [
+        165.0,
+        100.0,
+        390.0
+      ],
+      "points": [
+        [
+          157.284,
+          49.8,
+          374.332
+        ],
+        [
+          157.284,
+          100.0,
+          374.332
+        ],
+        [
+          165.0,
+          100.0,
+          390.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P144",
+      "site_position": [
+        -447.865,
+        31.8,
+        -134.333
+      ],
+      "route_attach_position": [
+        -435.0,
+        100.0,
+        -125.0
+      ],
+      "points": [
+        [
+          -447.865,
+          36.8,
+          -134.333
+        ],
+        [
+          -447.865,
+          100.0,
+          -134.333
+        ],
+        [
+          -435.0,
+          100.0,
+          -125.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P145",
+      "site_position": [
+        -183.889,
+        27.6,
+        -86.89
+      ],
+      "route_attach_position": [
+        -185.0,
+        100.0,
+        -105.0
+      ],
+      "points": [
+        [
+          -183.889,
+          32.6,
+          -86.89
+        ],
+        [
+          -183.889,
+          100.0,
+          -86.89
+        ],
+        [
+          -185.0,
+          100.0,
+          -105.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P146",
+      "site_position": [
+        -128.514,
+        33.8,
+        417.31
+      ],
+      "route_attach_position": [
+        -115.0,
+        100.0,
+        430.0
+      ],
+      "points": [
+        [
+          -128.514,
+          38.8,
+          417.31
+        ],
+        [
+          -128.514,
+          100.0,
+          417.31
+        ],
+        [
+          -115.0,
+          100.0,
+          430.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P147",
+      "site_position": [
+        -386.234,
+        31.0,
+        -158.542
+      ],
+      "route_attach_position": [
+        -395.0,
+        100.0,
+        -170.0
+      ],
+      "points": [
+        [
+          -386.234,
+          36.0,
+          -158.542
+        ],
+        [
+          -386.234,
+          100.0,
+          -158.542
+        ],
+        [
+          -395.0,
+          100.0,
+          -170.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P148",
+      "site_position": [
+        -297.598,
+        36.9,
+        163.396
+      ],
+      "route_attach_position": [
+        -285.0,
+        100.0,
+        140.0
+      ],
+      "points": [
+        [
+          -297.598,
+          41.9,
+          163.396
+        ],
+        [
+          -297.598,
+          100.0,
+          163.396
+        ],
+        [
+          -285.0,
+          100.0,
+          140.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P149",
+      "site_position": [
+        0.232,
+        19.1,
+        40.471
+      ],
+      "route_attach_position": [
+        -50.0,
+        100.0,
+        20.0
+      ],
+      "points": [
+        [
+          0.232,
+          24.1,
+          40.471
+        ],
+        [
+          0.232,
+          100.0,
+          40.471
+        ],
+        [
+          -50.0,
+          100.0,
+          20.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P150",
+      "site_position": [
+        -48.693,
+        32.9,
+        496.108
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        495.0
+      ],
+      "points": [
+        [
+          -48.693,
+          37.9,
+          496.108
+        ],
+        [
+          -48.693,
+          100.0,
+          496.108
+        ],
+        [
+          -70.0,
+          100.0,
+          495.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P151",
+      "site_position": [
+        -159.924,
+        24.8,
+        -77.307
+      ],
+      "route_attach_position": [
+        -150.0,
+        100.0,
+        -90.0
+      ],
+      "points": [
+        [
+          -159.924,
+          29.8,
+          -77.307
+        ],
+        [
+          -159.924,
+          100.0,
+          -77.307
+        ],
+        [
+          -150.0,
+          100.0,
+          -90.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P152",
+      "site_position": [
+        403.629,
+        32.7,
+        286.562
+      ],
+      "route_attach_position": [
+        410.0,
+        100.0,
+        265.0
+      ],
+      "points": [
+        [
+          403.629,
+          37.7,
+          286.562
+        ],
+        [
+          403.629,
+          100.0,
+          286.562
+        ],
+        [
+          410.0,
+          100.0,
+          265.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P153",
+      "site_position": [
+        -173.805,
+        21.8,
+        499.995
+      ],
+      "route_attach_position": [
+        -175.0,
+        100.0,
+        480.0
+      ],
+      "points": [
+        [
+          -173.805,
+          26.8,
+          499.995
+        ],
+        [
+          -173.805,
+          100.0,
+          499.995
+        ],
+        [
+          -175.0,
+          100.0,
+          480.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P154",
+      "site_position": [
+        91.381,
+        31.1,
+        202.572
+      ],
+      "route_attach_position": [
+        75.0,
+        100.0,
+        205.0
+      ],
+      "points": [
+        [
+          91.381,
+          36.1,
+          202.572
+        ],
+        [
+          91.381,
+          100.0,
+          202.572
+        ],
+        [
+          75.0,
+          100.0,
+          205.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P155",
+      "site_position": [
+        251.786,
+        30.5,
+        -16.476
+      ],
+      "route_attach_position": [
+        250.0,
+        100.0,
+        5.0
+      ],
+      "points": [
+        [
+          251.786,
+          35.5,
+          -16.476
+        ],
+        [
+          251.786,
+          100.0,
+          -16.476
+        ],
+        [
+          250.0,
+          100.0,
+          5.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P156",
+      "site_position": [
+        -501.327,
+        32.8,
+        -104.752
+      ],
+      "route_attach_position": [
+        -510.0,
+        100.0,
+        -95.0
+      ],
+      "points": [
+        [
+          -501.327,
+          37.8,
+          -104.752
+        ],
+        [
+          -501.327,
+          100.0,
+          -104.752
+        ],
+        [
+          -510.0,
+          100.0,
+          -95.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P157",
+      "site_position": [
+        -46.728,
+        34.3,
+        372.034
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        370.0
+      ],
+      "points": [
+        [
+          -46.728,
+          39.3,
+          372.034
+        ],
+        [
+          -46.728,
+          100.0,
+          372.034
+        ],
+        [
+          -70.0,
+          100.0,
+          370.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P158",
+      "site_position": [
+        299.362,
+        21.3,
+        348.03
+      ],
+      "route_attach_position": [
+        290.0,
+        100.0,
+        335.0
+      ],
+      "points": [
+        [
+          299.362,
+          26.3,
+          348.03
+        ],
+        [
+          299.362,
+          100.0,
+          348.03
+        ],
+        [
+          290.0,
+          100.0,
+          335.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P159",
+      "site_position": [
+        -34.246,
+        21.9,
+        -135.526
+      ],
+      "route_attach_position": [
+        -30.0,
+        100.0,
+        -120.0
+      ],
+      "points": [
+        [
+          -34.246,
+          26.9,
+          -135.526
+        ],
+        [
+          -34.246,
+          100.0,
+          -135.526
+        ],
+        [
+          -30.0,
+          100.0,
+          -120.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P160",
+      "site_position": [
+        -105.127,
+        21.8,
+        -126.477
+      ],
+      "route_attach_position": [
+        -115.0,
+        100.0,
+        -110.0
+      ],
+      "points": [
+        [
+          -105.127,
+          26.8,
+          -126.477
+        ],
+        [
+          -105.127,
+          100.0,
+          -126.477
+        ],
+        [
+          -115.0,
+          100.0,
+          -110.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P161",
+      "site_position": [
+        9.448,
+        13.6,
+        -10.627
+      ],
+      "route_attach_position": [
+        10.0,
+        100.0,
+        -30.0
+      ],
+      "points": [
+        [
+          9.448,
+          18.6,
+          -10.627
+        ],
+        [
+          9.448,
+          100.0,
+          -10.627
+        ],
+        [
+          10.0,
+          100.0,
+          -30.0
+        ]
+      ],
+      "status": "model_clear_candidate",
+      "reason_codes": [],
+      "checks": {
+        "official_zone_reference_clear": true,
+        "modeled_building_clear": true,
+        "terrain_and_AGL_verified": false,
+        "rooftop_departure_verified": false,
+        "landing_authorized": false,
+        "flight_authorized": false
+      },
+      "cruise_altitude_m": 100
+    },
+    {
+      "port_id": "P162",
+      "site_position": [
+        287.266,
+        31.8,
+        198.298
+      ],
+      "route_attach_position": [
+        295.0,
+        100.0,
+        205.0
+      ],
+      "points": [
+        [
+          287.266,
+          36.8,
+          198.298
+        ],
+        [
+          287.266,
+          100.0,
+          198.298
+        ],
+        [
+          295.0,
+          100.0,
+          205.0
         ]
       ],
       "status": "model_clear_candidate",

@@ -22,7 +22,7 @@ try {
   const ready = await page.evaluate(() => window.__kuroArtifactReady);
   assert.ok(ready?.ports >= 1, 'Artifact needs port candidates');
   assert.ok(ready?.routes >= 1, 'Artifact needs successful routes');
-  const embedded = await page.evaluate(() => JSON.parse(document.getElementById('kuro-data').textContent));
+  const embedded = { connectors: await page.evaluate(() => window.__kuroArtifactData.connectors) };
   assert.equal(ready.connectors, embedded.connectors.length);
   assert.ok(ready.connectors > 0, 'Artifact includes model-clear site connection candidates');
   assert.ok((await page.evaluate(() => window.__kuroArtifactDebug.snapshot().visibleConnectorIds)).length > 0);
@@ -43,13 +43,13 @@ try {
   await page.locator('#port-filter').selectOption({ index: 1 });
   assert.match(await page.locator('#detail').innerText(), /Demand proxy score/);
   const expectedPortRoutes = await page.evaluate(() => {
-    const data = JSON.parse(document.getElementById('kuro-data').textContent);
+    const data = window.__kuroArtifactData;
     const id = document.getElementById('port-filter').value;
     return data.routes.filter(route => route.from === id || route.to === id).length;
   });
   assert.equal(await page.evaluate(() => window.__kuroArtifactDebug.snapshot().matchedCount), expectedPortRoutes);
   await page.locator('#port-filter').selectOption('');
-  const lastRoute = await page.evaluate(() => JSON.parse(document.getElementById('kuro-data').textContent).routes.at(-1));
+  const lastRoute = await page.evaluate(() => window.__kuroArtifactData.routes.at(-1));
   await page.locator('#route-search').fill(lastRoute.id);
   assert.equal(await page.locator('#route-select option').count(), 2, 'search reaches routes outside the capped option list');
   await page.locator('#route-select').selectOption(lastRoute.id);
@@ -72,7 +72,7 @@ try {
   assert.equal(new Set(afterBurst.visibleIds).size, afterBurst.visibleIds.length);
   assert.ok(afterBurst.visibleIds.includes(lastRoute.id), 'selected route counts toward the display limit');
   assert.match(await page.locator('#hud').innerText(), new RegExp(`^${afterBurst.visibleIds.length} / ${ready.routes} routes shown`));
-  const portName = await page.evaluate(id => JSON.parse(document.getElementById('kuro-data').textContent).ports.find(port => port.id === id)?.name || id, lastRoute.from);
+  const portName = await page.evaluate(id => window.__kuroArtifactData.ports.find(port => port.id === id)?.name || id, lastRoute.from);
   await page.locator('#route-search').fill(portName);
   assert.ok(await page.evaluate(() => window.__kuroArtifactDebug.snapshot().matchedCount) > 0, 'port name search matches routes');
   const searchTokens = `${lastRoute.from} ${lastRoute.to}`;
@@ -92,7 +92,7 @@ try {
     await page.locator('#route-mode').selectOption(mode);
     await settle(page);
     const expected = await page.evaluate(id => {
-      const data=JSON.parse(document.getElementById('kuro-data').textContent);
+      const data=window.__kuroArtifactData;
       const mode=data.modes.find(m=>m.id===id);
       const routes=id==='primary'?data.routes:mode.routes;
       return { count:routes.length, successes:mode.successes, first:routes[0] };

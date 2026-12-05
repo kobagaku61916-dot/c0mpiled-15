@@ -1,10 +1,10 @@
 # Can the network gain more routes without weakening its constraints?
 
-**Yes. A finer grid recovered 24 additional connected port pairs in a read-only experiment, keeping the same maps, endpoints and clearance assumptions. Most current failures remained.** This is evidence for targeted improvements, not a claim that 24 new operational routes have been delivered.
+**The current experiment more than doubles primary candidates by adding 42 port sites inside an already connected road component: 4,971 -> 10,032 successful pairs, with 162 total sites.** It retains the original geometry constraints and 5 m grid. This is a port-placement experiment, not proof of increased simultaneous capacity. [Densification results and checks](DENSIFICATION_EXPERIMENT.md).
 
-Date: 2026-12-05. Baseline data: `360f66f`. Work was performed in a separate evidence branch; `main`, route files and runtime parameters were not changed. See [route decisions](ROUTE_DECISIONS.md) for the full evidence classification and source limitations. The [saved experiment output](grid-study.json) retains exact input hashes, counts and a repeat run's timings. Timings are local observations, not benchmarks or service-level promises.
+Date: 2026-12-05. Two different experiments must be kept separate. The current `experiment/double-road-routes` branch updates port/primary-route data while leaving `main` untouched; its 25 m setting concerns added port spacing, not aircraft separation. The earlier read-only grid study below kept the original 120 endpoints and varied only lattice resolution. Its [saved output](grid-study.json) records baseline input hashes and timings. Neither experiment expands source-map coverage. [Route decisions](ROUTE_DECISIONS.md).
 
-## Measured grid experiment
+## Historical 120-port grid experiment
 
 Both trials used the same source polygons, official zones, building model, 60/100/140 m levels, 2 m horizontal envelope and 5 m vertical clearance. All 120 original attachment coordinates remained exact valid endpoints: no moving a port into a newly reachable region. Only XY lattice spacing changed. Graph edges still receive continuous containment/interference checks from the existing planner.
 
@@ -29,7 +29,7 @@ Reproduce from the repository root with the route-planner Python dependencies (`
 python app/scripts/audit_route_evidence.py --grid-study
 ```
 
-The command prints SHA-256 hashes of the exact input files and library version. It writes nothing unless `--output` is explicitly provided; it never rewrites route datasets. Ordinary recount mode needs only the Python standard library.
+The command prints SHA-256 hashes of the actual input files and library version. It writes nothing unless `--output` is explicitly provided; it never rewrites route datasets. To reproduce this historical table, supply a matched baseline directory with `--data-dir`; the current default directory has 162 endpoints and is not expected to reproduce these 120-port counts. Ordinary recount mode needs only the Python standard library.
 
 ## Why a narrow street may be missing
 
@@ -45,8 +45,8 @@ The command prints SHA-256 hashes of the exact input files and library version. 
 
 Counts of Road objects, TrafficAreas and output polygons refer to different entities. The extracted output has 5,709 polygons; repaired/unioned raw carriageway geometry has 52 polygon components. These 52 are not the 1,528 valid 3D graph components: inset, source shape, grid, zones and buildings can fragment the graph further. Sources: [road provenance](../../app/public/airspace-expanded/roads.provenance.json), [extractor](../../app/scripts/airspace_roads.py), [planner](../../app/scripts/road_routes.py), and the reproducible experiment above.
 
-## Recommended next experiment
+## Next decisions after densification
 
-Keep `main` unchanged. On an experiment branch, generate and audit candidates for the 24 recovered pairs with unchanged endpoints and clearance. Compare new geometry, length, turns and ramp eligibility before proposing a merge. In parallel, inspect the actual source geometries around disconnected high-demand sites. Missing source coverage and a corridor eliminated by the envelope cannot be fixed by increasing lattice density.
+Keep `main` unchanged while reviewing the dense experiment. Its 10,032 primary candidates and 159 model-clear connectors have been checked, but fixed-level/ramp files still cover the original 120-port subset. Regenerate and audit those modes before treating new ports as having the same coverage. The old 2.5 m study is a separate opportunity: its 24 recovered baseline pairs were a graph-connectivity result, not additional published smoothed routes. Inspect actual source geometry around disconnected sites with observed demand. Missing source coverage and corridors eliminated by the envelope cannot be fixed by increasing lattice density.
 
 More parallel variants, more altitude candidates and more ports should be reported separately. None is a proxy for simultaneous capacity or revenue. A bigger geographic rectangle also does not add source coverage from adjacent municipalities.

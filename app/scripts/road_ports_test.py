@@ -1,7 +1,13 @@
-from road_ports import select_sites
+from road_ports import select_sites, station_context
 import unittest
 import numpy as np
 class SelectionTests(unittest.TestCase):
+    def test_station_label_is_optional_for_od_only_spec(self):
+        building = {'x': 3, 'z': 4}
+        self.assertEqual(station_context({}, building), ('Demand site', None, None))
+        stations = {'SBY': {'id': 'SBY', 'name': 'Shibuya', 'pos': [0, 0]}}
+        self.assertEqual(station_context(stations, building), ('Near SBY', 'SBY', 5.0))
+
     def test_seeds_counted_by_component_not_total(self):
         xy=np.array([[0,0],[1000,0],[100,0],[200,0],[1200,0]],float)
         c=np.array([1,2,1,1,2]);s=np.arange(5,dtype=float)

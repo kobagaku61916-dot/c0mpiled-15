@@ -1,6 +1,6 @@
 # Why these routes were selected
 
-Reviewed: 2026-12-05. Scope: the hypothetical candidates in `app/public/airspace-expanded/` shipped with `360f66f`. Labels distinguish **external fact**, **implementation fact**, **calculation**, **design assumption**, and **unverified**. A link to code proves which parameter was used; it does not establish that the parameter is safe or commercially optimal.
+Reviewed: 2026-12-05. Current scope: the 162-port candidates in `app/public/airspace-expanded/` on `experiment/double-road-routes`. Historical smoothing and grid comparisons refer to the 120-port `360f66f` baseline. The fixed-level/ramp files still cover that original subset. Labels distinguish **external fact**, **implementation fact**, **calculation**, **design assumption**, and **unverified**. A link to code proves which parameter was used; it does not establish that the parameter is safe or commercially optimal. [Experiment record](DENSIFICATION_EXPERIMENT.md).
 
 **These are distance-oriented candidates inside explicit carriageway polygons, avoiding the supplied zones and building model. They are not authorized flight routes or an optimum incorporating actual demand, energy and accident risk.** Operational deployment requires replacing the assumptions below with operator, aircraft and site evidence.
 
@@ -26,7 +26,7 @@ The extractor accepts explicit LOD2 `TrafficArea` codes `1000 / 1010 / 1020 / 10
 
 The aviation-law 150 m threshold is measured from the ground/water directly below the aircraft. [MLIT operator material, p.44](https://www.mlit.go.jp/koku/content/001972180.pdf#page=44) (**external fact**). Here, 60 / 100 / 140 m share an assumed flat datum; actual AGL is **unverified**. Thus **140 m in this model does not establish compliance with a 150 m AGL threshold**. DID/BVLOS procedures and the conditions for Category III flight over third parties remain separate requirements. The presence or absence of an assistant alone does not determine the category. [MLIT flight-permission framework](https://www.mlit.go.jp/koku/koku_fr10_000042.html).
 
-## 3. Why these 120 candidate ports
+## 3. Why these 162 candidate ports
 
 No customer parcel dataset was available. Building use and size serve as a **demand proxy**, followed by a connected-component and dispersion heuristic. The building-use attribute is defined by PLATEAU; the mapping from use to delivery demand is our assumption. [PLATEAU attribute definition](https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/), [selection code](../../app/scripts/road_ports.py), [actual settings and candidates](../../app/public/airspace-expanded/road-ports.json).
 
@@ -44,14 +44,14 @@ selection score = 0.7 * demand percentile
 | Use weights | `401:1.0, 402:1.2, 403:0.6, 404:1.2, 411:0.7, 412:1.0, 413:1.0, 414:1.1, 415:0.7, 421:0.3, 422:0.3, 431:1.2`. Initial comparison weights intended to favor some commercial/logistics uses; no delivery-rate study supports these coefficients (**design assumption**) |
 | Catchment, dispersion and blend | 300 m, 700 m and 0.7 / 0.3 balance scale and distribution. Not measured walking catchments, service areas or demand elasticities (**design assumption**) |
 | Site screening | Height at least 6 m; footprint at least 50 m2; road attachment within 150 m horizontally; roof height+5 m below 140 m; outside supplied zones and elevated-road geometry (**design assumption**). Roof flatness, structural capacity and consent are unknown |
-| Count of 120 | A comparison/display scale in response to the request for a larger network. Not the optimum port count inferred from demand |
-| Preserve 40; target 100 in the main component | Preserve existing IDs and endpoint compatibility; prioritize connected examples. Main component is selected by seed count, then graph size (**design decision**) |
-| Spacing | 50 m in the main selection phase, 180 m otherwise. These apply when adding candidates; preserved seeds are not forcibly relocated, so this is not a universal pairwise separation guarantee (**design assumption**) |
+| Count of 162 | Preserve the original 120 and add 42 sites to demonstrate more than twice the primary pair count. This is an experiment target, not the optimum port count inferred from demand |
+| Preserve 120; target 142 in the main component | Preserve existing IDs, sites and attachment coordinates; prioritize connected examples. The main component is selected by seed count, then graph size. The preceding 120-port version preserved 40 and targeted 100 in that component (**design decision**) |
+| Spacing | Current added-site selection uses 25 m in the main phase and 180 m otherwise; the previous main-phase setting was 50 m. These are port-placement parameters, **not aircraft separation**. Preserved seeds are not forcibly relocated, so this is not a universal pairwise spacing guarantee (**design assumption**) |
 | Attachment height | Nearest valid study layer to 100 m above hypothetical roof+5 m. Building site and road-airspace endpoint are distinct (**implementation fact**) |
 
 There were 10,757 eligible building sites, including 1,152 in the selected main component. [Selection provenance](../../app/public/airspace-expanded/road-ports.provenance.json) (**calculation**). `demand_score` is a percentile scaled to 0..100, not parcels/day, revenue or coverage. Nearby station names are display labels, not passenger-count weights.
 
-These are not approved landing sites. `route_attach_position` is a point over the road; `site_position` is a representative building point. Their operational connector is **unverified**. A [provisional connector screen](../../app/public/airspace-expanded/road-site-connectors-method.md) now finds model-clear, direct site-to-road geometry for 38 of 40 original sites and 117 of 120 expanded sites. The first 5 m above each modeled roof is an explicitly unverified departure stem. The screen checks the available building and reference-zone geometry only; it does not establish a safe launch, permission, terrain clearance, or an operable flight path. [Original connector data](../../app/public/airspace/road-site-connectors.json), [expanded connector data](../../app/public/airspace-expanded/road-site-connectors.json) (**calculation**). For deployment, replace the proxy with observed origins, destinations, time windows and volumes, then restrict candidates to consented sites with validated access.
+These are not approved landing sites. `route_attach_position` is a point over the road; `site_position` is a representative building point. Their operational connector is **unverified**. A [provisional connector screen](../../app/public/airspace-expanded/road-site-connectors-method.md) finds model-clear, direct site-to-road geometry for 159 of 162 dense sites; the earlier results were 117/120 and 38/40 in the original small study. The first 5 m above each modeled roof is an explicitly unverified departure stem. The screen checks available building/reference-zone geometry only; it does not establish safe launch, permission, terrain clearance or an operable flight path. [Original connector data](../../app/public/airspace/road-site-connectors.json), [dense connector data](../../app/public/airspace-expanded/road-site-connectors.json) (**calculation**). For deployment, replace the proxy with observed origins, destinations, time windows and volumes, then restrict candidates to consented sites with validated access.
 
 ## 4. Why an individual path follows that geometry
 
@@ -63,7 +63,7 @@ These are not approved landing sites. `route_attach_position` is a point over th
 
 [Search implementation](../../app/scripts/road_routes.py), [shortcut and fillet implementation](../../app/scripts/road_smoothing.py) (**implementation fact**). The 5 m grid is a resolution/compute tradeoff and eight neighbors allow diagonal progress. Narrow paths can be lost through sampling. Grid shortest paths plus local smoothing do **not** prove a globally shortest continuous 3D route, minimum flight time, minimum energy or minimum accident risk.
 
-The search graph includes both horizontal directions and asymmetric up/down costs. Export requests include only one direction per unordered pair, in input order `i < j`. **7,140 requests are not 14,280 round trips.** The OD importer preserves exported directed edges; it does not automatically add their reverse. [OD conversion](../../engine/od/roads.mjs).
+The search graph includes both horizontal directions and asymmetric up/down costs. Export requests include only one direction per unordered pair, in input order `i < j`. **The dense 13,041 requests do not include both directions; the preceding 120-port version had 7,140 such requests.** The OD importer preserves exported directed edges; it does not automatically add their reverse. [OD conversion](../../engine/od/roads.mjs).
 
 ### Altitude, envelope, turns and ramps
 
@@ -83,24 +83,24 @@ For scale, a constant-speed circular turn at the SPEC's 15 m/s and a 10 m radius
 
 ## 5. Recounted results and denominators
 
-These are **calculations under supplied maps and assumptions**, not market size or simultaneous capacity. The [standard-library recount script](../../app/scripts/audit_route_evidence.py) reads the stored data and recomputes current counts and turns. Its [saved output](route-counts.json) records the input hashes and values used here.
+These are **calculations under supplied maps and assumptions**, not market size or simultaneous capacity. The [standard-library recount script](../../app/scripts/audit_route_evidence.py) reads current data and recomputes counts and turns. The existing [saved recount](route-counts.json) is the historical 120-port snapshot, not the current dense total. Current primary hashes and checks are in the [dense route audit](../../app/public/airspace-expanded/road-routes-validation.json) and [experiment record](DENSIFICATION_EXPERIMENT.md).
 
 | Metric | Result and denominator |
 |---|---|
-| Candidate pairs | 120 x 119 / 2 = 7,140 requests |
-| Primary routes | 4,971 successful; 2,169 fail because the carriageway graph is disconnected |
-| Why exactly 4,971 | Port component sizes are 100, 7 and thirteen singletons. 100 x 99 / 2 + 7 x 6 / 2 = 4,971. This reflects the placement heuristic, not citywide demand coverage |
-| Separate demonstration | One synthetic road-internal route, excluded from 4,971 |
+| Candidate pairs | 162 x 161 / 2 = 13,041 requests; original 120-port subset: 7,140 |
+| Primary routes | 10,032 successful; 3,009 fail because the carriageway graph is disconnected. The original 4,971 successful paths are retained |
+| Why exactly 10,032 | Port component sizes are 142, 7 and thirteen singletons. 142 x 141 / 2 + 7 x 6 / 2 = 10,032. The previous main component had 100 ports. This reflects the placement heuristic, not citywide demand coverage |
+| Separate demonstration | One synthetic road-internal route, excluded from 10,032 |
 | Search graph | 27,096 XY points; 61,929 valid 3D nodes; 361,786 directed edges. Not the assembled OD graph |
-| Fixed-level candidates | 14,506 successes / 21,420 requests: 60 m 4,570; 100 m 4,965; 140 m 4,971 |
+| Fixed-level candidates, original 120-port subset only | 14,506 successes / 21,420 requests: 60 m 4,570; 100 m 4,965; 140 m 4,971. Not regenerated for the 42 added sites |
 | Stored fixed-level geometry | 4,965 records reference primary paths; 9,541 have additional geometry. These are not 14,506 distinct roads or new OD pairs |
-| Ramp candidates | 4,127 successes / 14,280 requests: 60 m cruise 1,985; 140 m cruise 2,142 |
+| Ramp candidates, original 120-port subset only | 4,127 successes / 14,280 requests: 60 m cruise 1,985; 140 m cruise 2,142. Not regenerated for the added sites |
 | Ramp failures | Insufficient length 5,414; unavailable fixed-level candidate 4,739; total 10,153 |
-| Primary turns over 15 degrees | Prior 270,232 -> current 9,342; 96.543% reduction, with 0.0001-degree numerical tolerance |
-| Fillets | 36,515 rounded corners; 9,342 retained. Zero turns above 90 degrees with that tolerance. No whole-route 10 m radius guarantee |
-| Sum of lengths | Rounded per-route lengths sum to 3,849,918.155 m; coordinates sum to 3,849,918.142 m. Shared sections are counted repeatedly: neither is unique network length |
+| Dense primary turns over 15 degrees | 16,866 across 10,032 successful candidates, with 0.0001-degree numerical tolerance. No dense before/after reduction percentage has been established |
+| Dense fillets | 68,499 rounded corners; 16,866 retained. Zero turns above 90 degrees with that tolerance. No whole-route 10 m radius guarantee |
+| Dense sum of lengths | Rounded per-route lengths sum to 7,083,972.090 m; coordinates sum to 7,083,972.086 m. Shared sections are counted repeatedly: neither is unique network length |
 
-Historical numbers come from the [before/after record](../../app/public/airspace-expanded/road-smoothing-comparison.json). The script independently recounts current geometry; reproducing the historical comparison requires the recorded baseline commit and hashes.
+The historical [before/after record](../../app/public/airspace-expanded/road-smoothing-comparison.json) covers only the original 4,971 primary routes: turns above 15 degrees fell from 270,232 to 9,342 (96.543%), with 36,515 rounded corners and 3,849,918.155 m summed rounded route lengths. These values must not be presented as totals for 10,032 routes. Reproducing the historical comparison requires its recorded baseline commit and hashes.
 
 Example `PORT-P01-P03`: the weighted grid path between the unchanged P01/P03 road attachments cost 1,068.259 m-equivalent. Smoothing produces a 1,019.522 m polyline, with 62 -> 0 turns over 15 degrees and nine rounded corners. `weighted_graph_cost_m` describes the pre-smoothing graph path, so it need not equal the final length. This is not evidence that those facilities are customers (**calculation**).
 
@@ -116,15 +116,11 @@ For continuous map-containment and interference checks, use Python with numpy, s
 
 ```powershell
 python app/scripts/validate_road_routes.py --data-dir app/public/airspace-expanded --building-path app/public/airspace-expanded/plateau_buildings.json
-python app/scripts/validate_road_altitudes.py --data-dir app/public/airspace-expanded
-python app/scripts/validate_altitude_candidates.py --data-dir app/public/airspace-expanded
-python app/scripts/validate_road_ramps.py --data-dir app/public/airspace-expanded
-python app/scripts/validate_ramps_independent.py --data-dir app/public/airspace-expanded
 ```
 
-The [dataset README](../../app/public/airspace-expanded/README.md) provides generation order and saved audit reports. Match input hashes and denominators. Independent validation implementations still consume **the same source maps**; they do not independently establish real-world map accuracy.
+The [dataset README](../../app/public/airspace-expanded/README.md) provides generation order and saved audit reports. The retained fixed-level/ramp audit hashes refer to the previous primary and port files, so they do not match the dense files as a complete input bundle. Reproduce those audits against matched 120-port inputs, or regenerate and audit a coherent dense bundle before extending those modes to new pairs. Independent validation implementations still consume **the same source maps**; they do not independently establish real-world map accuracy.
 
-Keep saved ports when regenerating routes. New port selection requires the original archive and the selection-time SPEC: `road_ports.py` currently uses legacy SPEC stations for naming and does not complete against the station-free OD SPEC. This does not affect route regeneration from existing port data. Fix labeling and revalidate site selection before presenting fresh demand-driven placement as reproducible against current SPEC.
+Keep saved ports when regenerating routes. Fresh port selection requires the original archive and recorded settings. The dense experiment fixes the earlier labeling limitation: `road_ports.py` now handles a station-free OD SPEC, while station names, if supplied, remain labels rather than demand weights. The preserved input is [seed-road-ports-120.json](../../app/public/airspace-expanded/seed-road-ports-120.json); current [selection metadata](../../app/public/airspace-expanded/road-ports.json) records 162 requested sites, 142 in the main component and 25 m main-phase spacing.
 
 ## 7. Evidence required for deployment
 
@@ -137,7 +133,7 @@ The demonstrated capability is reproducible candidate generation and failure rep
 
 ## 8. Can more routes be added, including narrow streets?
 
-Yes, but distinguish **more variants of an existing pair**, **new reachable pairs**, and **more geographic coverage**. More layers or parallel candidates can increase file counts without creating another reachable origin-destination pair. The current 4,971 is the ceiling for connected unordered pairs among the current 120 endpoints in the current graph, not a physical limit for Tokyo.
+Yes, but distinguish **more variants of an existing pair**, **new reachable pairs**, and **more geographic coverage**. More layers or parallel candidates can increase file counts without creating another reachable origin-destination pair. The dense experiment adds endpoints inside an existing connected component: the pair ceiling grows from 4,971 for the previous 120 sites to 10,032 for 162 sites, without changing the 5 m graph or geographic coverage. Neither number is a physical limit for Tokyo.
 
 There is no rule in the extractor saying that a narrow street cannot be a carriageway. The source contains 28,544 `Road` objects, but only 3,343 have extracted explicit LOD2 carriageway polygons. Observed `TrafficArea` counts are 3,456 carriageway (`1000`), 1,900 carriageway-intersection (`1020`) and 3,505 sidewalk (`2000`). Counts of Road objects, TrafficAreas and polygons have different denominators. Missing LOD2 detail is not proof of a legal non-carriageway classification. [Source extraction record](../../app/public/airspace-expanded/roads.provenance.json).
 

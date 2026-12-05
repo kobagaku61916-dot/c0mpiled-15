@@ -1,7 +1,7 @@
 {
   "status": "pass",
-  "port_count": 120,
-  "source_buildings_found": 120,
+  "port_count": 162,
+  "source_buildings_found": 162,
   "minimum_road_boundary_clearance_m": 2.0010096465461378,
   "method": "Independent Shapely union/distance/STRtree tests and original CityGML selected-building extraction; no planner imports",
   "limitations": [
@@ -9,7 +9,7 @@
     "Building collision uses supplied flat-ground footprint model."
   ],
   "input_sha256": {
-    "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
+    "road-ports.json": "57fc9ced5b4a29d9309e25d76f7a56e5a51a057d5f706a7beb2fcf7d2c5b166a",
     "roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
     "official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
     "plateau_buildings.json": "977fa8222a99ab7076898a7b7af7cf6c0daded8b61d23e9bdc1ed959ecfd9a43"
@@ -734,6 +734,258 @@
       "status": "pass",
       "errors": [],
       "road_boundary_clearance_m": 2.669561
+    },
+    {
+      "id": "P121",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.657817
+    },
+    {
+      "id": "P122",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.812153
+    },
+    {
+      "id": "P123",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.110623
+    },
+    {
+      "id": "P124",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.669279
+    },
+    {
+      "id": "P125",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.663817
+    },
+    {
+      "id": "P126",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.283117
+    },
+    {
+      "id": "P127",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.883521
+    },
+    {
+      "id": "P128",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 4.383095
+    },
+    {
+      "id": "P129",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.834092
+    },
+    {
+      "id": "P130",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.335171
+    },
+    {
+      "id": "P131",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.577552
+    },
+    {
+      "id": "P132",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 4.3297
+    },
+    {
+      "id": "P133",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.710067
+    },
+    {
+      "id": "P134",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.082788
+    },
+    {
+      "id": "P135",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.251481
+    },
+    {
+      "id": "P136",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 6.049386
+    },
+    {
+      "id": "P137",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 4.869339
+    },
+    {
+      "id": "P138",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.960401
+    },
+    {
+      "id": "P139",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 6.809237
+    },
+    {
+      "id": "P140",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.504057
+    },
+    {
+      "id": "P141",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 3.915628
+    },
+    {
+      "id": "P142",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 12.106276
+    },
+    {
+      "id": "P143",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.984288
+    },
+    {
+      "id": "P144",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 4.552345
+    },
+    {
+      "id": "P145",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.791084
+    },
+    {
+      "id": "P146",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.237914
+    },
+    {
+      "id": "P147",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.693824
+    },
+    {
+      "id": "P148",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.078602
+    },
+    {
+      "id": "P149",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.234948
+    },
+    {
+      "id": "P150",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 6.645523
+    },
+    {
+      "id": "P151",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.095313
+    },
+    {
+      "id": "P152",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.307704
+    },
+    {
+      "id": "P153",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 4.102811
+    },
+    {
+      "id": "P154",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.158925
+    },
+    {
+      "id": "P155",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 4.409609
+    },
+    {
+      "id": "P156",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.187991
+    },
+    {
+      "id": "P157",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 6.635785
+    },
+    {
+      "id": "P158",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.352388
+    },
+    {
+      "id": "P159",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.893455
+    },
+    {
+      "id": "P160",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.786793
+    },
+    {
+      "id": "P161",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.3067
+    },
+    {
+      "id": "P162",
+      "status": "pass",
+      "errors": [],
+      "road_boundary_clearance_m": 2.838952
     }
   ]
 }
