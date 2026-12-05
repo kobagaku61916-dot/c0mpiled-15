@@ -22,7 +22,10 @@ import { roadGraph, officialZones } from './roads.mjs';
 export const NORMAL_CONCURRENT = 10;
 const MIN_TRIP_M = 1500; // これより近いスタートとゴールの組は作らない
 // 車道のグラフ用: 平常時の同時機体数、ラッシュの rush_hour_drones のうち同時に飛ばす割合、短すぎる便の下限
-export const ROADS_NORMAL_CONCURRENT = 3;
+// 平常時の同時機体数は、素直組みのままで物理ゲートを通る密度にしてある（経路データが変わったら測り直す）。
+// ラッシュ時は ROADS_RUSH_BASE + rush_hour_drones × ROADS_RUSH_SHARE 機を同時に飛ばす
+export const ROADS_NORMAL_CONCURRENT = 2;
+export const ROADS_RUSH_BASE = 3;
 export const ROADS_RUSH_SHARE = 0.4;
 const ROADS_MIN_TRIP_M = 1200;
 const COLORS = ['#14a89a', '#e0961f', '#7464e8', '#e04f86', '#4c9be8', '#8fbf3f'];
@@ -75,7 +78,7 @@ const graph = loadGraph(graphJson, { cruise: planSpec.safety.cruise_speed_mps })
 
 const rush = Number.isFinite(spec.chaos?.rush_hour_drones) ? spec.chaos.rush_hour_drones : 0;
 const plan = planOD(planSpec, graph, overrides, {
-  concurrent: spec.od?.concurrent ?? (kind === 'roads' ? ROADS_NORMAL_CONCURRENT + Math.round(rush * ROADS_RUSH_SHARE) : NORMAL_CONCURRENT + rush),
+  concurrent: spec.od?.concurrent ?? (kind === 'roads' ? (rush > 0 ? ROADS_RUSH_BASE + Math.round(rush * ROADS_RUSH_SHARE) : ROADS_NORMAL_CONCURRENT) : NORMAL_CONCURRENT + rush),
   horizon: spec.od?.horizon_s,
   minTrip: spec.od?.min_trip_m ?? (kind === 'roads' ? ROADS_MIN_TRIP_M : MIN_TRIP_M),
 });

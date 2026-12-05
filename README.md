@@ -14,7 +14,7 @@ The latest Shibuya study covers 54.75 km² on a 25 m airspace grid and proposes 
 
 Run `npm run dev` and open `http://localhost:5173/?net=roads` to inspect the latest routes. The standalone, offline [Claude Artifact HTML](./app/public/airspace-expanded/kuro-claude-artifact.html) includes the 60/100/140 m mesh, ports and routes. See [expanded data and validation](./app/public/airspace-expanded/README.md) for inputs and caveats. Add `&airspaceData=original` to the viewer URL to compare the earlier 40-port study.
 
-For a video of the latest road study, use the viewer's road mode and select a route such as `RAMP140-P01-P03` to show a road-following climb and descent. The timetable engine now runs on these routes: `engine/od/roads.mjs` turns the 60/100/140 m road-overhead routes and their ramps into one directed airway graph (26,183 nodes, 101 ports), and the factory schedules port-to-port drones on it. The factory demo is reproducible with `npm run build`, `npm test`, and `npm run demo` (the visual gate reports SKIP when its API key is unavailable).
+For a video of the latest road study, use the viewer's road mode and select a route such as `RAMP140-P01-P03` to show a road-following climb and descent. The timetable engine now runs on these routes: `engine/od/roads.mjs` turns the 60/100/140 m road-overhead routes and their ramps into one directed airway graph (64,398 nodes), and the factory schedules port-to-port drones on it. The factory demo is reproducible with `npm run build`, `npm test`, and `npm run demo` (the visual gate reports SKIP when its API key is unavailable).
 
 ## How it works: a factory, not an app
 
@@ -45,11 +45,11 @@ npm run demo            # normal day: run-1 PASS → SHIP
 Now uncomment `rush_hour_drones: 50` in `SPEC.md` and run `npm run demo` again:
 
 ```
-run-1 generate built 96 trips · 96 drones · headway 120s (SPEC)
-run-1 physics FAIL 95 violations         ← 23 drones in the air at once, flying shortest paths at their wanted times
-run-1 feedback sent back to generator: near_miss×95
-run-2 repair headway 120s → 180s to clear 95 near misses (timetable only, airspace unchanged)
-run-2 physics PASS 0 violations          ← same 96 drones, ground waits up to 63 s, no hovering
+run-1 generate built 102 trips · 102 drones · headway 120s (SPEC)
+run-1 physics FAIL 80 violations         ← 23 drones in the air at once, flying shortest paths at their wanted times
+run-1 feedback sent back to generator: near_miss×80
+run-2 repair headway 120s → 180s to clear 80 near misses (timetable only, airspace unchanged)
+run-2 physics PASS 0 violations          ← same 102 drones, ground waits up to 154 s, no hovering
 run-2 SHIP headway 180s
 ```
 
