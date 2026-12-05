@@ -1,0 +1,34 @@
+{
+ "network": "network.json",
+ "routes": [
+  "routes-0.json",
+  "routes-1.json",
+  "routes-2.json",
+  "routes-3.json"
+ ],
+ "stats": {
+  "routes_requested": 50000,
+  "routes_succeeded": 50000,
+  "layer_fallbacks": 1812,
+  "ant_retries": 2298,
+  "mean_detour_ratio": 1.55,
+  "edges_used": 299999,
+  "edges_drawn": 85497,
+  "polylines": 54836,
+  "network_km": 1583,
+  "routes_per_layer": [
+   8177,
+   16795,
+   10031,
+   14997
+  ],
+  "free_cells_per_layer": [
+   89439,
+   103658,
+   105596,
+   106561
+  ],
+  "aco_ms": 2044,
+  "runtime_ms": 2817
+ }
+}
