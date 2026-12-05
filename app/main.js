@@ -148,16 +148,17 @@ perf.fetch_ms = Math.round(performance.now() - tFetch);
 let plateau = null;
 if (doc) {
   const tBuild = performance.now();
+  // LOD2 を先に読み、読めた建物だけ LOD1 の箱を省く（読めなければ全部 LOD1 で描く）
+  const lod = FAKE ? null : await loadLod2({ night: NIGHT, onProgress: (f) => setLoading(`Loading LOD2 roofs and walls… ${Math.round(f * 100)}%`) });
+  const lodOk = lod && lod.failed === 0 && lod.buildings > 0;
+  if (!lodOk) doc.lod2 = []; // 1つでも読めなければ LOD2 は使わず、全部 LOD1 の箱で描く（穴を空けない）
   plateau = await buildPlateau(doc, { night: NIGHT, onProgress: (f) => setLoading(`Building 3D city… ${Math.round(f * 100)}%`) });
   perf.build_ms = Math.round(performance.now() - tBuild);
   perf.buildings = plateau.count;
   perf.meshes = plateau.meshes;
   perf.triangles = plateau.tris;
   scene.add(plateau.group);
-  if (!FAKE) {
-    const lod = await loadLod2({ night: NIGHT, onProgress: (f) => setLoading(`Loading LOD2 roofs and walls… ${Math.round(f * 100)}%`) });
-    if (lod) { scene.add(lod.group); perf.lod2_buildings = lod.buildings; perf.lod2_triangles = lod.tris; }
-  }
+  if (lodOk) { scene.add(lod.group); perf.lod2_buildings = lod.buildings; perf.lod2_triangles = lod.tris; }
   const fake = /FAKE/i.test(doc.source ?? '') || FAKE;
   attrib.innerHTML = `Buildings: PLATEAU (MLIT) 2025, Shibuya ward (LOD2 within 1 km, LOD1 beyond)${fake ? ' <b class="warn">· FAKE dev data</b>' : ''}`;
 } else {

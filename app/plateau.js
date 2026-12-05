@@ -340,10 +340,10 @@ export async function loadLod2({ night = false, onProgress } = {}) {
   };
   const group = new THREE.Group();
   group.name = 'plateau-lod2';
-  let done = 0, tris = 0, buildings = 0;
+  let done = 0, tris = 0, buildings = 0, failed = 0;
   for (const f of man.files) {
     try {
-      const gltf = await loader.loadAsync('./' + f.file);
+      const gltf = await loadGltfFile(loader, './' + f.file);
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material?.name ?? 'wall';
@@ -359,8 +359,33 @@ export async function loadLod2({ night = false, onProgress } = {}) {
       buildings += f.buildings;
     } catch (e) {
       console.warn('LOD2 load failed', f.file, e);
+      failed++;
     }
     onProgress?.(++done / man.files.length);
   }
-  return { group, buildings, tris: Math.round(tris), files: done };
+  return { group, buildings, tris: Math.round(tris), files: done, failed };
+}
+
+// .glb はそのまま読む。.gltf.json（バッファを data: URI で埋め込んだ glTF）は、data: URI を fetch させずに
+// 自前で base64 を解いて GLB に組み直してから parse する（公開ページでは data: URI の読み込みが止められることがある）
+async function loadGltfFile(loader, url) {
+  if (!url.endsWith('.json')) return loader.loadAsync(url);
+  const json = await (await fetch(url)).json();
+  const buf = json.buffers?.[0];
+  const m = /^data:[^,]*;base64,(.*)$/.exec(buf?.uri ?? '');
+  if (!m) return loader.loadAsync(url);
+  const bin = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0));
+  delete buf.uri;
+  buf.byteLength = bin.length;
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jsonLen = (enc.length + 3) & ~3, binLen = (bin.length + 3) & ~3;
+  const out = new Uint8Array(12 + 8 + jsonLen + 8 + binLen);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4e4f534a, true);
+  out.fill(0x20, 20, 20 + jsonLen); out.set(enc, 20);
+  const b0 = 20 + jsonLen;
+  dv.setUint32(b0, binLen, true); dv.setUint32(b0 + 4, 0x004e4942, true);
+  out.set(bin, b0 + 8);
+  return new Promise((ok, ng) => loader.parse(out.buffer, '', ok, ng));
 }
