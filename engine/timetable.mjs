@@ -222,8 +222,9 @@ export function planTimetable(spec, { stations, lines }, overrides = {}) {
         if (tr.feeder) return;
         for (let k = 0; k < counts.get(tr.key); k++) queue.push({ ti, k, want: tr.offset + k * interval(tr), at: tr.offset + k * interval(tr) + delay[ti] });
       });
+      const compare = (p, q) => p.at - q.at || p.ti - q.ti || p.k - q.k;
+      queue.sort(compare);
       while (queue.length) {
-        queue.sort((p, q) => p.at - q.at || p.ti - q.ti || p.k - q.k);
         const job = queue.shift();
         const tr = tracks[job.ti];
         const list = out.get(tr.key);
@@ -244,7 +245,15 @@ export function planTimetable(spec, { stations, lines }, overrides = {}) {
         list.push({ want: job.want, start });
         if (tr.fed) {
           const at = start + endOf(tr) + THROUGH_TRANSFER_S;
-          queue.push({ ti: tracks.indexOf(tr.fed), k: job.k, want: at, at });
+          const next = { ti: tracks.indexOf(tr.fed), k: job.k, want: at, at };
+          // Preserve the stable sort order while inserting the only newly queued job.
+          let lo = 0, hi = queue.length;
+          while (lo < hi) {
+            const mid = (lo + hi) >>> 1;
+            if (compare(queue[mid], next) <= 0) lo = mid + 1;
+            else hi = mid;
+          }
+          queue.splice(lo, 0, next);
         }
       }
       let finish = 0; // 最後の便が終点に着く時刻
