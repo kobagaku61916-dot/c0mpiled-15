@@ -18,7 +18,6 @@
     "visual": "SKIP (no API key)"
   },
   "checked_in_network": "app/public/network.json is the repaired snapshot; run npm run demo to reproduce from empty overrides",
-  "engine_and_spec_source_modified": false,
   "node_tests": {
     "passed": 37,
     "total": 37,
@@ -46,7 +45,7 @@
     "road-route-ramps.json": "d04de8bed49dedf24e158ed4c08de65b9501fc691bf7fc352a0ec39fa41fc71f",
     "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba"
   },
-  "network_sha256": "6c1407a88ce5e7dbada4135cf7ba7c19afd1450b8ab704e2bf8bc5736cc40927",
+  "network_sha256": "4713f099988b6e29fe9f27889651406808009477a3038bbb101c7b817ec9d9b6",
   "limitations": [
     "Fillet radius is a design assumption; unresolved sharp corners remain",
     "OD engine rounds coordinates and can splice routes; original-route angle checks are not a certificate for OD trip dynamics",
@@ -55,5 +54,19 @@
   "checkout_hash_validation": {
     "checks_passed": 59,
     "policy": "Generated JSON and GeoJSON preserve exact bytes via .gitattributes (-text)"
+  },
+  "engine_or_spec_values_modified": false,
+  "documentation_revalidation": {
+    "baseline_commit": "360f66f",
+    "date": "2026-12-05",
+    "spec_prose_translated_to_english": true,
+    "parsed_spec_values_unchanged": true,
+    "schedule_and_geometry_unchanged": true,
+    "network_changed_only_in_spec_hash": true,
+    "node_tests_passed": 37,
+    "demo_iterations": 2,
+    "first_near_misses": 2,
+    "final_physics_violations": 0,
+    "visual": "SKIP (no API key)"
   }
 }

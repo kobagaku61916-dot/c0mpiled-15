@@ -1,62 +1,48 @@
-# 渋谷の空域候補メッシュ
+# Shibuya candidate airspace mesh: original study
 
-市街地も含めて経路の候補を探し、規制区域・モデル上の障害物・追加確認の理由を分けて表示します。許可取得済みの飛行区域や実運航の安全性を確定するデータではありません。
+This folder preserves the **original 40-port study**, not the latest expanded dataset. See [airspace-expanded](../airspace-expanded/README.md) for the 120-port study and smoothed routes. This mesh separates reference restricted areas, modeled obstacles, and reasons for additional review. It does not establish approved airspace or actual flight safety.
 
-## 見る
+## View
 
-`npm run dev` を起動し、`http://localhost:5173/?airspace=1&cam=top` を開きます。「空域メッシュ」ボタンでも表示できます。
+Run `npm run dev` and open `http://localhost:5173/?airspace=1&cam=top&airspaceData=original`. The airspace-mesh control also enables the overlay.
 
-- **条件付き候補（既定）**：市街地を含め、公式配信の規制区域と建物実体の衝突を除外として扱います。概略施設円や設計余裕不足は追加確認として残します。
-- **保守的な土地利用比較**：以前の交通施設用地・水面に限定した候補。高度1:1と風0/5/10m/sの仮定落下範囲を比較できます。
+- **Conditional candidates:** Include urban land use while excluding intersections with distributed official reference zones and modeled building solids. Approximate facility circles and insufficient planning clearance remain review items.
+- **Conservative land-use comparison:** Restrict candidates to transport/storage land and water. Compare a height-to-distance 1:1 assumption and hypothetical fall distances at wind speeds of 0/5/10 m/s.
 
-高度60/100/140m・全層を切替できます。高度は地形標高未補正のモデル値です。
+Switch among 60/100/140 m or all layers. Heights are model values without terrain correction.
 
-## 条件付き候補の分類
+## Conditional classes
 
-|番号|意味|次に必要な確認|
+| Code | Meaning | Further check |
 |---|---|---|
-|0|データ不足|土地利用等の追加調査|
-|1|公式配信の規制区域と交差|告示境界・有効期間・例外手続。現在の計画では除外|
-|2|建物モデルの実体と衝突|経路・高度の変更と建物高・地表標高の確認|
-|3|追加確認|未検証の施設円、建物周辺の設計余裕不足等|
-|4|市街地を含む条件付き候補|カテゴリー・許可承認・第三者リスク等|
-|5|地上管理を検討できる候補|仮定バッファを満たす土地利用でも現地の立入管理等は未確認|
+| 0 | Missing data | Additional land-use or other input data |
+| 1 | Intersects an official reference restricted zone | Gazette boundary, effective dates, exceptions; excluded in this plan |
+| 2 | Intersects a modeled building solid | Route/height change and building/terrain verification |
+| 3 | Additional review | Unverified facility circle or insufficient model clearance |
+| 4 | Conditional candidate, including urban areas | Flight category, permissions, third-party risk |
+| 5 | Candidate for investigating ground access control | Land-use buffer alone does not establish actual access control |
 
-複数の理由が重なったセルも理由ビット列に全理由を保持します。分類4でも、機体寸法・位置誤差・地形・第三者・気象・個別許可は未確認です。
+Reason bits retain all overlapping reasons. Class 4 does not validate aircraft dimensions, navigation error, terrain, third parties, weather, or individual permissions.
 
-## 以前の版から変えたこと
+Compared with the initial conservative model, urban land use is not automatically excluded. A building-solid collision is distinguished from insufficient 30 m horizontal/vertical planning clearance; the latter is not a universal statutory prohibition. Approximate facility circles are replaced by available official polygons. Official reference boundaries still require checking against current gazette maps. Acquisition status is recorded in provenance and the manifest. The old result of zero buffer-passing cells was a result of that restrictive land-use model, not proof that all urban routes are impossible.
 
-- （設計）土地利用だけで市街地を不適格にせず、条件付き候補に含めます。
-- （設計）建物との実体衝突と、水平・垂直30mの計画上の余裕不足を区別します。30m周辺全部を法令上の絶対禁止域と扱いません。
-- （設計）施設の概略円を公式配信の区域と区別し、対応する区域が取得できた施設はポリゴンに置き換えます。
-- （未検証）公式配信の参考区域にも誤差があります。実運航では最新の告示と照合が必要です。取得状況は区域データのprovenanceとmanifestに記録します。
+## Original mesh results
 
-従来の「バッファ通過0セル」は、市街地を含めた経路が一切成立しないことの証明ではなく、土地利用を限定した旧モデルの抽出結果です。
+The extent is 3.65 × 6.45 km: `146×258=37,668` cells, 23.5425 km² (calculated). It does not claim complete administrative coverage.
 
-## 生成結果
+| Model height | Class 4 candidate area | Share of all cells |
+|---|---:|---:|
+| 60 m | 6.40375 km² | 27.20% |
+| 100 m | 10.218125 km² | 43.40% |
+| 140 m | 10.670625 km² | 45.32% |
 
-対象は東西3.65km・南北6.45km、146×258＝37,668セル、23.5425km²です（計算）。行政区域全体を保証する範囲ではありません。
+These are model calculations, excluding class 3. They are neither approved areas nor the area of a connected flyable route.
 
-|仮定高度|条件付き候補（分類4）|全格子に占める割合|
-|---|---|---|
-|60m|6.40375km²|27.20%|
-|100m|10.218125km²|43.40%|
-|140m|10.670625km²|45.32%|
+The zone test checks entire cells: even partial intersection excludes a 25 m cell. Buildings use footprint and height; no aircraft/navigation-error envelope has been established. DEM, building-base elevation, power lines, and trees are absent. Airport surfaces, emergency and temporary restrictions, DID, third-party distribution, landing sites, communications, certification, and permissions need separate verification. Live rain, lightning, sunset, and measured wind are not connected to this mesh. More candidate cells do not relax weather limits.
 
-上表はこのモデルからの計算です。許可済み面積でも、飛行が成立する連続した経路の面積でもありません。分類3の追加確認区域は含みません。
+The conservative comparison uses `s=(15+w)*sqrt(2h/9.80665)` (model assumption), not a manufacturer-certified failure distribution or operating limit. See [sources](sources.md) and [manifest](manifest.json) for provenance and structure.
 
-## 計算と実用化に残る条件
-
-- （計算）セル全体と区域の交差を判定。25mセルの一部だけが規制区域にかかる場合も、そのセルを除外します。
-- （計算・仮定）建物実体は外形と高さで判定。機体寸法・航法誤差の包絡は未設定であり、実運航時のクリアランスとしては使用できません。
-- （未検証）DEMと建物基部標高がなく、実際の対地高度や150m規制適合は未確定。電線・樹木等も未反映です。
-- （未検証）空港制限表面・緊急用務空域・臨時指定の最新状態と完全性、DID、第三者分布、離着陸地点、通信、機体認証、個別許可は別途確認が必要です。
-- （未検証）雨・雷・日没・実測風による運休判定は未接続。都市の候補が増えても気象制限が緩和されたことにはなりません。
-- （計算・仮定）保守的比較の風モデルは `s=(15+w)*sqrt(2h/9.80665)`。メーカー保証の落下分散・運航限界ではありません。
-
-法令上の事実・一次資料は [sources.md](./sources.md)、データ構造・集計・出典は [manifest.json](./manifest.json) を参照してください。
-
-## 再生成と検証
+## Regenerate and inspect
 
 ```sh
 node app/scripts/airspace_mesh.mjs
@@ -64,33 +50,29 @@ node --test app/scripts/airspace_mesh.test.mjs
 node app/scripts/airspace_smoke.mjs
 ```
 
-最後のブラウザ検証はlocalhost:5173のビューアとインストール済みChromeが必要です。
+The browser smoke check requires the viewer on localhost:5173 and installed Chrome. Land use comes from `../plateau_out/luse_grid.json`, falling back to this folder's manifest and `luse.bin`; override with `--grid PATH`. Buildings come from `app/public/plateau_buildings.json`.
 
-土地利用は `../plateau_out/luse_grid.json`、存在しない場合はこのフォルダの `manifest.json`＋`luse.bin` を使用します。任意入力は `--grid PATH` で指定。建物は `app/public/plateau_buildings.json` です。
+GeoJSON uses WGS84 longitude/latitude. Adjacent horizontal cells with matching class/reasons are grouped into polygons. Binary rows run south to north, with cells west to east; class values use one byte/cell and reasons use little-endian Uint16. See the manifest for filenames. `flight_authorized:false` means this output grants no permission, not that approval can never be obtained.
 
-GeoJSONはWGS84経緯度。同分類・同理由の横方向セルをまとめたポリゴンです。binは南から北へ行、行内は西から東の順。分類は1セル1バイト、理由はUint16 little-endian。ファイル名と定義はmanifestを参照してください。
+## Original road-overhead route snapshot
 
-`flight_authorized: false` はこの出力が許可を付与しない意味で、個別に許可取得できないという意味ではありません。
+`roads.geojson` contains 5,709 PLATEAU LOD2 carriageway/intersection polygons. Sidewalks, underpasses, and tunnels are excluded. Elevated roads and bridges carry `vertical_structure_unverified`. Missing LOD2 coverage is not evidence that a road does not exist. LOD2 road Z=0 is a representation convention, not a measured elevation.
 
-## 車道上の3D経路候補
+The planner searches a 5 m horizontal grid at model heights of 60/100/140 m. Historical station requests used 3D A*; many port pairs share Dijkstra searches by origin on the same graph. Model margins are 2 m inside roads, 2 m horizontally from official reference zones/buildings, and 5 m above buildings. Full segments are checked rather than jumping gaps between roads. These are design assumptions, not aircraft certification limits.
 
-`roads.geojson` はPLATEAUのLOD2車道部・車道交差部を抽出した5,709ポリゴンです。歩道、アンダーパス、トンネルを除外し、高架・橋梁には `vertical_structure_unverified` を付けています。LOD2未収録の場所を「道路なし」と確定することはできません。道路のZ=0は表現仕様であり、道路面の実測標高ではありません。
+The original **40 candidates** generated **780 pair requests: 286 successful routes and 494 disconnected requests**. There were 24 sites in the main component, five in another, and 11 elsewhere. These counts describe connections between road attachment points, not commercial routes or completed building-to-building delivery access.
 
-`road_routes.py` は車道の平面領域内で水平5m格子と仮定高度60/100/140mを探索します。駅間には3D A*、多数のポート候補間には出発点別に共有するDijkstra探索を使い、どちらも同じ経路グラフを使用します。車道境界から2m、公式配信区域・建物から水平2m、建物高さから垂直5mの設計余裕を使います。各線分全体を検査し、別道路へ飛び越える直線の近道を作りません。これらの余裕は機体認証に基づく値ではありません。
+`site_position` is a provisional building point and `route_attach_position` is above a road. Final access is unverified (`connector_verified:false`), as are roof shape, ownership, load capacity, and landing safety.
 
-最新の需要代理指標に基づく候補は**40地点**です。全組合せの**780要求を生成し、286経路が成功、494要求は車道グラフが非連結**でした。主成分に24地点、別成分に5地点、その他に11地点を配分しています。286は道路上空の接続点間で生成できた経路数で、営業可能な路線数や離着陸まで完了する配送経路数ではありません。
+In the **historical station-based SPEC snapshot**, none of seven station requests succeeded at a 5 m grid. One **2,522.351 m** demonstration connected selected points on a connected road component. It did not satisfy a station request or verify station access. Failures are conditional on the data/model, not proofs of real-world impossibility. The current OD-only SPEC no longer produces those station requests.
 
-候補の `site_position` は需要対象建物の外形内代表点と建物高さから置いた仮の建物側候補、`route_attach_position` は車道上空の経路接続点です。車道中央に離着陸ポートを設置する提案ではありません。両者の接続は未検証で、`connector_verified:false` としています。建物の所有権、屋上形状、耐荷重、離着陸安全性も未確認です。
+Historical diagnostics in `road-routes-diagnostics.json` placed Omotesando and Aoyama-itchome in reference zones; Meiji-jingumae and Daikanyama were over 150 m from recorded roads; Shibuya–Ebisu belonged to separate components. A 2.5 m grid still yielded zero station successes. Diagnostic gap bridging from 1 mm to 1 m did not connect Shibuya–Ebisu; those artificial bridges were not inserted into the route graph.
 
-現在の `SPEC.md` の駅座標を直接読み込んだ5m格子の生成結果では、**指定された駅間7要求は0件成功**です。一方、同じ道路内の接続できる点を選んだ**2,522.351mのデモ経路1本**を生成しています。デモは駅間要求を達成した経路ではなく、離着陸地点や駅から道路へのアクセスも未確認です。駅間の失敗は現設定・入力データで探索が成立しなかった結果で、実世界で不可能であることの証明ではありません。
+The stored original `road-routes-validation.json` documents an independent Shapely audit against roads, zones, and buildings, without calling the generation validator: all 286 passed its geometric checks. Its road-edge margin check uses a documented 1 mm numerical tolerance. `road-ports-validation.json` independently checks the 40 attachment locations, model margins, zone exclusion, and building attribute filters. Neither verifies demand or final building access. Terrain, base elevations, bridges, wires, trees, aircraft performance, turn radius, traffic, third parties, weather, and temporary restrictions remain unverified. Excluding bridges from attachments does not exclude every route passing their 2D footprints. Audit PASS does not mean flight authorization.
 
-失敗の内訳は `road-routes-diagnostics.json` に保存しています。表参道・青山一丁目は参考指定区域内、明治神宮前・代官山は収録車道まで150m超、渋谷―恵比寿は車道ポリゴンの別成分です。2.5m格子でも駅間0件で、1mm〜1mの微小な隙間を仮接続する診断でも渋谷―恵比寿はつながりませんでした。診断用の仮接続は経路グラフに追加していません。
+### Python setup and regeneration
 
-`road-routes-validation.json` は生成器の検査関数を使わず、元の道路・公式区域・建物をShapelyで再照合した独立検証です。286経路すべてが幾何監査を通過しました。道路境界2mの判定には座標・ポリゴン計算上の差を吸収する1mmの数値許容差を使い、監査結果に明記しています。`road-ports-validation.json` では40候補の道路接続点の位置・設計余裕、区域外判定、建物候補の属性条件を独立に照合しています。これは需要の実在や建物から道路への接続の検証ではありません。DEM、道路・建物の基部標高、橋梁、架線、樹木、実際の機体性能や旋回半径、交通・第三者、気象、臨時規制は未検証です。高架・橋梁をポート接続点から除外しても、生成経路がそれらの平面領域を通る場合があり、検証PASSは実飛行可能を意味しません。
-
-### Python環境と再生成
-
-Python 3と `numpy`、`scipy`、`shapely>=2`、`PyYAML` が必要です。駅と要求路線は `SPEC.md`、多数経路の候補は `road-ports.json` から読み込みます。車道の抽出と公式区域取得だけならPython標準ライブラリで動きます。リポジトリルートからPowerShellで実行します。
+Python 3 with `numpy`, `scipy`, `shapely>=2`, and `PyYAML` is needed. Road extraction and zone downloads alone use the standard library. From the repository root:
 
 ```powershell
 python -m venv .venv-airspace
@@ -102,8 +84,6 @@ python -m venv .venv-airspace
 & .\.venv-airspace\Scripts\python.exe app/scripts/validate_road_routes.py
 ```
 
-車道の原本ZIPが必要です。公式区域更新にはインターネット接続と既存の `manifest.json` が必要で、恒常区域の取得に失敗した場合は旧ファイルを保持して異常終了します。臨時指定タイルの404は「規制なし」ではなく取得不可として保存します。公式区域の更新後は、セル表示も `node app/scripts/airspace_mesh.mjs` で再生成してください。
+These commands use current code and inputs, so they need not reproduce the historical snapshot byte-for-byte. The source ZIP is required. Zone refresh requires internet access and the existing manifest; failure to download permanent zones retains old output and exits unsuccessfully. A 404 from the temporary-zone tile is recorded as unavailable, not unrestricted. After refreshing zones, regenerate the mesh too.
 
-生成先は `app/public/airspace/`。`roads.provenance.json`、`official-zones.provenance.json`、経路JSONの入力ハッシュ、独立検証レポートで、使用したデータと検証範囲を確認できます。
-
-需要代理指標による建物側候補と車道上空接続点の選定方法は [road-ports-method.md](./road-ports-method.md) を参照してください。最新データの生成後、`node app/scripts/build_claude_artifact.mjs` で単一HTMLの `kuro-claude-artifact.html` を生成できます。このHTMLは40候補・286経路に加えて、条件付き候補の60/100/140m空域メッシュを内包し、外部ファイルなしで表示できます。ブラウザ操作確認は `node app/scripts/claude_artifact_smoke.mjs` です。
+Outputs go to `app/public/airspace/`. Inspect source provenance, route input hashes, and audit reports. See [port selection](road-ports-method.md). `node app/scripts/build_claude_artifact.mjs` builds the single-file HTML; the stored original artifact contains 40 candidates, 286 routes, and the three conditional mesh layers without external data requests. Browser check: `node app/scripts/claude_artifact_smoke.mjs`.

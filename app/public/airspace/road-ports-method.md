@@ -1,34 +1,34 @@
-# 需要代理指標に基づくポート候補
+# Demand-proxy port candidates: original 40-site study
 
-この候補は、実在する車道に接続できる建物付近を、需要の代理指標で優先順位づけしたもの。実際の配達件数や利用契約を確認したポートではない。
+This document describes the original study in `app/public/airspace/`. The latest 120-site study is documented in [airspace-expanded](../airspace-expanded/README.md). Candidates prioritize buildings near reachable road geometry using demand proxies. They are not ports with measured deliveries or signed usage agreements.
 
-## 根拠と仮定
+## Evidence and assumptions
 
-PLATEAUの `bldg:usage` は建築物の主用途を表す。[国交省・用途属性](https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/)。同梱ZIPの `Building_usage.xml` と各BuildingのcodeSpaceを照合し、住宅・共同住宅・業務・商業・宿泊・運輸倉庫等を抽出する。
+PLATEAU `bldg:usage` describes a building's principal use ([MLIT usage attribute](https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/)). The source archive's `Building_usage.xml` and each building's codeSpace were checked before extracting residential, apartment, office, commercial, accommodation, and transport/storage uses.
 
-国交省は再配達削減に向けて、駅の宅配ロッカーやコンビニ等を含む多様な受取方法を紹介している。[国交省・再配達削減](https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html)。これは受取拠点の検討を支える背景であり、本候補へのドローン需要を示す証拠ではない。駅乗降人員は使わず、SPECの駅位置は候補名の地域ラベルにだけ使用する。
+MLIT discusses parcel lockers at stations and other receiving options, including convenience stores ([redelivery reduction](https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html)). This supports investigating collection locations; it does not prove drone demand at the proposed sites. Passenger counts are not inputs. The historical station locations in SPEC were used only for area labels.
 
-（推論・設計）建物外形面積×地上階数を建物規模の代理量とする。階数がない場合、9999等の欠損値、0以下、200階超、または高さ÷2m＋2階を超える値は使用せず、高さ÷3.5mを使う。計測高さは建物地上最低点から最高点までの高さで、屋上の標高ではない。[国交省・計測高さ](https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_03/)。この計算は延床面積の実測でも、世帯数・従業員数の推計精度を保証するものでもない。
+**Design assumption:** Building footprint area × above-ground floors is a size proxy. Missing floors, sentinel values such as 9999, nonpositive counts, counts above 200, and counts above `height/2 m + 2` are rejected; the fallback is `height/3.5 m`. Measured height is the distance from a building's lowest ground point to its highest point, not rooftop elevation ([MLIT measured-height definition](https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_03/)). The proxy is neither surveyed gross floor area nor a validated household/employee estimate.
 
-（設計）一建物の面積代理量を10万m²で頭打ちにし、用途重みを掛け、半径300m内で合計する。用途重みは商業・商業複合・運輸倉庫1.2、店舗併用共同住宅1.1、業務・共同住宅・店舗併用住宅1.0、住宅・作業所併用住宅0.7、宿泊0.6、官公庁・文教厚生0.3。市場データで較正した係数ではなく、変更可能な計画仮説である。
+**Design assumptions:** Cap each building's area proxy at 100,000 m², apply the usage weight, and sum within 300 m. Weights are 1.2 for commercial, mixed commercial, and transport/storage; 1.1 for apartment buildings with shops; 1.0 for offices, apartments, and houses with shops; 0.7 for houses and houses with workshops; 0.6 for accommodation; and 0.3 for government, education, and welfare. These are adjustable planning choices, not market-calibrated coefficients.
 
-（設計）需要スコアの百分位70%と地理的分散30%で順次選定する。多数の経路を比較するため、最大の適格接続成分に最大24点を割り当て、その接続点間は最低80m離す。残りは成分を限定せず最低180m離して分散させる。これは接続可能性を含めた計画配分で、純粋な需要上位40地点ではない。異なる成分間の経路要求は失敗し得る。
+**Design assumptions:** Select sequentially using 70% demand-score percentile and 30% geographic dispersion. Allocate up to 24 points to the largest eligible connected component, with at least 80 m between attachments, to support comparison of many routes. Distribute the remaining points across components with at least 180 m spacing. These are not simply the 40 highest-demand locations; connectivity affects selection, and requests between components may fail.
 
-## siteとattachを分ける
+## Separate the building site from the road attachment
 
-- `site_position`：需要対象建物の外形内代表点と建物高さから作った仮の建物側候補。屋上が平らか、着陸面があるか、所有者同意、耐荷重、防火・騒音条件は未確認。
-- `route_attach_position` / `position`：道路の上空に置く経路接続点。これは車道中央への離着陸場所を提案するものではない。
-- 両座標は渋谷原点の `[東方向m, 仮定地表基準の高さm, 北方向m]`。実測AGLや海抜高度ではない。
-- `connector_distance_m` は建物側と道路側の水平距離。`connector_verified:false` とし、建物への最終接続経路は生成していない。
+- `site_position`: a provisional point inside the target building's footprint, using its model height. Roof geometry, a landing surface, owner consent, structural capacity, fire requirements, and noise conditions remain unverified.
+- `route_attach_position` / `position`: a route connection point above the road. This is not a proposed landing pad in the carriageway.
+- Both use `[east m, model height m, north m]` relative to Shibuya. Heights are not surveyed AGL or sea-level elevations.
+- `connector_distance_m`: horizontal building-to-road distance. `connector_verified:false` records that no final building-access route has been generated.
 
-（計算）双方が公式配信区域に入らないことを調べ、接続点は道路格子の有効点から選ぶ。高架・橋梁と判明した道路領域はポート接続点候補から除外する。建物候補は高さ6m以上135m未満、外形面積50m²以上に限り、建物側から150m以内の接続点を使い、仮の屋上高さより高い研究用高度を選ぶ。面積閾値は着陸面積の確認ではない。これらはポートからポートまでの実運航成立の証明ではない。
+**Calculated filtering:** Check both points against the distributed official reference zones and choose attachments from valid road-grid nodes. Exclude known elevated-road and bridge areas from attachment candidates. Building candidates must be at least 6 m but less than 135 m tall and have at least 50 m² footprint area. Attach within 150 m and choose a study layer above the provisional roof height. The area threshold does not verify a landing surface. These filters do not prove end-to-end operations.
 
-## 再生成
+## Regeneration
 
-リポジトリルートで、`numpy scipy shapely>=2 PyYAML` が入ったPythonから実行する。
+From the repository root, use Python with `numpy scipy shapely>=2 PyYAML`:
 
 ```powershell
 & .\.venv-airspace\Scripts\python.exe app/scripts/road_ports.py --count 40 --archive ../13113_shibuya-ku_pref_2025_citygml_1_op.zip
 ```
 
-`road-ports.json` は候補、数値代理指標、入力ハッシュ、選定条件を保持する。GeoJSONにはsiteとattachの両方を別Pointで収録し、高さは誤ったWGS84高度としないためpropertiesへ入れる。provenanceには用途コード表ハッシュと元GMLのCRCを記録する。欠測、建物更新、現地の需要、所有権、気象、緊急用務・臨時指定、最終接続は別途検証が必要。
+`road-ports.json` records candidates, numerical proxies, input hashes, and selection settings. GeoJSON contains separate site and attachment Points; model height stays in properties rather than being mislabeled as WGS84 altitude. Provenance includes usage-code hashes and source GML CRCs. Missing data, updated buildings, actual demand, ownership, weather, temporary/emergency airspace restrictions, and final access remain to be checked. Current scripts or inputs may produce a different snapshot; retain hashes when comparing results.

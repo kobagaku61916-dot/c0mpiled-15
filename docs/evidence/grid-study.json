@@ -1,0 +1,132 @@
+{
+  "scope": "Checked-in hypothetical candidate geometry; not measured demand, capacity or flight authorization",
+  "sha256": {
+    "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
+    "road-routes.json": "f768f0d3127206e5c237e85f118be0103d7bf44721fecbb2f3234d13a63bf345",
+    "road-route-altitudes.json": "a339b63abfa5f31cd1826da93888dae0f40f3d11d33a72b8e2f5236bdba8df4e",
+    "road-route-ramps.json": "d04de8bed49dedf24e158ed4c08de65b9501fc691bf7fc352a0ec39fa41fc71f",
+    "expanded-region.json": "6cbf1ae33b9717cb4960315ab593b0dd4967ba21bd1eec7a0b37b5ed53c662d4"
+  },
+  "ports": 120,
+  "component_sizes": [
+    100,
+    7,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "same_component_pairs_from_port_hints": 4971,
+  "primary_requests": 7140,
+  "primary_successes": 4971,
+  "primary_failure_counts": {
+    "DISCONNECTED_CARRIAGEWAY_GRAPH": 2169
+  },
+  "primary_length_m_sum_of_rounded_route_lengths": 3849918.155,
+  "primary_length_m_sum_from_coordinates": 3849918.142,
+  "horizontal_turns_over_degrees": {
+    "15": 9342,
+    "45": 1066,
+    "90": 0
+  },
+  "turn_angle_tolerance_degrees": 0.0001,
+  "maximum_horizontal_turn_degrees": 90.00000022989131,
+  "rounded_corners": 36515,
+  "retained_corners": 9342,
+  "fixed_altitude_requests": 21420,
+  "fixed_altitude_successes": {
+    "60.0": 4570,
+    "100.0": 4965,
+    "140.0": 4971
+  },
+  "ramp_requests": 14280,
+  "ramp_successes": {
+    "60.0": 1985,
+    "140.0": 2142
+  },
+  "ramp_failure_counts": {
+    "INSUFFICIENT_HORIZONTAL_RAMP_DISTANCE": 5414,
+    "FIXED_ALTITUDE_CANDIDATE_UNAVAILABLE": 4739
+  },
+  "study_rectangle_km2": 54.75,
+  "mesh_cells": 87600,
+  "grid_study": {
+    "scope": "Graph reachability only; no candidate, mesh or network file written; no endpoint snapping or clearance change",
+    "shapely_version": "2.2.0",
+    "sha256": {
+      "roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
+      "official-zones.geojson": "c931e1d9f2d66afb42d6377360dcf14f2dd49d61f24fd01224e580b76986df60",
+      "plateau_buildings.json": "977fa8222a99ab7076898a7b7af7cf6c0daded8b61d23e9bdc1ed959ecfd9a43",
+      "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba"
+    },
+    "raw_road_polygon_components": 52,
+    "raw_road_area_m2": 1202003.6952182357,
+    "inset_2m_area_m2": 676391.0864890488,
+    "trials": [
+      {
+        "grid_m": 5.0,
+        "horizontal_envelope_m": 2.0,
+        "vertical_clearance_m": 5.0,
+        "xy_nodes": 27096,
+        "valid_nodes": 61929,
+        "directed_edges": 361786,
+        "active_components": 1528,
+        "fixed_port_component_sizes": [
+          100,
+          7,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fixed_port_pair_connectivity": 4971,
+        "unavailable_fixed_endpoints": [],
+        "elapsed_seconds_observation_not_benchmark": 3.276
+      },
+      {
+        "grid_m": 2.5,
+        "horizontal_envelope_m": 2.0,
+        "vertical_clearance_m": 5.0,
+        "xy_nodes": 108205,
+        "valid_nodes": 247626,
+        "directed_edges": 1784230,
+        "active_components": 1349,
+        "fixed_port_component_sizes": [
+          100,
+          10,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fixed_port_pair_connectivity": 4995,
+        "unavailable_fixed_endpoints": [],
+        "elapsed_seconds_observation_not_benchmark": 10.482
+      }
+    ]
+  }
+}

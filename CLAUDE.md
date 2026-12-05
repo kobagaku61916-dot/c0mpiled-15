@@ -1,108 +1,106 @@
-# KŪRO Factory — 工場ルール
+# KŪRO Factory — working rules
 
-KŪRO（空路）は c0mpiled-15（2026-12-05、渋谷）のチーム制作物。
-「SPEC.md を入れると、検証済みの空路とダイヤが出荷される工場」を作る。
-チーム: 優矢・gakuさん・てった。正本の設計書はチームの共有ドキュメント「KŪRO（空路）チーム開発ベース」で、タブは次の4つ。
+KŪRO is the c0mpiled-15 team project, built in Shibuya on December 5, 2026 by Yuya, gaku, and tetta. The goal is a factory that turns `SPEC.md` into routes and timetables checked against explicit model constraints. These checks do not certify actual flight safety.
 
-- **要件定義:** ゴール、プロダクト、機能要件・非機能要件、設計上の決定（下にサブタブ「てった担当」）
-- **設計:** 工場ライン、リポジトリ構成、モジュール間の契約、SPEC.md の初版
-- **当日の進め方:** 決めること、役割分担、タイムライン、90秒デモ台本
-- **将来案 v2:** 今日は作らない案（高度層の作り直し・空中 JCT・オフライン検証）
+The team's shared design document, “KŪRO team development base,” is the authoritative project design. It contains four tabs:
 
-このファイルとドキュメントが食い違ったら、ドキュメントに合わせる。
+- **Requirements:** goals, product, functional/nonfunctional requirements, decisions, and a tetta workstream subtab.
+- **Design:** factory flow, repository layout, module contracts, and the initial SPEC.
+- **Event workflow:** decisions, ownership, schedule, and the 90-second demo script.
+- **Future v2:** ideas outside the initial scope, including redesigning layers, aerial junctions, and offline verification.
 
-## 最終定義（要件定義より）
+If this file conflicts with that document, follow the document. Runtime behavior and measured claims must also be checked against the current implementation and recorded inputs; historical demo targets are not current test results.
 
-KŪRO は、地下鉄や高速道路と同じく一度検証して固定した空路の上で、イベントのたびにダイヤを組み直すコンパイラ（Event-driven timetable compiler for fixed, subway-grade drone airspaces）。
+## Product definition
 
-- 災害・大規模イベント・需要急増をきっかけに変わるのはダイヤ（運転間隔・発車時刻・増発・運休）だけ。空路は変えない。
-- 工場が 生成 → 物理・視覚ゲート → 自己修復 を回し、検証済みの新しいダイヤを数分で出荷する。
-- 売り先は自治体（B2G）と UTM 事業者（B2B）。配達代行はしない。
+KŪRO recompiles timetables over a fixed candidate airway graph, taking inspiration from railway and highway infrastructure. Events change headways, departures, extra services, and cancellations within a timetable run, rather than changing its input airspace. Changing regulations, data, aircraft, or operating conditions can require a separate route reassessment.
 
-## 今の状態（骨組み）
+The generation → physics/visual gates → repair loop aims to shorten replanning. “Within minutes” is an original target, not a measured universal guarantee. Corridor/UTM operators are prospective customers; municipal disaster response is a proposed use case. KŪRO does not operate deliveries itself. See [PITCH](PITCH.md) and the [evidence ledger](docs/evidence/CLAIMS_LEDGER.md).
 
-- 空路は、てったさんの車道上空の経路（`app/public/airspace-expanded/` の 60m / 100m / 140m と、層の間の斜めの上り下り）を1つの有向グラフにしたもの。駅と路線（G/F/T/H の4路線）のデモは 2026-12-05 夜に削除した。
-- `npm run build` は、SPEC と空路グラフから、発着点から発着点へ飛ぶ機体（便）を作って `app/public/network.json` に書く。便は `trips[].path`（`[[x, y, z, t], ...]`）を持つ。
-- 平常時は最短経路・希望の出現時刻のまま（素直組み）。`engine/overrides.json` に `headway_s` があると、時空間の予約方式（出現を遅らせるか別経路。空中待機 0）に切り替わる。
-- ゲートは未実装・API キー無しのあいだ `SKIP` を返し、工場は「SKIP のゲートあり。未検査」と記録する。
-- コマンド: `npm run build`（SPEC → network.json）、`npm test`、`npm run factory`（工場ライン）、`npm run dev`（ビューア）。
-- リポジトリは https://github.com/kobagaku61916-dot/c0mpiled-15 （公開）。最初のコミットは 2026-12-05 13:27。
+## Current implementation
 
-## git の進め方
+- Road-overhead candidates in `app/public/airspace-expanded/`, at model heights 60/100/140 m and with ramps, are converted to a directed graph. The G/F/T/H station-line demo was removed on the evening of December 5, 2026.
+- `npm run build` reads SPEC and the graph and writes OD trips to `app/public/network.json`. Each trip has `path: [[x,y,z,t], ...]`.
+- Initial planning uses shortest paths and requested spawn times. A `headway_s` override selects space-time reservation, delaying ground departures or choosing alternative routes instead of intentional airborne holding.
+- An unavailable/unimplemented gate reports `SKIP`; this must be disclosed as unchecked. The visual AI gate skips when its API key is absent.
+- Commands: `npm run build`, `npm test`, `npm run factory`, and `npm run dev`.
+- Public repository: https://github.com/kobagaku61916-dot/c0mpiled-15.
 
-- 自分の持ち場のフォルダ（優矢 `factory/`、gakuさん `engine/` と `tests/`、てった `app/`）だけを触る変更は、`git pull --rebase` してから `main` に直接 push する。コミットは小さく、30分に1回は push する。
-- ファイルの形（`network.json`・ゲート出力・`trajectory.mjs` の引数と戻り値・`SPEC.md` の書式）を変えるときだけ PR にし、2人に声をかけて1人の OK でマージする。
-- エージェントとして動くときは、指示された持ち場の外のファイルを書き換えない。
-- push の前に `node --test` が通ることを確かめる（テストができるまでは省いてよい）。CI は入れない。
-- 17:30 に `git tag demo-freeze`、提出する版に `git tag submit` を打つ。
+## Git workflow
 
-## イベントの条件
+The user's current instruction (2026-12-05) is to keep `main` unchanged and perform further research and experiments on a separate branch. This overrides the historical direct-to-main convention below until the user explicitly changes it. This evidence update uses `docs/evidence-and-business-plan`.
 
-- 提出は 19:30〜**20:30**。提出物は **90秒のデモ動画** と **GitHub の URL** の両方。
-- 発表・動画は英語（チーム内の相談は日本語でよい）。
-- 14:30 にオープニングがあり、作業が一度止まる。
-- 当てる RFS は **AI for Local Governments**（YC Winter 2027。災害時に自治体が臨時空路を数分で立ち上げる）。チームで確定するまでは仮。
-- イベントページ: https://luma.com/tptokyo2026_c0mpiled15
+- For changes limited to your owned folders—Yuya: `factory/`; gaku: `engine/` and `tests/`; tetta: `app/`—run `git pull --rebase` before pushing directly to main. Keep commits small; the event working convention was to push at least every 30 minutes.
+- Changes to shared formats (`network.json`, gate outputs, `trajectory.mjs` interfaces, SPEC format) use a PR. Notify the two other teammates and obtain one approval before merging. Do not send external messages without session authorization.
+- Agents stay within their assigned files unless the user explicitly expands the task.
+- Run `node --test` before pushing. The initial exception applied only before tests existed. Do not add CI under these project rules.
+- Historical event tag plan: `demo-freeze` at 17:30 and `submit` for the submitted version. Do not create or move these merely because they are mentioned here.
 
-## 構成
+## Event brief (historical planning record)
+
+- Submission window: 19:30–20:30; deliver a 90-second demo video and GitHub URL.
+- Presentation/video language: English; internal discussion may be Japanese.
+- Opening session: 14:30.
+- Original provisional RFS target: AI for Local Governments, YC Winter 2027. The example of establishing disaster-response airways within minutes was an ambition, not proven operational capability.
+- Event page: https://luma.com/tptokyo2026_c0mpiled15. The schedule above is retained from the team's brief, not independently reverified in this documentation update.
+
+## Layout
 
 ```text
-SPEC.md                 人間が書く唯一の入力（```yaml kuro ブロックだけを機械が読む）
-engine/                 経路とダイヤを作る（gakuさん）
-  trajectory.mjs        便 → 時刻ごとの位置。物理ゲートとビューアで共用
-  od/roads.mjs          車道上空の経路 → 空路グラフ（3層）。公式区域 → no_fly の多角形
-  od/graph.mjs          空路グラフの読み込み
-  od/plan.mjs           需要（発着点・出現時刻）と、素直組み / 時空間の予約方式
-  od/build.mjs          ビルドの本体
-  weather.mjs           風で減速・運休、日没で最終便を切る
-  spec.mjs              SPEC.md の yaml kuro ブロックを読む（優矢）
-  build.mjs             SPEC.md → app/public/network.json
-  overrides.json        自己修復で書き換えるダイヤの調整（運転間隔など）
-factory/                工場ライン（優矢）と検査ゲート
-  orchestrator.sh       生成 → 物理ゲート → 視覚ゲート → 差し戻し（最大3周）
-  generate.sh           生成エージェント（claude -p、無ければ決定的な修復）
-  physics_gate.mjs      ニアミス・ビル・飛行禁止区域・高度レイヤーの総当たり検査（gakuさん）
-  visual_judge.mjs      3アングル撮影 + VLM 採点（てった）
-  gate.mjs              ゲートの出力を契約の形で書く共通部品
-  logs/                 run-<n>/*.json, feedback.md, timeline.log（git には入れない）
-tests/                  SPEC から作る検証テスト（node --test）
-app/                    Vite + Three.js のビューアと管制ダッシュボード（てった）
+SPEC.md                 Human input; machines read only its yaml kuro block
+engine/                 Route/graph and timetable generation (gaku)
+  trajectory.mjs        Trip position over time, shared by gate and viewer
+  od/roads.mjs          Road candidates to three-layer graph; reference zones
+  od/graph.mjs          Graph loading
+  od/plan.mjs           OD demand and initial/reserved planning
+  od/build.mjs          Build implementation
+  weather.mjs           Model wind slowdown/suspension and sunset filtering
+  spec.mjs              SPEC yaml kuro parser (Yuya)
+  build.mjs             SPEC to app/public/network.json
+  overrides.json        Repair-adjustable timetable settings
+factory/                Orchestration (Yuya) and gates
+  orchestrator.sh       Generate, check, return feedback; at most three runs
+  generate.sh           Agent generation or deterministic fallback repair
+  physics_gate.mjs      Configured sampled physics checks (gaku)
+  visual_judge.mjs      Three camera views and visual-model scoring (tetta)
+  gate.mjs              Shared output contract
+  logs/                 Run JSON, feedback, timeline; not committed
+tests/                  node --test verification
+app/                    Vite + Three.js viewer and dashboard (tetta)
 ```
 
-技術: Node 22 の ESM（`.mjs`）、Vite + Three.js、Playwright。TypeScript は使わない。
+Stack: Node 22+ ESM (`.mjs`), Vite, Three.js, and Playwright. No TypeScript.
 
-## 生成エージェントとして動くとき
+## When acting as the repair generator
 
-- 入力は `SPEC.md` と、直前の差し戻し `factory/logs/run-<n>/feedback.md`。
-- 直してよいのは `engine/overrides.json` と `engine/` のコードだけ。`SPEC.md`・`factory/`・`tests/` は触らない。検査を緩めて通すのは禁止。
-- 直したら `node engine/build.mjs` で `app/public/network.json` を作り直し、何をなぜ変えたかを1〜3行で出力する。
+- Inputs: `SPEC.md` and the previous `factory/logs/run-<n>/feedback.md`.
+- Allowed changes: `engine/overrides.json` and `engine/` code only. Do not edit SPEC, factory gates, or tests. Never weaken checks to obtain PASS.
+- Rebuild with `node engine/build.mjs` and describe what changed and why in one to three lines.
 
-## ファイルの形（変えるときは全員に声をかける）
+## Shared contracts
 
-ドキュメントの「設計」タブにある「モジュール間の契約」の要約。
+- `network.json`: `spec_hash`, `mode:"od"`, graph metadata, reference `no_fly` polygons, and `trips`. Trip stops contain two endpoint `arr`/`dep` values; the trajectory is `[[x,y,z,t], ...]`. `stations` is empty; `lines` supplies layer colors with empty tracks; `through_service` is empty.
+- Gate JSON: `{ gate, status: PASS|FAIL|SKIP, duration_ms, violations | scores, stats }`.
+- Physics violation types include `near_miss`, `building`, and `no_fly`, with relevant trips, time, positions/distances, and hints. The 30 m building clearance and separation distances are configured model thresholds.
+- Visual scores cover `building_clearance`, `crossing_visible`, and `ui_readable`, each 0–10. All must reach 7 for PASS; no API key yields SKIP. These are visual rubric scores, not aviation certification.
+- Feedback lists up to ten leading violations and hints from failed gates.
+- Timeline logs one event per line, for example `[14:02:11] run-2 physics PASS 0 violations (398ms)`. Example times and durations are illustrative.
 
-- `app/public/network.json` … `spec_hash`（元の SPEC）・`mode: "od"`・`graph`（空路グラフの規模）・`no_fly`（公式区域の多角形）・`trips`（便。`stops` は発着点2つの `arr` / `dep`、`path` は `[[x, y, z, t], ...]`）。`stations` は空、`lines` は色分け用に高度ごと1件（`tracks` は空）、`through_service` は空。
-- ゲートの出力 `factory/logs/run-<n>/<gate>.json` … `{ gate, status: PASS|FAIL|SKIP, duration_ms, violations | scores, stats }`。
-  - physics の `violations[].type` は `near_miss`・`building`（ビル余裕高 30m 未満）・`no_fly`。各違反に関わった2便・時刻・位置・距離・`hint` を入れる。
-  - visual は `scores`（`building_clearance` / `crossing_visible` / `ui_readable`、各 0〜10）と `notes`。全項目 7 以上で PASS、API キーが無ければ SKIP。
-- 差し戻し `factory/logs/run-<n>/feedback.md` … FAIL したゲートの `violations` 上位10件と `hint` の箇条書き。
-- 稼働ログ `factory/logs/timeline.log` … 1行1イベント（`[14:02:11] run-2 physics PASS 0 violations (398ms)`）。デモ画面にそのまま流す。
+## Event workflow (historical plan)
 
-## 当日の段取り（ドキュメントの「当日の進め方」タブより）
+- 13:30: gaku supplies `trajectory.mjs`.
+- 15:30: integrate components. If FAIL→PASS is not reproducible by 17:30, stop new features and focus on that flow.
+- After 17:30: prioritize presentation, English video, and README; avoid contract/gate changes.
+- 20:00: target video export/submission; 20:30 deadline.
 
-- 13:30 に gakuさんが `engine/trajectory.mjs` を出す。
-- 15:30 に各自の部品をつなぐ。17:30 までに FAIL→PASS が確実に再現できなければ、新機能を止めてそこだけに集中する。
-- 17:30 以降は見た目・英語の動画・README だけを触り、ファイルの形と検査の仕組みは変えない。
-- 20:00 に動画を書き出して提出（目標）、20:30 が締切。
+## Model decisions and measurement limits
 
-## 決めてある設計
-
-- 座標は渋谷駅が原点。x = 東、z = 北、y = 高度。単位はメートルと秒。Three.js では `(x, y, -z)`。
-- 空路は車道上空の3層（60m / 100m / 140m）。どの層も 40m 離れている。150m 以上は航空法の許可が要るので使わない。
-- 発着点はすべて 100m にある。東へ向かう便は 60m、西へ向かう便は 140m へ斜め（勾配 10% 以下）に移って巡航する。向かい合う便は必ず別の層になる。
-- ニアミスは「水平 50m 未満かつ垂直 30m 未満」。
-- SPEC のビル（余裕高 30m）と no_fly にかかるエッジは、空路グラフから外す。公式参考区域（多角形 37 個）は network.json の no_fly に入れ、物理ゲートが検査する。
-- 同じ SPEC と seed なら、毎回同じ結果になること（デモの FAIL→PASS を再現するため）。
-- デモは `SPEC.md` の `rush_hour_drones: 50` の `#` を外すと run-1 が FAIL し（同時 約23 機・ニアミス 95 件）、予約方式に切り替えた run-2 で PASS する流れ。平常時（同時 約3 機）は PASS。
-- 風（`chaos.wind_mps`）は 5 m/s 超で減速、10 m/s 超で全便運休。日没（`service.sunset_s`）を過ぎて着く便は運休。
-- 突風による速度のぶれ、機体停止時の運転整理、認証・保存・公開サーバーは対象外。
+- Origin: Shibuya Station; x east, z north, y model height, metres/seconds. Three.js uses `(x,y,-z)`.
+- Model layers: 60/100/140 m, separated by 40 m. Terrain is not verified, so these values do not establish compliance with an AGL-based 150 m rule.
+- Attachments are at 100 m. East/west layer preferences are costs in the graph, not a guarantee that opposing traffic always occupies different layers. Ramp candidates use a 10% maximum grade assumption.
+- A near miss is horizontal distance below 50 m **and** vertical distance below 30 m, checked at 0.5-second samples. This does not establish separation between samples or real aircraft performance.
+- Edges conflicting with SPEC building/no-fly filters are removed. The current expanded snapshot includes 37 official reference polygons in the gate's no-fly input. These are reference data, not proof of regulatory completeness.
+- Reproducibility requires matching SPEC, seed, graph/input files, overrides, and code—not just SPEC and seed.
+- The historical rush-hour example reported approximately 23 simultaneous drones and 95 near misses, with about three simultaneous drones in its normal example. These were prior demo figures, not acceptance targets for the current dataset. The current smoothed-route integration records two initial near misses and zero after repair; consult the [integration report](app/public/airspace-expanded/road-smoothing-integration.json).
+- Model weather rules slow above 5 m/s and suspend above 10 m/s; arrivals after configured `service.sunset_s` are canceled. These are design assumptions, not universal aircraft/legal limits.
+- Gust-induced speed variation, in-flight failure recovery, authentication, persistence, and public hosting remain outside the initial scope.

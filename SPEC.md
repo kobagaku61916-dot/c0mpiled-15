@@ -1,20 +1,19 @@
-# KURO SPEC — Shibuya Sky Network
+# KŪRO SPEC — Shibuya Sky Network
 
-渋谷の車道上空に固定した3層の空路（60m / 100m / 140m）に、発着点から発着点へ飛ぶ機体を流す。
-空路そのものは `app/public/airspace-expanded/` の検証済みデータで、このファイルでは変えない。
-このファイルで決めるのは、安全の基準・避けるビルと区域・ダイヤの条件（混み具合・風・日没）だけ。
+A hypothetical three-layer network (60 / 100 / 140 m) above mapped carriageways in Shibuya carries flights between aerial attachment points.
+The candidate network comes from `app/public/airspace-expanded/`; this file sets the timetable scenario, additional obstacle exclusions, and prototype separation thresholds.
+The available geometry checks are described in [the route evidence](docs/evidence/ROUTE_DECISIONS.md). They do not establish permission or real-flight safety.
 
-人間が触るのはこのファイルだけ。機械が読むのは下の `yaml kuro` ブロックだけで、ほかは自由に書いてよい。
-座標は渋谷駅を原点とするメートル（x = 東、z = 北）。ビルの位置は仮の値。
+Only the `yaml kuro` block is parsed. Coordinates are metres from the Shibuya reference point (x east, z north); building positions below are hypothetical. Heights use a flat model datum, not verified AGL. Numerical values are design assumptions; see [operating assumptions](docs/evidence/OPERATING_ASSUMPTIONS.md). Original Japanese proper names are retained as data identifiers.
 
 ```yaml kuro
 layers:
-  low: 60          # 東へ向かう便が巡航する層
-  access: 100      # 発着点のある層。短い便はここだけを飛ぶ
-  high: 140        # 西へ向かう便が巡航する層。150m 以上は航空法の許可が要るので超えない
+  low: 60          # Preferred eastbound cruise layer; not enforced direction separation
+  access: 100      # Aerial attachment layer, also used by short journeys
+  high: 140        # Preferred westbound layer; does not prove compliance with the 150 m AGL threshold
 safety:
-  min_separation_m: 50       # 水平
-  min_vertical_m: 30         # 垂直。水平と垂直の両方を下回ったら near_miss
+  min_separation_m: 50       # Prototype horizontal threshold
+  min_vertical_m: 30         # A near miss requires BOTH separation thresholds to be violated
   building_clearance_m: 30
   cruise_speed_mps: 15
 buildings:
@@ -24,9 +23,9 @@ buildings:
 no_fly:
   - { name: 明治神宮・代々木公園, center: [-300, 2200], radius_m: 600 }
 service:
-  headway_s: 120             # 修復の基準。FAIL したら工場がこの値を延ばして overrides.json に書き、予約方式に切り替える
+  headway_s: 120             # Repair reference; an override switches the OD planner to reservation mode
 chaos:
   seed: 42
-  # rush_hour_drones: 50     # ← デモでこの行の # を外す
-  # wind_mps: 8              # 風速。5 を超えると減速、10 を超えると全便運休
+  # rush_hour_drones: 50     # Uncomment to request additional synthetic rush demand
+  # wind_mps: 8              # Prototype: slow above 5 m/s; suspend above 10 m/s
 ```

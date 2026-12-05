@@ -1,83 +1,74 @@
-# KŪRO 空路 — Event-driven timetable compiler for fixed, subway-grade drone airspaces
+# KŪRO — timetable replanning for a fixed drone corridor network
 
-Tokyo's subway runs thousands of trains a day with zero collisions. It does this with fixed tracks, grade-separated crossings, through-service between operators, block signalling and a timetable. When something happens, the tracks do not change. Only the timetable does.
+KŪRO is a prototype that generates and checks timetables on a fixed candidate airway graph. Its inspiration is railway scheduling: change departures, ground waits, cancellations, or the path chosen within an accepted network when conditions change. Railway safety performance does not establish drone safety, and the current Shibuya network is a research candidate, not an approved operational corridor.
 
-KŪRO brings that model to urban drone traffic. The airspace (lines, altitude layers, crossings) is verified once and then frozen. When a disaster, a big event or a demand spike hits, KŪRO recompiles **only the timetable** (headways, departures, extra or cancelled trips) and ships a new, verified schedule within minutes.
+Built at c0mpiled-15, Shibuya, on 2026-12-05 by Yuya, gaku, and tetta. The proposed first business is a paid offline evaluation for corridor operators or UTM providers. Municipal disaster response is a later use case. Customer demand, willingness to pay, and recurring subscription economics remain unvalidated.
 
-Built at c0mpiled-15 (Shibuya, 2026-12-05) by 優矢, gaku and てった. Target RFS: **AI for Local Governments**. City governments (B2G) and UTM operators (B2B) are the buyers. We do not run deliveries ourselves.
-
-The current five-stage business story and its evidence are in [PITCH.md](./PITCH.md).
+- [Five-stage pitch](PITCH.md)
+- [Evidence index and decisions](docs/evidence/README.md)
+- [Why these routes and ports were chosen](docs/evidence/ROUTE_DECISIONS.md)
+- [Can the network expand, including narrow streets?](docs/evidence/EXPANSION_FEASIBILITY.md)
+- [Numerical claims and external sources](docs/evidence/CLAIMS_LEDGER.md)
+- [Business plan and validation gates](docs/evidence/BUSINESS_PLAN.md)
 
 ## Current road-airspace study
 
-The latest Shibuya study covers 54.75 km² on a 25 m airspace grid and proposes 120 demand-proxy port sites. The 3D road-overhead planner produced 4,971 connected routes from 7,140 unordered port pairs; all 4,971 passed an independent continuous-geometry audit. Existing 40 port IDs and coordinates are preserved. These are planning candidates, not approved flights or verified landing sites.
+The study covers a 54.75 km² rectangle on a 25 m screening mesh. A separate 5 m route-search lattice explores mapped carriageways. There are 120 proposed port sites, selected using building-use and floor-area proxies rather than measured orders. Of 7,140 unordered pairs, 4,971 have successful primary routes. Fixed-altitude candidates total 14,506 across 60/100/140 m; ramp candidates total 4,127. These counts overlap in their endpoints and geometry and must not be added as independent customers, corridors, or simultaneous aircraft capacity. [Inputs, audit files, and regeneration](app/public/airspace-expanded/README.md).
 
-Run `npm run dev` and open `http://localhost:5173/?net=roads` to inspect the latest routes. The standalone, offline [Claude Artifact HTML](./app/public/airspace-expanded/kuro-claude-artifact.html) includes the 60/100/140 m mesh, ports and routes. See [expanded data and validation](./app/public/airspace-expanded/README.md) for inputs and caveats. Add `&airspaceData=original` to the viewer URL to compare the earlier 40-port study.
+The smoothing update reduced horizontal turns greater than 15° from 270,232 to 9,342 across the primary routes, a calculated reduction of 96.543%. Roads and obstacles still constrain the retained corners. The 10 m fillet radius is a geometry assumption, not a certified turn radius or a flight-speed guarantee. [Measured comparison](app/public/airspace-expanded/road-smoothing-comparison.json).
 
-For a video of the latest road study, use the viewer's road mode and select a route such as `RAMP140-P01-P03` to show a road-following climb and descent. The timetable engine now runs on these routes: `engine/od/roads.mjs` turns the 60/100/140 m road-overhead routes and their ramps into one directed airway graph (26,183 nodes, 101 ports), and the factory schedules port-to-port drones on it. The factory demo is reproducible with `npm run build`, `npm test`, and `npm run demo` (the visual gate reports SKIP when its API key is unavailable).
+Run `npm run dev` and open `http://localhost:5173/?net=roads&airspaceData=expanded`. Select `PORT-P01-P03` for a smoothed route, or switch to the 140 m ramp mode and select `RAMP140-P01-P03` for a climb and descent. The [standalone HTML](app/public/airspace-expanded/kuro-claude-artifact.html) includes the mesh, ports, and route modes. The checked-in MP4 predates smoothing; use the viewer or HTML for the updated geometry. `airspaceData=original` selects the earlier study.
 
-## How it works: a factory, not an app
+## How the prototype works
 
-A human edits one file, `SPEC.md`. The factory does the rest.
+A human edits the structured block in `SPEC.md`. General natural-language event intake, operational approval workflows, and production customer integrations are not implemented.
 
+```text
+SPEC.md -> generate -> sampled physics gate -> visual gate -> output
+              ^                | FAIL             | FAIL
+              +----------------+------------------+
+                         up to three runs
 ```
-SPEC.md ──▶ generate ──▶ physics gate ──▶ visual gate ──▶ SHIP
-              ▲              │ FAIL            │ FAIL
-              └── feedback.md ◀─────────────────┘   (up to 3 runs)
-```
 
-1. **Generate** (`engine/`): loads the fixed road-overhead airway graph and builds a timetable from the SPEC. Each drone gets a start port, a goal port and a spawn time (seeded, steady flow). Eastbound drones cruise at 60 m and westbound at 140 m, so head-on traffic is always on different layers. Edges that violate the SPEC's buildings or no-fly zones are dropped from the graph.
-2. **Physics gate** (`factory/physics_gate.mjs`): samples every drone position over time and checks every pair. It finds near misses (under 50 m horizontal *and* under 30 m vertical), building clearance under 30 m and no-fly zone entries (the SPEC's zones plus 37 official reference zones). It needs no AI and is deterministic.
-3. **Visual gate** (`factory/visual_judge.mjs`): renders the 3D scene from three cameras with Playwright, and a vision model scores whether the crossings and clearances are visible and the UI is readable.
-4. **Self-repair** (`factory/generate.sh`): on FAIL, the top violations and their hints go into `feedback.md`. A generator agent (`claude -p`) fixes `engine/overrides.json`. It may change the timetable, never the airspace, never the SPEC and never the gates. Without the agent, a deterministic repair switches the timetable to space-time reservation: each drone takes the earliest spawn time (or an alternative route) that keeps it clear of every drone already booked. Drones wait on the ground only, never in the air.
-5. Every step is logged as one line in `factory/logs/timeline.log`, which the dashboard streams live.
+1. **Generate:** `engine/od/roads.mjs` combines successful road, altitude, and ramp candidates into a directed graph. The scheduler generates synthetic OD demand and timed `trips[].path` arrays. Eastbound low-altitude and westbound high-altitude routes receive a cost preference; other layers are still allowed. Departure and arrival occur at aerial road attachment points, not verified landing pads.
+2. **Check:** `engine/physics.mjs` checks all active aircraft pairs at 0.5-second samples. The prototype thresholds are 50 m horizontal and 30 m vertical, jointly, plus the SPEC building and no-fly checks. They are design assumptions, not regulatory separation minima. The gate does not certify continuous-time separation or aircraft dynamics.
+3. **Review the visualisation:** `factory/visual_judge.mjs` renders three views and asks a vision model to score visibility and readability. With no API key, this gate returns SKIP. SHIP can therefore mean that an optional gate was skipped; it is not approval to fly.
+4. **Repair:** the deterministic demo can switch to space-time reservation and delay departures on the ground or choose another path in the existing graph. The network stays fixed; a flight's path need not. `npm run factory` can invoke the generator agent instead. Logs record each iteration.
 
-Same SPEC + same seed means the same result, every time.
+The checked-in repaired snapshot contains 13 trips. Its loaded graph has 64,398 nodes and 72,682 usable edges; the serialized graph has 72,684 entries, including two self-loops ignored by the loader, and 101 attachment nodes marked as pads. These are results for this input version, not capacity claims. [Recorded result](app/public/airspace-expanded/road-smoothing-integration.json), [implementation assumptions](docs/evidence/OPERATING_ASSUMPTIONS.md).
 
-## The demo (reproducible)
+Route geometry audits and timetable checks have different scopes. The route audits cover the supplied road and obstacle models. The OD converter rounds coordinates and can join edges from different candidates. Neither a candidate's audit nor a sampled timetable PASS automatically validates a completed real flight.
+
+## Reproduce the demo
+
+Use a separate checkout if someone else is recording or editing the project: these commands update generated files, overrides, and logs. Node.js 22 or newer and Bash are required; `npm run demo` locates Git Bash on Windows.
 
 ```bash
-npm install
-npm run demo:reset      # rush line commented out, overrides cleared, timeline empty
-npm run demo            # normal day: run-1 PASS → SHIP
+npm ci
+node --test
+npm run demo
+npm run dev
 ```
 
-Now uncomment `rush_hour_drones: 50` in `SPEC.md` and run `npm run demo` again:
+For the recorded `360f66f` baseline, the default scenario starts with 13 trips and two detected near misses. The deterministic repair switches to reservation mode; the second iteration has zero detected violations. The visual gate is SKIP without `ANTHROPIC_API_KEY`. Older claims of an initial normal-day PASS or an exact 96-trip/95-conflict rush scenario do not describe this route snapshot.
 
-```
-run-1 generate built 96 trips · 96 drones · headway 120s (SPEC)
-run-1 physics FAIL 95 violations         ← 23 drones in the air at once, flying shortest paths at their wanted times
-run-1 feedback sent back to generator: near_miss×95
-run-2 repair headway 120s → 180s to clear 95 near misses (timetable only, airspace unchanged)
-run-2 physics PASS 0 violations          ← same 96 drones, ground waits up to 108 s, no hovering
-run-2 SHIP headway 180s
-```
+`npm run build` only generates a timetable; success does not imply a physics PASS. `npm run physics` checks the currently generated timetable. `npm run demo` performs generation, checking, and repair. To explore synthetic rush demand, enable `rush_hour_drones` in a separate copy of `SPEC.md`; measure that run instead of reusing an old screenshot's numbers.
 
-`npm run demo` uses the deterministic repair so every take is identical. `npm run factory` (`KURO_GEN=claude`) lets the Claude agent do the repair instead.
+## Data handoff and limits
 
-## Run it
+The usable research handoff is route JSON/GeoJSON, the airway graph, and timed OD paths in `network.json`. The legacy export functions do not correctly export the current OD format. FlightHub 2/Matrice 400 import, operational UTM interoperability, and DIPS submission remain unimplemented or unvalidated for this dataset. [Export findings](docs/evidence/CLAIMS_LEDGER.md).
 
-```bash
-npm run build     # SPEC.md → app/public/network.json
-npm test          # node --test
-npm run factory   # the full loop
-npm run dev       # 3D viewer + control dashboard (http://localhost:5173/?cam=iso)
-```
-
-Node 22+. The visual gate needs `ANTHROPIC_API_KEY`. Without it, the visual gate reports SKIP and the factory still runs.
+Coordinates are metres from a Shibuya reference point: x east, z north, y model height. The model has no terrain elevation, so 60/100/140 m cannot establish the actual height above local ground. The legal 150 m threshold is a permission condition, not an absolute flight ceiling. Carriageway geometry alone does not establish third-party exclusion, obstacle clearance, permission, or safe emergency landing. [Source and legal scope](app/public/airspace/sources.md).
 
 ## Repository
 
-| Path | What | Owner |
-|---|---|---|
-| `SPEC.md` | The only human input (machines read only the `yaml kuro` block) | 優矢 |
-| `engine/` | SPEC loader, airway graph from the road routes, demand and space-time reservation timetable (`engine/od/`), trajectory (`positionAt`), `network.json` | gaku |
-| `factory/` | Orchestrator, generator, feedback and repair (優矢) · physics gate (gaku) · visual gate (てった) | all |
-| `tests/` | Verification tests generated from the SPEC | gaku |
-| `app/` | Vite + Three.js viewer: PLATEAU 3D buildings of Shibuya, road airways, drones, timeline | てった |
+| Path | Responsibility |
+|---|---|
+| `SPEC.md` | Structured scenario input |
+| `engine/` | Graph loading, synthetic demand, trajectory and timetable generation |
+| `factory/` | Generation, gates, feedback, repair, and logs |
+| `tests/` | Implementation checks |
+| `app/` | Viewer, road candidate data, geometry generation and audits |
+| `docs/evidence/` | Sources, assumptions, calculations, business decisions, and expansion findings |
 
-Coordinates are metres from Shibuya Station (x = east, z = north, y = altitude). Airways run at 60 m, 100 m and 140 m, all under the 150 m limit of Japan's Civil Aeronautics Act. 3D building data comes from Project PLATEAU (MLIT).
-
-## Not in scope today
-
-Real-time re-planning after a drone failure, live map ingestion, authentication and hosting.
+Not delivered today: live regulation/weather ingestion, real-flight control, aircraft-failure recovery, verified landing connections, certified operational risk assessment, authentication, or hosted production service.

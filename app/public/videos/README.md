@@ -1,16 +1,16 @@
-# 車道上空の経路候補動画
+# Historical road-route candidate video
 
-`shibuya-road-routes.mp4` は `airspace-expanded` の120地点・4,971本の主経路候補と、斜め昇降候補 `RAMP140-P01-P03` を表示する48秒の動画です。旧SPECのG/F/T/H路線の撮影とは別です。
+`shibuya-road-routes.mp4` is a 48-second visualisation of the earlier expanded study: 120 candidate sites, 4,971 primary routes, and the selected ramp `RAMP140-P01-P03`. It predates the smoothing update and is separate from the former G/F/T/H station-line demonstration. Use the current viewer or offline HTML for the latest geometry.
 
-選択例は仮高度100→140→100mを道路に沿って移動します。画面の機体は選択経路上の可視化用モデルで、見やすく拡大し移動時間を短縮しています。実飛行映像でも、機体性能のシミュレーションでもありません。全候補の同時運航を示すものでもありません。
+The selected route follows a hypothetical 100 -> 140 -> 100 m height profile. Its aircraft is a display model, enlarged and accelerated for visibility. This is neither real-flight footage nor an aircraft-performance simulation, and it does not demonstrate simultaneous use of every candidate.
 
-最大勾配10%、水平余裕2m、建物上方余裕5mは未検証の設計仮定です。実際の対地高度、機体性能、許可、離着陸接続、風、旋回性能、同時運航は未確認です。斜め昇降候補は4,448本（60m巡航2,138本・140m巡航2,310本）ですが、動画の全体表示は100本に制限しています。
+The recording's snapshot had 4,448 ramps (2,138 at 60 m cruise and 2,310 at 140 m), with the overview limited to 100 displayed routes. The current smoothed dataset has 4,127 ramps; do not relabel the old video with current geometry claims. The 10% grade, 2 m horizontal envelope and 5 m building clearance are design assumptions. Actual AGL, aircraft capability, permissions, landing connections, weather, turns and simultaneous operation remain unverified. [Current evidence and counts](../../../docs/evidence/ROUTE_DECISIONS.md).
 
-再撮影はリポジトリのルートで実行します。Chrome、Playwrightの録画用FFmpeg、PATH上のMP4変換用FFmpegが必要です。
+To record again from the repository root, install Chrome, Playwright's recording FFmpeg, and an MP4-conversion FFmpeg on PATH:
 
 ```powershell
 npx playwright install ffmpeg
 node app/scripts/record_tour.mjs
 ```
 
-Viteが起動していなければ自動起動します。既存サーバーを指定するときは `KURO_VIEWER_URL`、変換用実行ファイルを指定するときは `FFMPEG` を設定します。生WebM・MP4・入力SHA256付き撮影記録は `factory/logs/video/` に出力されます。確認済みMP4だけをこのディレクトリの固定名へコピーします。旧SPEC撮影は `node app/scripts/record_tour.mjs --legacy` です。
+The script starts Vite when needed. Set `KURO_VIEWER_URL` to use an existing server, or `FFMPEG` to select a converter. Raw WebM, MP4, and an input-SHA-256 recording manifest are written to `factory/logs/video/`. Review a new recording before replacing the fixed-name MP4 in this directory. The historical station-line recorder is selected with `node app/scripts/record_tour.mjs --legacy`; it requires compatible historical input data.

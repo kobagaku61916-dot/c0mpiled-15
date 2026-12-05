@@ -1,0 +1,80 @@
+{
+  "baseline_commit": "360f66f",
+  "date": "2026-12-05",
+  "branch": "docs/evidence-and-business-plan",
+  "main_modified": false,
+  "spec_values_unchanged": true,
+  "timed_paths_and_graph_unchanged": true,
+  "node_tests": {
+    "passed": 37,
+    "failed": 0
+  },
+  "physics": {
+    "run_1": {
+      "status": "FAIL",
+      "duration_ms": 47,
+      "stats": {
+        "drones": 13,
+        "trips": 13,
+        "samples": 3331,
+        "dt_s": 0.5,
+        "t_start": 42,
+        "t_end": 662.19,
+        "violations_total": 2,
+        "headway_s": 120,
+        "suggested_headway_s": null,
+        "by_type": {
+          "near_miss": 2,
+          "building": 0,
+          "no_fly": 0,
+          "layer": 0
+        },
+        "closest_pair": {
+          "trips": [
+            "OD-0007",
+            "OD-0010"
+          ],
+          "t": 416.5,
+          "distance_m": 4.1
+        },
+        "spec_hash_match": true
+      }
+    },
+    "run_2": {
+      "status": "PASS",
+      "duration_ms": 49,
+      "stats": {
+        "drones": 13,
+        "trips": 13,
+        "samples": 3331,
+        "dt_s": 0.5,
+        "t_start": 42,
+        "t_end": 662.19,
+        "violations_total": 0,
+        "headway_s": 180,
+        "suggested_headway_s": null,
+        "by_type": {
+          "near_miss": 0,
+          "building": 0,
+          "no_fly": 0,
+          "layer": 0
+        },
+        "closest_pair": {
+          "trips": [
+            "OD-0002",
+            "OD-0004"
+          ],
+          "t": 165.5,
+          "distance_m": 56.5
+        },
+        "spec_hash_match": true
+      }
+    }
+  },
+  "visual": "SKIP (no API key)",
+  "hashes": {
+    "SPEC.md": "0ec4ef82ddd4492f8f79338f0385b3acd4645ddda05abcfa4a4d88748f67cadf",
+    "app/public/network.json": "4713f099988b6e29fe9f27889651406808009477a3038bbb101c7b817ec9d9b6"
+  },
+  "scope": "English documentation, evidence inventory, and read-only grid experiment; no route or scheduler parameter changes"
+}

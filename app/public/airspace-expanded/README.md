@@ -1,72 +1,74 @@
-# 渋谷区既存データの拡張版
+# Expanded Shibuya source-data study
 
-既存 PLATEAU ZIP の未使用部分を再処理した候補評価用データです。渋谷駅原点（緯度35.658、経度139.7016）、東向き x=[-4800,2500]、北向き z=[-2900,4600] m。25 m 格子292×300、87,600セル、54.75 km²です。
+This candidate-evaluation dataset reprocesses previously unused parts of the existing PLATEAU archive. Coordinates use the Shibuya reference point (latitude 35.658, longitude 139.7016): x east from -4,800 to 2,500 m, z north from -2,900 to 4,600 m. The 25 m screening grid has 292 x 300 = 87,600 cells over a **54.75 km2 study rectangle**, not Shibuya's administrative area.
 
-入力は `13113_shibuya-ku_pref_2025_citygml_1_op.zip`。建物89,170棟、道路5,709ポリゴンを収録しています。土地利用295,095要素を再処理し、未分類13セルは候補扱いにしません。既知の建物・公式区域との重なりでは除外区分を優先します。追加自治体の ZIP は取得していません。
+The input is `13113_shibuya-ku_pref_2025_citygml_1_op.zip`. The dataset contains 89,170 buildings and 5,709 road polygons. Processing covered 295,095 land-use elements; 13 unclassified cells are not treated as candidates. Exclusions take precedence where cells overlap known buildings or reference zones. No additional municipality archive was acquired.
 
-GSI の公式参考区域は2026-12-05に全範囲の必要タイルを再取得し、37ポリゴン・19施設を抽出しました。詳細 URL・取得時刻・ハッシュは `official-zones.provenance.json`、全入力のハッシュと境界は `expanded-region.json` に記録しています。臨時区域レイヤーは取得不能（HTTP 404）で、規制なしを意味しません。
+All required GSI reference-zone tiles for this area were fetched on 2026-12-05, yielding 37 polygons for 19 facilities. URLs, retrieval times and hashes are in [official-zones.provenance.json](official-zones.provenance.json); overall input hashes and bounds are in [expanded-region.json](expanded-region.json). The temporary-zone layer was unavailable (HTTP 404), which does **not** establish that no temporary restriction exists.
 
-再生成（リポジトリ直下、Python標準ライブラリと Node.js、通信環境が必要）:
+The [evidence index](../../../docs/evidence/README.md), [route decisions](../../../docs/evidence/ROUTE_DECISIONS.md) and [expansion experiment](../../../docs/evidence/EXPANSION_FEASIBILITY.md) distinguish external evidence, calculations, design assumptions and unresolved questions. The experiment does not change the released route dataset below.
+
+To regenerate the base inputs from the repository root, use Python's standard library, Node.js, the original archive and network access:
 
 ```powershell
 python app/scripts/airspace_expand.py ../13113_shibuya-ku_pref_2025_citygml_1_op.zip
 ```
 
-出力先はこの `airspace-expanded` ディレクトリで、現行 `airspace` は変更しません。基礎データ生成の実測は196.2秒でした。後続のポート・経路生成には numpy、scipy、shapely、PyYAML を導入した Python 環境が必要です。`road_ports.py` と `road_routes.py` の `--region` にこの `expanded-region.json`、`--input-dir` と `--output-dir` にこのディレクトリを指定します。候補数・選定距離などの設定は生成されたポートのメタデータを参照してください。
+Output goes to this `airspace-expanded` directory; the original `airspace` directory is unchanged. The recorded base-data processing run took 196.2 seconds, an observation rather than a performance guarantee. Subsequent port/route generation requires Python with numpy, scipy, shapely and PyYAML. Use this directory for `--input-dir` and `--output-dir`, and its `expanded-region.json` for `--region`. Port metadata records the actual requested count, spacing and selection settings. Keep existing ports for route regeneration: fresh port selection currently needs legacy SPEC station labels, which the station-free OD SPEC does not supply.
 
-これは実飛行可能性の証明ではありません。建物は最初の LOD0 外形と measuredHeight、平坦な地盤を仮定しています。DEM、道路高架との垂直関係、電線、樹木、着陸地点と接続、許可承認、風雨、人流、臨時規制は未検証です。公式参考区域は告示図との照合が必要です。車道上空の経路接続点と離着陸候補地を区別します。
+This does not prove real flight feasibility. Buildings use the first LOD0 outline, `measuredHeight` and an assumed flat ground datum. DEM, actual AGL, elevated-road relationships, wires, trees, landing sites/connectors, permissions, weather, people and temporary restrictions remain unverified. Official reference zones need comparison against legal notices. A road-airspace attachment and a proposed landing site are different objects.
 
-出典: [PLATEAU公式オープンデータ](https://www.mlit.go.jp/plateau/open-data/)、[国土地理院レイヤー定義](https://maps.gsi.go.jp/layers_txt/layers7.txt)。抽出件数・格子・処理時間は本生成処理の計算結果です。
+Sources: [PLATEAU official open data](https://www.mlit.go.jp/plateau/open-data/) and [GSI layer definitions](https://maps.gsi.go.jp/layers_txt/layers7.txt). Extracted counts, mesh dimensions and processing times are calculations or observations from this processing run.
 
-## 現在の経路データ
+## Current route datasets
 
-120候補ポートのIDと車道接続点を保持し、7,140組合せのうち4,971主経路を生成しています。残る2,169要求は不接続です。候補は建物用途などの代理指標から選定したもので、実需要や施設利用の合意ではありません。既存40候補との一致は `road-ports-compatibility.json`、選定条件は `road-ports.json` を参照してください。
+The 120 proposed port IDs and road attachments are preserved. Of 7,140 unordered pairs, 4,971 have successful primary candidates and 2,169 are disconnected. Selection uses building-use and size proxies, not observed parcel demand or site-use agreements. [road-ports-compatibility.json](road-ports-compatibility.json) records compatibility with the original 40 candidates; [road-ports.json](road-ports.json) records selection settings.
 
-| 用途 | ファイル |
+| Purpose | File |
 |---|---|
-| 主経路 | `road-routes.json` / `road-routes.geojson` |
-| 60・100・140 mの定高度候補 | `road-route-altitudes.json` |
-| 60・140 m巡航への斜め昇降 | `road-route-ramps.json` |
-| 旧版39e9442との全主経路比較 | `road-smoothing-comparison.json` |
-| メッシュ込みのオフライン表示 | `kuro-claude-artifact.html` |
+| Primary routes | [road-routes.json](road-routes.json) / [road-routes.geojson](road-routes.geojson) |
+| Fixed-level candidates at 60 / 100 / 140 m | [road-route-altitudes.json](road-route-altitudes.json) |
+| Sloped transitions to 60 / 140 m cruise levels | [road-route-ramps.json](road-route-ramps.json) |
+| All-primary comparison against `39e9442` | [road-smoothing-comparison.json](road-smoothing-comparison.json) |
+| Offline display including screening mesh | [kuro-claude-artifact.html](kuro-claude-artifact.html) |
 
-JSONの座標は `[x, y, z]`（東、仮高度、北、単位m）。Three.jsでは `(x, y, -z)` です。`status: success` を選び、定高度候補の `geometry_ref` は同梱の主経路から解決してください。GeoJSONは経緯度と別の高度配列です。ID・端点・要求方向・失敗要求も保持しています。逆方向の飛行許可を意味しません。
+JSON coordinates are `[x, y, z]`: east, assumed altitude, north, in metres. Three.js uses `(x, y, -z)`. Select `status: success`; resolve fixed-level `geometry_ref` fields against the accompanying primary dataset. GeoJSON uses longitude/latitude and a separate altitude array. IDs, endpoints, request direction and failed requests are retained. A one-direction candidate does not imply a reverse-flight approval.
 
-## 格子状のうねりの修正
+## Removing grid zigzags
 
-5 m格子の探索後に、全区間を検査して通れる直線へ置き換えます。残す角が元の角より鋭くならない条件を付け、直線化による折り返しを防ぎます。余裕がある角には接線でつながる半径10 mの円弧を入れます。この半径は設計仮定で、Matrice 400の認証値ではありません。
+After searching the 5 m grid, the generator replaces sections with continuously checked visible straight segments. Retained corners cannot become sharper than their original angle, preventing a shortcut from introducing a reversal. Where space permits, tangent circular fillets of radius 10 m connect the segments. This radius is a **design assumption**, not a certified Matrice 400 value.
 
-短い区間や狭い車道では半径を縮めず、角を残します。円弧は最大5度・弧長2 mごとに分割して折れ線で出力します。曲線と弦の差・座標丸め誤差を含む範囲が、道路内側2 mに収まり、公式区域と対象建物を避けることを確認します。出力する全線分も再検査し、端点と既存の垂直遷移は移動しません。
+For short segments or narrow roads, the radius is not reduced to force a fit; the corner remains. Arcs are exported as polylines with maximum 5-degree and 2 m arc-length subdivisions. The envelope covering the arc/chord difference and coordinate-rounding error must remain inside the 2 m inset carriageway and avoid reference zones and relevant buildings. Every exported segment is rechecked. Endpoints and existing vertical transitions are preserved.
 
-`validation.smoothing_metrics` に直線化前後の頂点数・丸めた角数・残った角数を記録します。円弧の分割点が増えるため、頂点数だけでは改善を判断できません。15度を超える水平の折れ曲がりは、全4,971主経路で270,232箇所から9,342箇所へ96.5%減り、90度超の折り返しは0件です（角度の数値誤差0.0001度を除く）。P01→P03は62箇所から0箇所です。入力ハッシュと検査結果は `road-smoothing-comparison.json` にあります。
+`validation.smoothing_metrics` records vertices before/after shortcuts, rounded corners and retained corners. Arc sampling can add vertices, so vertex count alone does not measure improvement. Across 4,971 primary routes, horizontal turns exceeding 15 degrees fell from 270,232 to 9,342, a 96.5% reduction. There are no turns exceeding 90 degrees after allowing 0.0001 degree of numerical error. P01->P03 went from 62 turns exceeding 15 degrees to zero. Input hashes and comparison checks are in [road-smoothing-comparison.json](road-smoothing-comparison.json).
 
-旋回半径を経路全体で保証したものではありません。残った角の減速・停止・旋回方法、速度・加速度・風・電池・実機性能は別途検証が必要です。
+A 10 m turn radius is not guaranteed everywhere. Retained corners require separate speed, stopping and turning decisions. Acceleration, wind, energy and actual aircraft performance remain unvalidated.
 
-## 定高度と斜め昇降
+## Fixed levels and sloped transitions
 
-定高度候補も同じ直線化と角の処理を行います。接続XYを移さず、候補の仮屋上高+5 mより上であることを確認します。各高度7,140要求の成否・追加座標列・主経路参照件数は `summary.by_altitude` に記録しています。
+Fixed-level candidates receive the same shortcut/fillet processing. Attachment XY coordinates remain fixed; candidate heights must be above the hypothetical roof height+5 m. For each level, `summary.by_altitude` records all 7,140 request outcomes, additional geometries and primary references.
 
-斜め昇降は更新した定高度経路のXYを保持して高さを付けます。100→140→100 mには、仮定の勾配10%で道路沿いに計800 m以上必要です。直線化で距離が短くなると成立しなくなる候補もあります。距離不足を垂直線や遠回りで補いません。全14,280要求の成否と理由は `road-route-ramps.json` の `summary` に記録します。
+Ramp candidates preserve the updated fixed-level route's horizontal shape and add a height profile. A 100->140->100 m profile requires at least 800 m of road-following horizontal distance under the assumed 10% grade. Shortening the path can therefore make a previously possible ramp infeasible. Insufficient distance is not replaced with vertical segments or artificial detours. [road-route-ramps.json](road-route-ramps.json) retains outcomes and reasons for all 14,280 requests.
 
-各線分の最低高度を使って建物高+5 mとの干渉を保守的に判定します。`road-route-ramps-prototype.json` の3例も同じ最新版から生成します。P01→P03の140 m候補では100→140→100 mの昇降を確認できます。
+Building checks conservatively use each segment's minimum height against building height+5 m. The three [prototype examples](road-route-ramps-prototype.json) are generated from the same updated dataset. The P01->P03 140 m candidate demonstrates a 100->140->100 m climb/cruise/descent profile.
 
-再生成では4,127候補が成立しました（60 m巡航1,985、140 m巡航2,142）。旧版から321件減った理由は、直線化で水平距離が短くなり、勾配10%で昇降するための必要距離を確保できなくなったことです。距離不足5,414件、元の定高度候補が不成立4,739件を失敗として保持しています。定高度候補は従来どおり14,506件です。
+Regeneration produced 4,127 successful ramp candidates: 1,985 at 60 m cruise and 2,142 at 140 m cruise. This is 321 fewer than before because shortcuts removed horizontal distance needed by the 10% grade assumption. Failures retain 5,414 insufficient-distance cases and 4,739 unavailable fixed-level candidates. The fixed-level total remains 14,506.
 
-## 検査とダイヤ側への受け渡し
+## Audits and scheduler handoff
 
-`road-routes-validation.json`、`road-route-altitudes-validation.json`、`road-route-ramps-validation.json` は全成功経路の全線分を検査します。定高度・昇降には生成器を読み込まない別実装の `*-independent-validation.json` もあります。ハッシュが一致するデータ一式で使用してください。
+[road-routes-validation.json](road-routes-validation.json), [road-route-altitudes-validation.json](road-route-altitudes-validation.json) and [road-route-ramps-validation.json](road-route-ramps-validation.json) check all segments of successful candidates. Fixed levels and ramps also have `*-independent-validation.json` reports from implementations that do not import the generators. These implementations still use the same source maps. Use files whose input hashes match the reports.
 
-ハッシュはファイルの実バイト列から計算します。このフォルダのJSON・GeoJSONと `../network.json` は `.gitattributes` で改行の自動変換を無効にし、別環境での取り出しでも入力と監査記録の対応を保ちます。既存のポート・区域データの差分の一部は、この改行保持だけによるものです。
+Hashes refer to actual file bytes. `.gitattributes` disables automatic newline conversion for JSON/GeoJSON in this directory and `../network.json`, preserving correspondence between checked-out data and audit records. Some historical port/zone diffs only preserve those newline bytes.
 
-現行mainの `engine/od/roads.mjs` は主経路・定高度候補・昇降候補を読み込んでダイヤ用グラフを作ります。OD側は座標を1 cmに丸め、複数経路の辺をつなぎ替えます。このフォルダの幾何監査と旋回角の比較は元の各候補に対するもので、組み替えたOD軌道の旋回性能や道路内包含を保証しません。取り込んだ版で `npm run build` とダイヤの検査を実行してください。
+The current `engine/od/roads.mjs` imports primary, fixed-level and ramp candidates into a timetable graph. It rounds coordinates to 1 cm and can join edges from different candidates. This folder's geometry audits and turn comparisons concern original candidates; they do not guarantee containment or turning performance of assembled OD trajectories. Run `npm run build` and the schedule checks for the version being consumed.
 
-本版は、空の `engine/overrides.json` で `npm run build` すると、初回の素直組みでニアミス2件になります。`npm run demo` の既存自動修復は予約方式（`headway_s: 180`）へ切り替え、2周目で物理ゲートの違反0件・SHIPになりました。視覚AIゲートはAPIキーなしでSKIPです。同梱 `../network.json` はその修復後の記録で、再生成時は `npm run demo` を実行してください。エンジンやSPECのコードは変更していません。結果と入力ハッシュは `road-smoothing-integration.json` に記録します。
+For this recorded baseline, `npm run build` with empty `engine/overrides.json` produces two initial near-miss detections. The existing `npm run demo` repair switches to reservation mode (`headway_s: 180`); its second iteration records zero physics violations and SHIP. The visual AI gate is SKIP without an API key. The accompanying `../network.json` is that repaired snapshot; use `npm run demo` to reproduce the repair workflow. This geometry update did not change engine or SPEC source. Results and hashes are in [road-smoothing-integration.json](road-smoothing-integration.json). A sampled PASS or SHIP is not an operational safety certificate.
 
-駅・路線がない現行のOD形式SPECでは旧G/F/T/Hの要求を生成しません。任意道路内点の実演1本はポート間4,971本に含めません。既存の `../videos/shibuya-road-routes.mp4` は旧経路の記録です。修正後はビューアまたは同梱HTMLで確認してください。
+The current station-free OD SPEC generates no legacy G/F/T/H requests. One synthetic road-internal demonstration is separate from the 4,971 port pairs. The existing `../videos/shibuya-road-routes.mp4` predates smoothing. Use the viewer or accompanying HTML for the updated geometry.
 
-## 再生成
+## Regeneration
 
-numpy、scipy、shapely 2以上、PyYAMLを導入したPythonを使い、リポジトリ直下で順に実行します。ポートの再選定は不要です。元の `airspace` は変更しません。
+Use Python with numpy, scipy, shapely 2+ and PyYAML, from the repository root, in this order. Existing ports need not be reselected. These commands rewrite this dataset, so run them in an experiment checkout while another team member is using the released data. The original `airspace` dataset is not changed.
 
 ```powershell
 python -m unittest discover -s app/scripts -p '*_test.py'
@@ -83,4 +85,4 @@ python app/scripts/validate_road_ramps.py --data-dir app/public/airspace-expande
 node app/scripts/build_claude_artifact.mjs --data-dir app/public/airspace-expanded
 ```
 
-`npm run dev` の後、`http://localhost:5173/?net=roads&airspaceData=expanded` で確認できます。実際の地形・対地高度・電線・許可・離着陸接続や同時運航の可否を証明するデータではありません。
+After `npm run dev`, open `http://localhost:5173/?net=roads&airspaceData=expanded`. This is a candidate-model viewer, not proof of actual terrain clearance, AGL, wire avoidance, permissions, landing connectivity or simultaneous operational capacity.

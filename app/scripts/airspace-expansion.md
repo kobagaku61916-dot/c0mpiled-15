@@ -1,9 +1,13 @@
-# 既存の渋谷区データ全域への拡張
+# Expanding within the existing Shibuya archive
 
-`python app/scripts/airspace_expand.py ../13113_shibuya-ku_pref_2025_citygml_1_op.zip`
+```powershell
+python app/scripts/airspace_expand.py ../13113_shibuya-ku_pref_2025_citygml_1_op.zip
+```
 
-Python 標準ライブラリと Node.js を使用します。GSI 公式参考区域の再取得にはネットワークが必要です。出力は `app/public/airspace-expanded/`。既存 `app/public/airspace/` は変更しません。`--output-dir` で別ディレクトリも指定できます。
+This uses the Python standard library and Node.js. Refreshing GSI reference zones requires network access. Output goes to `app/public/airspace-expanded/`; the original `app/public/airspace/` dataset is preserved. Use `--output-dir` to select another output directory.
 
-範囲は渋谷駅原点の東向き x、北向き z で x=[-4800,2500]、z=[-2900,4600] m。25 m 格子292×300を作成します。元 ZIP の全建物を高さ・最初の LOD0 外形で再抽出し、土地利用を同じ範囲で再ラスタ化します。範囲外の自治体の情報を補完したことにはなりません。土地利用の未収録域は NO_DATA です。道路は既存の全域抽出を再利用します。
+The rectangle is x=[-4800,2500] m east and z=[-2900,4600] m north of the Shibuya reference point. A 25 m grid has 292 x 300 cells. Buildings are re-extracted from the archive using measured height and the first LOD0 ring; land use is rasterised across the same rectangle. This does not supply missing data from neighbouring municipalities. Uncovered land-use cells remain NO_DATA. The existing whole-archive road extraction is reused.
 
-`expanded-region.json` の相対ファイル参照、入力 SHA256、抽出件数を後続のポート・経路生成に使用します。建物高さは地盤を平面と仮定した相対値であり、DEM、高架道路との垂直関係、建物外形の全構成要素は未検証です。公式区域は告示との照合を要する参考境界です。臨時区域の取得失敗は「規制なし」を意味しません。
+`expanded-region.json` retains relative file references, input SHA-256 hashes and extraction counts for later port/route generation. Heights assume flat ground. DEM, elevated-road relationships and complete building geometry remain unverified. Official reference zones require comparison with gazetted boundaries. Failure to retrieve temporary restrictions does not establish that no restrictions apply.
+
+For current route counts, clearance assumptions, narrow-road limitations and the measured finer-grid experiment, see the [evidence index](../../docs/evidence/README.md) and [expansion feasibility](../../docs/evidence/EXPANSION_FEASIBILITY.md).
