@@ -177,6 +177,11 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
   }
   scene.add(group);
   let selection = { routeId: 'all', portId: 'all', search: '', limit: 50 }, shown = [], matches = [];
+  let activeRoutes = data.routes, activeAltitude = 'primary', altitudeData = null, rampData = null;
+  const primaryById = new Map(data.routes.map(route => [route.id, route]));
+  const flatPrimary = data.routes.filter(route => route.kind === 'demand_port_pair' && route.status === 'success'
+    && new Set(route.points.map(point => point[1])).size === 1).length;
+  const successfulPrimary = data.routes.filter(route => route.kind === 'demand_port_pair' && route.status === 'success').length;
   let selectedPortLabel = null;
   const portById = new Map(ports.map(port => [port.id, port]));
   const routeLabel = route => {
@@ -187,7 +192,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
   function setSelection(next) {
     selection = { ...selection, ...next, limit: Math.min(200, Math.max(1, Number(next.limit ?? selection.limit) || 50)) };
     const query = String(selection.search || '').trim().toLowerCase();
-    matches = data.routes.filter(route =>
+    matches = activeRoutes.filter(route =>
       (selection.portId === 'all' || route.from_port === selection.portId || route.to_port === selection.portId)
       && (!query || routeLabel(route).toLowerCase().includes(query)));
     const selected = selection.routeId === 'all' ? null : matches.find(route => route.id === selection.routeId);
@@ -216,7 +221,59 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     }
   }
   setSelection({});
-  return { group, data, ports, ready: true, legendHtml: legend(data, ports, root), routeLabel, setSelection,
+  async function setAltitude(mode) {
+    if (mode === 'primary') {
+      activeRoutes = data.routes;
+    } else if (mode === 'ramp60' || mode === 'ramp140') {
+      if (!rampData) {
+        const response = await fetch(`${root}road-route-ramps.json`);
+        if (!response.ok) throw new Error(`斜め昇降候補を読み込めません (${response.status})`);
+        rampData = await response.json();
+        if (!Array.isArray(rampData.routes)) throw new Error('Invalid ramp route data');
+      }
+      activeRoutes = rampData.routes.filter(route => route.cruise_altitude_m === Number(mode.slice(4))).map(route => ({
+        ...route, endpoint_access: primaryById.get(route.primary_route_id)?.endpoint_access,
+      }));
+    } else {
+      const altitude = Number(mode);
+      if (![60, 100, 140].includes(altitude)) throw new Error(`Unsupported altitude: ${mode}`);
+      if (!altitudeData) {
+        const response = await fetch(`${root}road-route-altitudes.json`);
+        if (!response.ok) throw new Error(`高度別候補を読み込めません (${response.status})`);
+        altitudeData = await response.json();
+        if (!Array.isArray(altitudeData.routes)) throw new Error('Invalid altitude route data');
+      }
+      activeRoutes = altitudeData.routes.filter(route => route.altitude_m === altitude).map(route => {
+        const primary = primaryById.get(route.primary_route_id);
+        if (route.geometry_ref) {
+          if (route.geometry_ref.file !== 'road-routes.json' || route.geometry_ref.route_id !== primary?.id || !Array.isArray(primary.points)) {
+            throw new Error(`Invalid geometry reference: ${route.id}`);
+          }
+          return { ...route, points: primary.points, endpoint_access: primary.endpoint_access };
+        }
+        return { ...route, endpoint_access: primary?.endpoint_access };
+      });
+    }
+    activeAltitude = mode;
+    setSelection({ routeId: 'all' });
+    return activeRoutes.filter(route => route.status === 'success').length;
+  }
+  return { group, data, ports, ready: true, routeLabel, setSelection, setAltitude,
+    get legendHtml() {
+      const altitudeNote = activeAltitude === 'primary'
+        ? `<p>主経路の ${flatPrimary} / ${successfulPrimary} 本は単一高度です。高度変更は現在、同一XYでの垂直移動です。</p>`
+        : activeAltitude.startsWith('ramp')
+          ? `<p>車道に沿って最大10%の仮定勾配で上昇・下降する候補を表示中。元の道路上空の端点を維持し、線分ごとの建物・道路・公式区域条件を検査。屋上からの離着陸接続、旋回性能、同時運航は未検証です。</p>`
+          : `<p>${activeAltitude} mで連続して成立する定高度の代替候補を表示中。屋上からの離着陸接続、層間分離、同時運航は未検証です。</p>`;
+      return legend(data, ports, root) + altitudeNote;
+    },
+    get activeAltitude() { return activeAltitude; },
+    get profileHtml() {
+      const route = matches.find(item => item.id === selection.routeId);
+      if (route?.kind !== 'sloped_altitude_alternative' || route.status !== 'success') return '';
+      const transitions = Number(route.profile?.inbound_ramp_length_m > 0) + Number(route.profile?.outbound_ramp_length_m > 0);
+      return `<p>道路沿いの斜め昇降 ${transitions} 区間 ／ 最大勾配 ${(100 * route.max_gradient).toFixed(1)}% ／ 巡航 ${meters(route.profile?.cruise_distance_m)}</p>`;
+    },
     get selection() { return { ...selection }; },
     get visibleRouteIds() { return shown.map(route => route.id); },
     get matchingRoutes() { return matches; },

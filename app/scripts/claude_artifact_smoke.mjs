@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { gunzipSync } from 'node:zlib';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const artifact = process.env.KURO_ARTIFACT_PATH || path.resolve(here, '../public/airspace/kuro-claude-artifact.html');
@@ -77,6 +78,34 @@ try {
   await page.locator('#mesh-layer').selectOption('100');
   await settle(page);
   const canvas = page.locator('canvas');
+  const modeResults = [];
+  for (const mode of ready.modes || ['primary']) {
+    await page.locator('#route-mode').selectOption(mode);
+    await settle(page);
+    const expected = await page.evaluate(id => {
+      const data=JSON.parse(document.getElementById('kuro-data').textContent);
+      const mode=data.modes.find(m=>m.id===id);
+      const routes=id==='primary'?data.routes:mode.routes;
+      return { count:routes.length, successes:mode.successes, first:routes[0] };
+    }, mode);
+    const state=await page.evaluate(()=>window.__kuroArtifactDebug.snapshot());
+    assert.equal(state.mode,mode);
+    assert.equal(state.matchedCount,expected.count);
+    assert.equal(expected.count,expected.successes,'all successful routes are included');
+    assert.equal(state.visibleIds.length,Math.min(100,expected.count));
+    if(expected.first){
+      await page.locator('#route-search').fill(expected.first.id);
+      await page.locator('#route-select').selectOption(expected.first.id);
+      await settle(page);
+      assert.match(await page.locator('#detail').innerText(),new RegExp(expected.first.id));
+      if(mode.startsWith('fixed'))assert.ok(expected.first.points.every(p=>p[1]===Number(mode.split('-')[1])));
+      if(mode.startsWith('ramp'))assert.ok(expected.first.points.some((p,i,a)=>i>0&&p[1]!==a[i-1][1]&&(p[0]!==a[i-1][0]||p[2]!==a[i-1][2])));
+      await page.locator('#route-search').fill('');
+    }
+    modeResults.push({mode,count:expected.count});
+  }
+  await page.locator('#route-mode').selectOption('primary');
+  await settle(page);
   const box = await canvas.boundingBox();
   assert.ok(box && box.width > 500 && box.height > 500);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -89,10 +118,11 @@ try {
   assert.deepEqual(external, []);
   const screenshot = path.join(os.tmpdir(), 'kuro-claude-artifact-smoke.png');
   await page.screenshot({ path: screenshot });
-  console.log(JSON.stringify({ ...ready, screenshot, offline: true }));
+  console.log(JSON.stringify({ ...ready, modeResults, screenshot, offline: true }));
   if (process.argv.includes('--stress')) {
     const html = fs.readFileSync(artifact, 'utf8');
-    const original = JSON.parse(html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);
+    let original = JSON.parse(html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);
+    if(original.encoding==='gzip-base64')original=JSON.parse(gunzipSync(Buffer.from(original.payload,'base64')));
     for (const [routeCount, meshFactor] of [[original.routes.length, 1], [5000, 1], [5000, 10]]) {
       const data = { ...original,
         routes: Array.from({ length: routeCount }, (_, i) => ({ ...original.routes[i % original.routes.length], id: `stress-${i}` })),

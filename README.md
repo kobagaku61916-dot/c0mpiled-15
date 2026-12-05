@@ -14,6 +14,8 @@ The latest Shibuya study covers 54.75 km² on a 25 m airspace grid and proposes 
 
 Run `npm run dev` and open `http://localhost:5173/?net=roads` to inspect the latest routes. The standalone, offline [Claude Artifact HTML](./app/public/airspace-expanded/kuro-claude-artifact.html) includes the 60/100/140 m mesh, ports and routes. See [expanded data and validation](./app/public/airspace-expanded/README.md) for inputs and caveats. Add `&airspaceData=original` to the viewer URL to compare the earlier 40-port study.
 
+For a video of the latest road study, use the viewer's road mode and select a route such as `RAMP140-P01-P03` to show a road-following climb and descent. The 8-station G/F/T/H network generated from `SPEC.md` is a separate factory demo with assumed station positions. `airspace-expanded` routes are planning candidates in the viewer; the timetable engine does not yet ingest them. The factory demo remains reproducible with `npm run build`, `npm test`, and `npm run demo` (the visual gate reports SKIP when its API key is unavailable).
+
 ## How it works: a factory, not an app
 
 A human edits one file, `SPEC.md`. The factory does the rest.

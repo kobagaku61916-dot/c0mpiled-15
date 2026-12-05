@@ -4,11 +4,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
+// Latest road/ramp dataset is the default. Original SPEC choreography is opt-in.
+if (!process.argv.includes('--legacy')) {
+  await import('./record_road_tour.mjs');
+  process.exit(0);
+}
+
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const base = 'http://localhost:5173';
 const videoDir = path.join(root, 'factory', 'logs', 'video');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const output = path.join(videoDir, `tour-${stamp}.webm`);
+const output = path.join(videoDir, `spec-legacy-tour-${stamp}.webm`);
 let server;
 let browser;
 

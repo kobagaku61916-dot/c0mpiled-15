@@ -782,6 +782,7 @@ const roadsLegend = document.getElementById('roads-legend');
 const roadsLegacy = document.getElementById('roads-legacy');
 const roadsOutline = document.getElementById('roads-outline');
 const roadsPorts = document.getElementById('roads-ports');
+const roadsAltitude = document.getElementById('roads-altitude');
 const roadsPort = document.getElementById('roads-port');
 const roadsSearch = document.getElementById('roads-search');
 const roadsRoute = document.getElementById('roads-route');
@@ -794,7 +795,7 @@ function refreshRoadSelection(rebuildOptions = false) {
     roadsRoute.replaceChildren(new Option('まとめて表示', 'all'), ...roadRoutes.matchingRoutes.slice(0, 200).map(route => new Option(roadRoutes.routeLabel(route), route.id)));
     roadsRoute.value = roadRoutes.selection.routeId;
   }
-  roadsSelection.innerHTML = roadRoutes.selectionHtml;
+  roadsSelection.innerHTML = roadRoutes.selectionHtml + roadRoutes.profileHtml;
   if (roadsRoute.value !== 'all' || roadsPort.value !== 'all') roadsSelection.scrollIntoView({ block: 'nearest' });
 }
 function syncRoadsVisibility() {
@@ -830,6 +831,24 @@ roadsBtn.onclick = () => setRoads(!roadsOn);
 roadsLegacy.onchange = syncRoadsVisibility;
 roadsOutline.onchange = () => roadRoutes?.setOutline(roadsOutline.checked);
 roadsPorts.onchange = () => roadRoutes?.setPorts(roadsPorts.checked);
+roadsAltitude.onchange = async () => {
+  if (!roadRoutes) return;
+  roadsAltitude.disabled = true;
+  roadsStatus.textContent = '高度別経路を読み込み中…';
+  try {
+    const count = await roadRoutes.setAltitude(roadsAltitude.value);
+    roadsRoute.value = 'all';
+    refreshRoadSelection(true);
+    roadsLegend.innerHTML = roadRoutes.legendHtml + '<p>赤い建物は既存 SPEC の衝突表示で、この車道候補経路の検証結果ではありません。</p>';
+    roadsStatus.textContent = `${roadsAltitude.selectedOptions[0].textContent}：成立 ${count} 本`;
+  } catch (error) {
+    console.error(error);
+    roadsAltitude.value = roadRoutes.activeAltitude;
+    roadsStatus.textContent = `高度別経路を読み込めませんでした：${error.message}`;
+  } finally {
+    roadsAltitude.disabled = false;
+  }
+};
 roadsPort.onchange = () => { roadsRoute.value = 'all'; refreshRoadSelection(true); };
 roadsSearch.oninput = () => { roadsRoute.value = 'all'; refreshRoadSelection(true); };
 roadsRoute.onchange = () => refreshRoadSelection();

@@ -37,6 +37,40 @@ try {
   assert.match(state.legend, /車道上の 3D 経路/);
   assert.match(state.legend, new RegExp(`指定駅間 ${state.summary.station_successes} / ${state.summary.station_requests} 件成功`));
   assert.match(state.legend, new RegExp(`任意道路内点の実演 ${state.summary.demonstration_routes} 件`));
+  if (state.portCount === 120) {
+    await page.selectOption('#roads-altitude', '140');
+    await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === '140');
+    const altitudeState = await page.evaluate(() => {
+      const successful = window.__kuroDebug.roadRoutes.matchingRoutes.filter(route => route.status === 'success');
+      return { count: successful.length, allAt140: successful.every(route => route.points.every(point => point[1] === 140)),
+        visible: window.__kuroDebug.roadRoutes.visibleRouteIds.length };
+    });
+    assert.equal(altitudeState.count, 4971);
+    assert.equal(altitudeState.visible, 50);
+    assert.ok(altitudeState.allAt140);
+    await page.selectOption('#roads-altitude', 'ramp140');
+    await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === 'ramp140');
+    const rampState = await page.evaluate(() => {
+      const road = window.__kuroDebug.roadRoutes;
+      return { successes: road.matchingRoutes.filter(route => route.status === 'success').length,
+        example: road.matchingRoutes.find(route => route.id === 'RAMP140-P01-P03') };
+    });
+    assert.equal(rampState.successes, 2310);
+    assert.equal(rampState.example.status, 'success');
+    assert.equal(rampState.example.points[0][1], 100);
+    assert.equal(rampState.example.points.at(-1)[1], 100);
+    assert.ok(rampState.example.points.some(point => point[1] === 140));
+    assert.ok(rampState.example.points.some((point, index, points) => index > 0
+      && point[1] !== points[index - 1][1] && point[0] !== points[index - 1][0]));
+    await page.fill('#roads-search', rampState.example.id);
+    await page.selectOption('#roads-route', rampState.example.id);
+    assert.match(await page.locator('#roads-selection').textContent(), /10.0%/);
+    await page.click('#roads-focus');
+    await page.screenshot({ path: 'app/road-routes-ramp.png' });
+    await page.fill('#roads-search', '');
+    await page.selectOption('#roads-altitude', 'primary');
+    await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === 'primary');
+  }
   await page.selectOption('#roads-limit', '20');
   assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds.length), Math.min(20, state.successCount));
   const successfulId = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes.find(route => route.status === 'success')?.id);

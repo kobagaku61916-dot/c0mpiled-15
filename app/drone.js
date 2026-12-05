@@ -92,7 +92,10 @@ export async function loadDroneGLB(url = './models/drone.glb') {
     const model = gltf.scene;
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
-    const s = SPAN / Math.max(size.x, size.z, 1e-6);
+    // Official STEP conversion already uses metres; retain its physical size.
+    // Other optional GLBs keep the historical normalized placeholder behavior.
+    const officialM400 = gltf.parser.json.asset?.extras?.source === 'https://dl.djicdn.com/downloads/Matrice_400/DJI_Matrice_400_3D_Model.stp';
+    const s = officialM400 ? 1 : SPAN / Math.max(size.x, size.z, 1e-6);
     model.scale.setScalar(s);
     const c = box.getCenter(new THREE.Vector3()).multiplyScalar(s);
     model.position.sub(c);

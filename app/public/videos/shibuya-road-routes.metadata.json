@@ -1,0 +1,23 @@
+{
+  "startedAt": 1796461060354,
+  "duration": 47.96,
+  "routeId": "RAMP140-P01-P03",
+  "ports": 120,
+  "primarySuccesses": 4971,
+  "droneModel": "drone.glb",
+  "generatedAt": "2026-12-05T08:58:49.684Z",
+  "dataDirectory": "airspace-expanded",
+  "url": "http://localhost:5173/?net=roads&airspaceData=expanded&debug=1&shot=1",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "preRollSeconds": 5.285,
+  "output": "shibuya-road-routes.mp4",
+  "inputSha256": {
+    "road-ports.json": "e5f8cebc7a3f967bd5d6c6725478c2fcdfcd5d1d668a3be2eb2d0e7c33bd6aba",
+    "road-routes.json": "d26cab00db5b45ccbe97bfcf1d1983f22e5ec4484f87bcf717c80f88ce3126d5",
+    "road-route-ramps.json": "3e0643dd306d220825522db17d003ef912d34c194821698aa30d45faf6615b48"
+  },
+  "notice": "Route visualization, not actual flight or approved aircraft operation; model enlarged and traversal time compressed",
+  "bytes": 42724181
+}

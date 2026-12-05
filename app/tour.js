@@ -95,3 +95,114 @@ export function createTour({ THREE, camera, controls, network, getDronePosition 
 
   return { update, duration: DURATION };
 }
+
+// Latest carriageway study tour. Kept separate from the original SPEC G/F tour.
+// Caller preloads ramp140 so mode changes never pause the camera for a fetch.
+export function createRoadTour({ THREE, camera, controls, scene, roadRoutes, route,
+  droneModel = null, onFrame = () => {} }) {
+  if (route?.status !== 'success' || route.kind !== 'sloped_altitude_alternative') {
+    throw new Error('Road tour requires a successfully validated sloped route');
+  }
+  const duration = 48;
+  const points = route.points.map(p => new THREE.Vector3(p[0], p[1], -p[2]));
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) lengths.push(lengths.at(-1) + points[i].distanceTo(points[i - 1]));
+  const pointAt = fraction => {
+    const distance = clamp01(fraction) * lengths.at(-1);
+    let i = 1;
+    while (i < lengths.length - 1 && lengths[i] < distance) i++;
+    return points[i - 1].clone().lerp(points[i], (distance - lengths[i - 1]) / (lengths[i] - lengths[i - 1]));
+  };
+  const allBounds = new THREE.Box3();
+  for (const port of roadRoutes.ports) {
+    const p = port.route_attach_position;
+    allBounds.expandByPoint(new THREE.Vector3(p[0], p[1], -p[2]));
+  }
+  const center = allBounds.getCenter(new THREE.Vector3());
+  const size = allBounds.getSize(new THREE.Vector3());
+  const extent = Math.max(size.x, size.z, 1000);
+  const routeBounds = new THREE.Box3().setFromPoints(points);
+  const routeCenter = routeBounds.getCenter(new THREE.Vector3());
+  const routeSize = routeBounds.getSize(new THREE.Vector3());
+  const localExtent = Math.max(routeSize.x, routeSize.z, 300);
+  const overview = { pos: center.clone().add(new THREE.Vector3(-extent * .7, extent * .85, extent * .9)), target: center };
+  const local = { pos: routeCenter.clone().add(new THREE.Vector3(-localExtent * .8, localExtent * .55, localExtent * .9)), target: routeCenter };
+  const profile = { pos: routeCenter.clone().add(new THREE.Vector3(localExtent * .65, localExtent * .22, localExtent * 1.2)), target: routeCenter };
+  const marker = new THREE.Group();
+  marker.name = 'road-tour-path-marker';
+  if (droneModel) {
+    const model = droneModel.clone(true);
+    model.position.set(0, 0, 0);
+    model.rotation.set(0, 0, 0);
+    model.scale.setScalar(1);
+    const modelSize = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    model.scale.setScalar(12 / Math.max(modelSize.x, modelSize.y, modelSize.z));
+    marker.add(model);
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(9, .65, 6, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, toneMapped: false }));
+  ring.rotation.x = Math.PI / 2;
+  marker.add(ring);
+  marker.visible = false;
+  scene.add(marker);
+  controls.enabled = false;
+  controls.enableDamping = false;
+  scene.fog.near = 12000;
+  scene.fog.far = 40000;
+  let mode = '';
+  const setMode = value => {
+    if (value === mode) return;
+    mode = value;
+    if (value === 'primary') {
+      roadRoutes.setAltitude('primary');
+      roadRoutes.setSelection({ routeId: 'all', portId: 'all', search: 'PORT-', limit: 100 });
+      roadRoutes.setPorts(true);
+    } else {
+      roadRoutes.setAltitude('ramp140');
+      roadRoutes.setSelection({ routeId: value === 'selected' ? route.id : 'all', portId: 'all', search: '', limit: 100 });
+      roadRoutes.setPorts(value !== 'selected');
+    }
+  };
+  const poseBlend = (a, b, t) => ({ pos: a.pos.clone().lerp(b.pos, t), target: a.target.clone().lerp(b.target, t) });
+  const followPose = t => {
+    const p = pointAt(ease((t - 22) / 14));
+    return { pos: p.clone().add(new THREE.Vector3(-150, 250, 300)), target: p };
+  };
+  function update(time) {
+    const t = Math.max(0, Math.min(duration, time));
+    let pose, chapter, progress = null;
+    if (t < 9) {
+      setMode('primary'); chapter = 'overview';
+      pose = poseBlend(overview, { pos: overview.pos.clone().add(new THREE.Vector3(extent * .18, -extent * .12, -extent * .1)), target: center }, ease(t / 9));
+    } else if (t < 15) {
+      setMode('primary'); chapter = 'approach';
+      pose = poseBlend({ pos: overview.pos.clone().add(new THREE.Vector3(extent * .18, -extent * .12, -extent * .1)), target: center }, local, ease((t - 9) / 6));
+    } else if (t < 22) {
+      setMode('selected'); chapter = 'ramp';
+      pose = poseBlend(local, profile, ease((t - 15) / 7));
+    } else if (t < 36) {
+      setMode('selected'); chapter = 'follow';
+      progress = ease((t - 22) / 14);
+      pose = t < 25 ? poseBlend(profile, followPose(t), ease((t - 22) / 3)) : followPose(t);
+    } else if (t < 42) {
+      setMode('selected'); chapter = 'profile';
+      pose = poseBlend(followPose(36), profile, ease((t - 36) / 6));
+    } else {
+      setMode('ramps'); chapter = 'closing';
+      pose = poseBlend(profile, overview, ease((t - 42) / 6));
+    }
+    marker.visible = chapter === 'follow';
+    if (marker.visible) {
+      marker.position.copy(pointAt(progress));
+      const ahead = pointAt(Math.min(1, progress + .005));
+      const behind = pointAt(Math.max(0, progress - .005));
+      marker.rotation.y = Math.atan2(ahead.x - behind.x, ahead.z - behind.z);
+    }
+    camera.up.set(0, 1, 0);
+    camera.position.copy(pose.pos);
+    controls.target.copy(pose.target);
+    camera.lookAt(controls.target);
+    controls.update();
+    onFrame({ time: t, chapter, progress, height: progress == null ? null : pointAt(progress).y, route });
+  }
+  return { duration, update, routeId: route.id };
+}
