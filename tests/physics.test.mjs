@@ -92,7 +92,7 @@ test('レイヤーから外れた高度で飛ぶと layer で FAIL', () => {
   v.forEach(assertShape);
 });
 
-test('ラッシュ 50 機: 運転間隔が短いと near_miss で FAIL し、hint どおり延ばすと PASS', () => {
+test('50 機: 間隔が短いと near_miss で FAIL し、safeHeadway まで延ばすと PASS', () => {
   const rush = baseNetwork();
   rush.trips = tripsOn(rush, 'F', 'down', 20, 50);
   const t0 = performance.now();
@@ -107,10 +107,10 @@ test('ラッシュ 50 機: 運転間隔が短いと near_miss で FAIL し、hin
   assert.equal(v.type, 'near_miss');
   assert.equal(v.trips.length, 2);
   assert.ok(v.distance_m < spec.safety.min_separation_m);
-  assert.match(v.hint, /headway_s を (\d+) 秒以上/);
+  assert.match(v.hint, /発車間隔が 20 秒しかなく/);
 
-  const need = Number(v.hint.match(/headway_s を (\d+) 秒以上/)[1]);
-  assert.equal(need, safeHeadway(rush, 'F', 'down', { sepH: 50, cruise: 15 }));
+  const need = safeHeadway(rush, 'F', 'down', { sepH: 50, cruise: 15 });
+  assert.match(v.hint, new RegExp(`発車間隔が ${need} 秒以上`));
   const fixed = baseNetwork();
   fixed.trips = tripsOn(fixed, 'F', 'down', need, 50);
   const good = checkPhysics(fixed, spec);

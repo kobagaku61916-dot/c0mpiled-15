@@ -292,13 +292,13 @@
         },
         {
           "station": "OMS",
-          "arr": 165,
-          "dep": 197
+          "arr": 162,
+          "dep": 194
         },
         {
           "station": "AOI",
-          "arr": 335,
-          "dep": 335
+          "arr": 332,
+          "dep": 332
         }
       ]
     },
@@ -315,21 +315,67 @@
         },
         {
           "station": "OMS",
-          "arr": 285,
-          "dep": 317
+          "arr": 282,
+          "dep": 314
         },
         {
           "station": "AOI",
-          "arr": 455,
-          "dep": 455
+          "arr": 452,
+          "dep": 452
         }
       ]
     },
     {
       "id": "G-003",
       "line": "G",
-      "direction": "up",
+      "direction": "down",
       "drone": "D-03",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 240,
+          "dep": 268
+        },
+        {
+          "station": "OMS",
+          "arr": 402,
+          "dep": 434
+        },
+        {
+          "station": "AOI",
+          "arr": 572,
+          "dep": 572
+        }
+      ]
+    },
+    {
+      "id": "G-004",
+      "line": "G",
+      "direction": "down",
+      "drone": "D-04",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 360,
+          "dep": 388
+        },
+        {
+          "station": "OMS",
+          "arr": 522,
+          "dep": 554
+        },
+        {
+          "station": "AOI",
+          "arr": 692,
+          "dep": 692
+        }
+      ]
+    },
+    {
+      "id": "G-005",
+      "line": "G",
+      "direction": "up",
+      "drone": "D-05",
       "stops": [
         {
           "station": "AOI",
@@ -343,8 +389,77 @@
         },
         {
           "station": "SBY",
-          "arr": 335,
-          "dep": 335
+          "arr": 338,
+          "dep": 338
+        }
+      ]
+    },
+    {
+      "id": "G-006",
+      "line": "G",
+      "direction": "up",
+      "drone": "D-06",
+      "stops": [
+        {
+          "station": "AOI",
+          "arr": 120,
+          "dep": 150
+        },
+        {
+          "station": "OMS",
+          "arr": 290,
+          "dep": 322
+        },
+        {
+          "station": "SBY",
+          "arr": 458,
+          "dep": 458
+        }
+      ]
+    },
+    {
+      "id": "G-007",
+      "line": "G",
+      "direction": "up",
+      "drone": "D-07",
+      "stops": [
+        {
+          "station": "AOI",
+          "arr": 240,
+          "dep": 270
+        },
+        {
+          "station": "OMS",
+          "arr": 410,
+          "dep": 442
+        },
+        {
+          "station": "SBY",
+          "arr": 578,
+          "dep": 578
+        }
+      ]
+    },
+    {
+      "id": "G-008",
+      "line": "G",
+      "direction": "up",
+      "drone": "D-08",
+      "stops": [
+        {
+          "station": "AOI",
+          "arr": 360,
+          "dep": 390
+        },
+        {
+          "station": "OMS",
+          "arr": 530,
+          "dep": 562
+        },
+        {
+          "station": "SBY",
+          "arr": 698,
+          "dep": 698
         }
       ]
     },
@@ -352,7 +467,7 @@
       "id": "F-001",
       "line": "F",
       "direction": "down",
-      "drone": "D-04",
+      "drone": "D-09",
       "stops": [
         {
           "station": "SBY",
@@ -366,8 +481,8 @@
         },
         {
           "station": "SJK",
-          "arr": 468,
-          "dep": 468
+          "arr": 469,
+          "dep": 469
         }
       ]
     },
@@ -375,7 +490,7 @@
       "id": "F-002",
       "line": "F",
       "direction": "down",
-      "drone": "D-05",
+      "drone": "D-10",
       "stops": [
         {
           "station": "SBY",
@@ -389,16 +504,62 @@
         },
         {
           "station": "SJK",
-          "arr": 588,
-          "dep": 588
+          "arr": 589,
+          "dep": 589
         }
       ]
     },
     {
       "id": "F-003",
       "line": "F",
+      "direction": "down",
+      "drone": "D-11",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 270,
+          "dep": 306
+        },
+        {
+          "station": "MJN",
+          "arr": 457,
+          "dep": 498
+        },
+        {
+          "station": "SJK",
+          "arr": 709,
+          "dep": 709
+        }
+      ]
+    },
+    {
+      "id": "F-004",
+      "line": "F",
+      "direction": "down",
+      "drone": "D-12",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 390,
+          "dep": 426
+        },
+        {
+          "station": "MJN",
+          "arr": 577,
+          "dep": 618
+        },
+        {
+          "station": "SJK",
+          "arr": 829,
+          "dep": 829
+        }
+      ]
+    },
+    {
+      "id": "F-005",
+      "line": "F",
       "direction": "up",
-      "drone": "D-06",
+      "drone": "D-13",
       "stops": [
         {
           "station": "SJK",
@@ -407,45 +568,186 @@
         },
         {
           "station": "MJN",
-          "arr": 281,
-          "dep": 322
+          "arr": 282,
+          "dep": 323
         },
         {
           "station": "SBY",
-          "arr": 468,
-          "dep": 468
+          "arr": 469,
+          "dep": 469
         }
       ]
     },
     {
-      "id": "T-001",
+      "id": "F-006",
+      "line": "F",
+      "direction": "up",
+      "drone": "D-14",
+      "stops": [
+        {
+          "station": "SJK",
+          "arr": 150,
+          "dep": 184
+        },
+        {
+          "station": "MJN",
+          "arr": 402,
+          "dep": 443
+        },
+        {
+          "station": "SBY",
+          "arr": 589,
+          "dep": 589
+        }
+      ]
+    },
+    {
+      "id": "F-007",
+      "line": "F",
+      "direction": "up",
+      "drone": "D-15",
+      "stops": [
+        {
+          "station": "SJK",
+          "arr": 270,
+          "dep": 304
+        },
+        {
+          "station": "MJN",
+          "arr": 522,
+          "dep": 563
+        },
+        {
+          "station": "SBY",
+          "arr": 709,
+          "dep": 709
+        }
+      ]
+    },
+    {
+      "id": "F-008",
+      "line": "F",
+      "direction": "up",
+      "drone": "D-16",
+      "stops": [
+        {
+          "station": "SJK",
+          "arr": 390,
+          "dep": 424
+        },
+        {
+          "station": "MJN",
+          "arr": 642,
+          "dep": 683
+        },
+        {
+          "station": "SBY",
+          "arr": 829,
+          "dep": 829
+        }
+      ]
+    },
+    {
+      "id": "T-005",
       "line": "T",
       "direction": "down",
-      "drone": "D-03",
+      "drone": "D-05",
       "stops": [
         {
           "station": "SBY",
-          "arr": 355,
-          "dep": 375
+          "arr": 358,
+          "dep": 378
         },
         {
           "station": "DKY",
-          "arr": 476,
-          "dep": 503
+          "arr": 480,
+          "dep": 507
         },
         {
           "station": "NKM",
-          "arr": 606,
-          "dep": 606
+          "arr": 611,
+          "dep": 611
         }
       ],
-      "through_from": "G-003"
+      "through_from": "G-005"
     },
     {
-      "id": "T-002",
+      "id": "T-006",
+      "line": "T",
+      "direction": "down",
+      "drone": "D-06",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 478,
+          "dep": 498
+        },
+        {
+          "station": "DKY",
+          "arr": 600,
+          "dep": 627
+        },
+        {
+          "station": "NKM",
+          "arr": 731,
+          "dep": 731
+        }
+      ],
+      "through_from": "G-006"
+    },
+    {
+      "id": "T-007",
+      "line": "T",
+      "direction": "down",
+      "drone": "D-07",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 598,
+          "dep": 618
+        },
+        {
+          "station": "DKY",
+          "arr": 720,
+          "dep": 747
+        },
+        {
+          "station": "NKM",
+          "arr": 851,
+          "dep": 851
+        }
+      ],
+      "through_from": "G-007"
+    },
+    {
+      "id": "T-008",
+      "line": "T",
+      "direction": "down",
+      "drone": "D-08",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 718,
+          "dep": 738
+        },
+        {
+          "station": "DKY",
+          "arr": 840,
+          "dep": 867
+        },
+        {
+          "station": "NKM",
+          "arr": 971,
+          "dep": 971
+        }
+      ],
+      "through_from": "G-008"
+    },
+    {
+      "id": "T-001",
       "line": "T",
       "direction": "up",
-      "drone": "D-08",
+      "drone": "D-17",
       "stops": [
         {
           "station": "NKM",
@@ -465,38 +767,215 @@
       ]
     },
     {
+      "id": "T-002",
+      "line": "T",
+      "direction": "up",
+      "drone": "D-18",
+      "stops": [
+        {
+          "station": "NKM",
+          "arr": 180,
+          "dep": 206
+        },
+        {
+          "station": "DKY",
+          "arr": 310,
+          "dep": 337
+        },
+        {
+          "station": "SBY",
+          "arr": 431,
+          "dep": 431
+        }
+      ]
+    },
+    {
+      "id": "T-003",
+      "line": "T",
+      "direction": "up",
+      "drone": "D-19",
+      "stops": [
+        {
+          "station": "NKM",
+          "arr": 300,
+          "dep": 326
+        },
+        {
+          "station": "DKY",
+          "arr": 430,
+          "dep": 457
+        },
+        {
+          "station": "SBY",
+          "arr": 551,
+          "dep": 551
+        }
+      ]
+    },
+    {
+      "id": "T-004",
+      "line": "T",
+      "direction": "up",
+      "drone": "D-20",
+      "stops": [
+        {
+          "station": "NKM",
+          "arr": 420,
+          "dep": 446
+        },
+        {
+          "station": "DKY",
+          "arr": 550,
+          "dep": 577
+        },
+        {
+          "station": "SBY",
+          "arr": 671,
+          "dep": 671
+        }
+      ]
+    },
+    {
       "id": "H-001",
       "line": "H",
       "direction": "down",
-      "drone": "D-09",
+      "drone": "D-21",
       "stops": [
         {
           "station": "SBY",
-          "arr": 0,
-          "dep": 20
+          "arr": 90,
+          "dep": 110
         },
         {
           "station": "EBS",
-          "arr": 158,
-          "dep": 158
+          "arr": 249,
+          "dep": 249
         }
       ]
     },
     {
       "id": "H-002",
       "line": "H",
+      "direction": "down",
+      "drone": "D-22",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 210,
+          "dep": 230
+        },
+        {
+          "station": "EBS",
+          "arr": 369,
+          "dep": 369
+        }
+      ]
+    },
+    {
+      "id": "H-003",
+      "line": "H",
+      "direction": "down",
+      "drone": "D-23",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 330,
+          "dep": 350
+        },
+        {
+          "station": "EBS",
+          "arr": 489,
+          "dep": 489
+        }
+      ]
+    },
+    {
+      "id": "H-004",
+      "line": "H",
+      "direction": "down",
+      "drone": "D-24",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 450,
+          "dep": 470
+        },
+        {
+          "station": "EBS",
+          "arr": 609,
+          "dep": 609
+        }
+      ]
+    },
+    {
+      "id": "H-005",
+      "line": "H",
       "direction": "up",
-      "drone": "D-10",
+      "drone": "D-25",
       "stops": [
         {
           "station": "EBS",
-          "arr": 0,
-          "dep": 23
+          "arr": 90,
+          "dep": 113
         },
         {
           "station": "SBY",
-          "arr": 158,
-          "dep": 158
+          "arr": 249,
+          "dep": 249
+        }
+      ]
+    },
+    {
+      "id": "H-006",
+      "line": "H",
+      "direction": "up",
+      "drone": "D-26",
+      "stops": [
+        {
+          "station": "EBS",
+          "arr": 210,
+          "dep": 233
+        },
+        {
+          "station": "SBY",
+          "arr": 369,
+          "dep": 369
+        }
+      ]
+    },
+    {
+      "id": "H-007",
+      "line": "H",
+      "direction": "up",
+      "drone": "D-27",
+      "stops": [
+        {
+          "station": "EBS",
+          "arr": 330,
+          "dep": 353
+        },
+        {
+          "station": "SBY",
+          "arr": 489,
+          "dep": 489
+        }
+      ]
+    },
+    {
+      "id": "H-008",
+      "line": "H",
+      "direction": "up",
+      "drone": "D-28",
+      "stops": [
+        {
+          "station": "EBS",
+          "arr": 450,
+          "dep": 473
+        },
+        {
+          "station": "SBY",
+          "arr": 609,
+          "dep": 609
         }
       ]
     }

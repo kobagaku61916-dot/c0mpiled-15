@@ -32,6 +32,7 @@ export function checkPhysics(network, spec) {
     z0: b.pos[1] - b.size[1] / 2, z1: b.pos[1] + b.size[1] / 2,
   }));
   const lineById = new Map(network.lines.map((l) => [l.id, l]));
+  const headway = network.overrides?.headway_s ?? spec.service?.headway_s; // いまのダイヤの headway_s
 
   const flights = [];
   for (const trip of network.trips) {
@@ -111,7 +112,8 @@ export function checkPhysics(network, spec) {
           type: 'near_miss', trips: [a.f.trip.id, b.f.trip.id], t,
           pos: { x: (a.p.x + b.p.x) / 2, y: (a.p.y + b.p.y) / 2, z: (a.p.z + b.p.z) / 2 },
           distance_m: dh, vertical_m: dv,
-          hint: nearMissHint(network, a.f.trip, b.f.trip, dh, dv, { sepH, sepV, cruise }),
+          hint: nearMissHint(network, a.f.trip, b.f.trip, dh, dv, { sepH, sepV, cruise, headway }),
+          needs_headway_s: needHeadway(network, a.f.trip, b.f.trip, { sepH, cruise, headway }),
         }));
       }
     }
@@ -142,6 +144,9 @@ export function checkPhysics(network, spec) {
       t_start: tStart,
       t_end: tEnd,
       violations_total: all.length,
+      headway_s: headway ?? null,
+      // near_miss をすべて解くのに要る headway_s（追いつきが原因のものだけ。無ければ null）
+      suggested_headway_s: all.reduce((m, v) => (v.needs_headway_s > (m ?? 0) ? v.needs_headway_s : m), null),
       by_type: byType,
       closest_pair: closest && { trips: closest.trips, t: r1(closest.t), distance_m: r1(closest.distance_m) },
     },
@@ -165,13 +170,26 @@ export function safeHeadway(network, lineId, direction, { sepH, cruise }) {
   return Math.ceil(leg / slow - leg / fast + sepH / slow);
 }
 
-function nearMissHint(network, a, b, dh, dv, { sepH, sepV, cruise }) {
+// 同じ線路の2便の追いつきを解くのに要る headway_s。発車間隔は headway_s に比例するので、
+// いまの headway_s × （要る発車間隔 ÷ いまの発車間隔）。追いつきでなければ undefined
+function needHeadway(network, a, b, { sepH, cruise, headway }) {
+  if (a.line !== b.line || a.direction !== b.direction || !headway) return undefined;
+  const gap = Math.abs(a.stops[0].dep - b.stops[0].dep);
+  const need = safeHeadway(network, a.line, a.direction, { sepH, cruise });
+  return gap > 0 ? Math.ceil((headway * need) / gap) : undefined;
+}
+
+function nearMissHint(network, a, b, dh, dv, { sepH, sepV, cruise, headway }) {
   const where = `水平 ${r1(dh)}m・垂直 ${r1(dv)}m（必要: 水平 ${sepH}m 以上または垂直 ${sepV}m 以上）`;
   if (a.line === b.line && a.direction === b.direction) {
     const gap = Math.abs(a.stops[0].dep - b.stops[0].dep);
     const [lead, follow] = a.stops[0].dep <= b.stops[0].dep ? [a, b] : [b, a];
     const need = safeHeadway(network, a.line, a.direction, { sepH, cruise });
-    return `${a.line} 線 ${a.direction} で後続 ${follow.id} が先行 ${lead.id} に追いついた。${where}。運転間隔が ${r1(gap)} 秒しかなく、突風で速い機体が遅い機体に追いつく。engine/overrides.json で ${a.line} 線の headway_s を ${need} 秒以上に延ばす。`;
+    const fix = needHeadway(network, a, b, { sepH, cruise, headway });
+    const how = fix
+      ? `engine/overrides.json の headway_s を ${headway} → ${fix} 秒以上に延ばす（発車間隔が ${need} 秒以上になる）。`
+      : `発車間隔を ${need} 秒以上に延ばす。`;
+    return `${a.line} 線 ${a.direction} で後続 ${follow.id} が先行 ${lead.id} に追いついた。${where}。発車間隔が ${r1(gap)} 秒しかなく、突風で速い機体が遅い機体に追いつく。${how}`;
   }
   if (a.line === b.line) {
     return `${a.line} 線の上りと下り（${a.id} と ${b.id}）が近づいた。${where}。engine/router.mjs で複線の左右のずらし幅を広げる。`;

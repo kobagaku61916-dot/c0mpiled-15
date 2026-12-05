@@ -38,6 +38,25 @@ export function gustSpeed(network, trip, leg) {
   return cruise * (1 + (hash01(`${seed}|${trip.id}|${leg}`) * 2 - 1) * speedVar);
 }
 
+// 停車点 = 経路の頂点のうち駅に最も近いもの（前から順に割り当てる。残りは通過点）
+// stopIndices(track, [[x, z], ...]) -> 頂点の番号の配列。経路の頂点が足りなければ null
+export function stopIndices(track, positions) {
+  const out = [];
+  let from = 0;
+  for (const pos of positions) {
+    if (from >= track.length) return null;
+    let best = from;
+    let bestD = Infinity;
+    for (let i = from; i < track.length; i++) {
+      const d = Math.hypot(track[i][0] - pos[0], track[i][2] - pos[1]);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    out.push(best);
+    from = best + 1;
+  }
+  return out;
+}
+
 const cache = new WeakMap(); // trip -> { network, plan }
 
 function buildPlan(network, trip) {
@@ -48,21 +67,13 @@ function buildPlan(network, trip) {
   const alt = line.altitude_m ?? track[0][1];
   const stationById = new Map(network.stations.map((s) => [s.id, s]));
 
-  // 停車点 = 経路の頂点のうち駅に最も近いもの（前から順に割り当てる。残りは通過点）
-  const points = [];
-  let from = 0;
-  for (const stop of stops) {
-    const st = stationById.get(stop.station);
-    if (!st || from >= track.length) return null;
-    let best = from;
-    let bestD = Infinity;
-    for (let i = from; i < track.length; i++) {
-      const d = Math.hypot(track[i][0] - st.pos[0], track[i][2] - st.pos[1]);
-      if (d < bestD) { bestD = d; best = i; }
-    }
-    points.push({ idx: best, x: track[best][0], z: track[best][2], roof: st.roof_m ?? 0, arr: stop.arr, dep: stop.dep });
-    from = best + 1;
-  }
+  const sts = stops.map((stop) => stationById.get(stop.station));
+  if (sts.some((st) => !st)) return null;
+  const idx = stopIndices(track, sts.map((st) => st.pos));
+  if (!idx) return null;
+  const points = stops.map((stop, i) => ({
+    idx: idx[i], x: track[idx[i]][0], z: track[idx[i]][2], roof: sts[i].roof_m ?? 0, arr: stop.arr, dep: stop.dep,
+  }));
 
   const legs = [];
   for (let i = 0; i + 1 < points.length; i++) {
