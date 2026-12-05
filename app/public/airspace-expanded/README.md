@@ -29,6 +29,7 @@ The 120 proposed port IDs and road attachments are preserved. Of 7,140 unordered
 | Primary routes | [road-routes.json](road-routes.json) / [road-routes.geojson](road-routes.geojson) |
 | Fixed-level candidates at 60 / 100 / 140 m | [road-route-altitudes.json](road-route-altitudes.json) |
 | Sloped transitions to 60 / 140 m cruise levels | [road-route-ramps.json](road-route-ramps.json) |
+| Provisional building-site to road-attachment links | [road-site-connectors.json](road-site-connectors.json) / [method and limits](road-site-connectors-method.md) |
 | All-primary comparison against `39e9442` | [road-smoothing-comparison.json](road-smoothing-comparison.json) |
 | Offline display including screening mesh | [kuro-claude-artifact.html](kuro-claude-artifact.html) |
 

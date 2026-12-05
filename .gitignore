@@ -8,3 +8,4 @@ dist/
 app/dist/
 __pycache__/
 *.pyc
+app/road-routes-ramp.png

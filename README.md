@@ -19,6 +19,8 @@ The smoothing update reduced horizontal turns greater than 15° from 270,232 to 
 
 Run `npm run dev` and open `http://localhost:5173/?net=roads&airspaceData=expanded`. Select `PORT-P01-P03` for a smoothed route, or switch to the 140 m ramp mode and select `RAMP140-P01-P03` for a climb and descent. The [standalone HTML](app/public/airspace-expanded/kuro-claude-artifact.html) includes the mesh, ports, and route modes. The checked-in MP4 predates smoothing; use the viewer or HTML for the updated geometry. `airspaceData=original` selects the earlier study.
 
+Cyan markers are provisional building sites; orange rings are road-airspace attachments. Dashed links now show [model-clear site-to-road connector candidates](app/public/airspace-expanded/road-site-connectors-method.md): 38/40 in the original study and 117/120 in the expanded study. Pink dashes mark the first 5 m of unverified rooftop departure. These short transfers may pass outside the carriageway; they are separate from the road-overhead route, and the timetable engine still starts at the aerial attachment. Neither the dashed link nor a blue marker establishes a usable landing site or authorized flight.
+
 ## How the prototype works
 
 A human edits the structured block in `SPEC.md`. General natural-language event intake, operational approval workflows, and production customer integrations are not implemented.

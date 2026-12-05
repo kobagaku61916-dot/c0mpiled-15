@@ -25,6 +25,8 @@ try {
       drawObjects: paths.children.length,
       oldNetworkVisible: window.__kuroDebug.scene.getObjectByName('legacy-network')?.visible,
       legend: document.querySelector('#roads-legend').textContent,
+      connectorObjects: road.group.getObjectByName('road-site-connectors-proposed')?.children.length,
+      visibleConnectors: road.group.getObjectByName('road-site-connectors-proposed')?.children.filter(item => item.visible).length,
     };
   });
   assert.equal(state.roadVisible, true);
@@ -33,6 +35,13 @@ try {
   assert.equal(state.oldNetworkVisible, false);
   assert.equal(state.siteMarkers, state.portCount);
   assert.equal(state.attachMarkers, state.attachCount);
+  const connectorFile = state.portCount === 120 ? '/airspace-expanded/road-site-connectors.json' : '/airspace/road-site-connectors.json';
+  const connectorData = await page.evaluate(async file => (await (await fetch(file)).json()), connectorFile);
+  const modelClear = connectorData.connectors.filter(item => item.status === 'model_clear_candidate');
+  assert.equal(connectorData.summary.port_count, state.portCount);
+  assert.equal(state.connectorObjects, modelClear.length * 2, 'each clear connector has a proposed line and an unverified departure stem');
+  assert.ok(state.visibleConnectors > 0 && state.visibleConnectors <= state.connectorObjects);
+  assert.match(state.legend, /proposed site connection, model-clear only/);
   assert.ok(await page.locator('#roads-route option').count() <= 201, 'large route lists stay bounded');
   assert.match(state.legend, /Road-overhead 3D routes/);
   assert.match(state.legend, new RegExp(`Station requests: ${state.summary.station_successes} / ${state.summary.station_requests} successful`));
@@ -40,6 +49,8 @@ try {
   if (state.portCount === 120) {
     await page.selectOption('#roads-altitude', '140');
     await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === '140');
+    assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.group.getObjectByName('road-site-connector-proposed-P01')?.visible), false,
+      'a connector at 100 m must not appear joined to a 140 m endpoint');
     const altitudeState = await page.evaluate(() => {
       const successful = window.__kuroDebug.roadRoutes.matchingRoutes.filter(route => route.status === 'success');
       return { count: successful.length, allAt140: successful.every(route => route.points.every(point => point[1] === 140)),
@@ -67,6 +78,8 @@ try {
       && point[1] !== points[index - 1][1] && point[0] !== points[index - 1][0]));
     await page.fill('#roads-search', rampState.example.id);
     await page.selectOption('#roads-route', rampState.example.id);
+    assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.group.getObjectByName('road-site-connector-proposed-P01')?.visible), true,
+      'the connector reappears when the selected ramp endpoint matches its attachment');
     assert.match(await page.locator('#roads-selection').textContent(), /10.0%/);
     await page.click('#roads-focus');
     await page.screenshot({ path: 'app/road-routes-ramp.png' });
@@ -102,6 +115,11 @@ try {
     const portId = await page.evaluate(() => window.__kuroDebug.roadRoutes.ports[0].id);
     await page.selectOption('#roads-port', portId);
     assert.ok(await page.evaluate(id => window.__kuroDebug.roadRoutes.matchingRoutes.every(route => route.from_port === id || route.to_port === id), portId));
+    assert.ok(await page.evaluate(() => {
+      const road = window.__kuroDebug.roadRoutes;
+      const size = road.bounds.getSize(new window.__kuroDebug.THREE.Vector3());
+      return Math.max(size.x, size.z) < 250;
+    }), 'focusing a selected port frames its site and road attachment');
     assert.equal(await page.locator('#roads-route').inputValue(), 'all');
     assert.equal(await page.evaluate(() => Boolean(window.__kuroDebug.scene.getObjectByName('road-selected-port-label'))), true);
     await page.uncheck('#roads-ports');

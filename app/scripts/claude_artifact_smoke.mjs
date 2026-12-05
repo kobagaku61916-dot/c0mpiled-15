@@ -22,6 +22,15 @@ try {
   const ready = await page.evaluate(() => window.__kuroArtifactReady);
   assert.ok(ready?.ports >= 1, 'Artifact needs port candidates');
   assert.ok(ready?.routes >= 1, 'Artifact needs successful routes');
+  const embedded = await page.evaluate(() => JSON.parse(document.getElementById('kuro-data').textContent));
+  assert.equal(ready.connectors, embedded.connectors.length);
+  assert.ok(ready.connectors > 0, 'Artifact includes model-clear site connection candidates');
+  assert.ok((await page.evaluate(() => window.__kuroArtifactDebug.snapshot().visibleConnectorIds)).length > 0);
+  await page.locator('#site-connectors').uncheck();
+  await settle(page);
+  assert.deepEqual(await page.evaluate(() => window.__kuroArtifactDebug.snapshot().visibleConnectorIds), []);
+  await page.locator('#site-connectors').check();
+  await settle(page);
   assert.deepEqual(ready.meshLayers.sort(), ['100', '140', '60']);
   await page.locator('#mesh-layer').selectOption('60');
   await settle(page);
@@ -98,6 +107,14 @@ try {
       await page.locator('#route-select').selectOption(expected.first.id);
       await settle(page);
       assert.match(await page.locator('#detail').innerText(),new RegExp(expected.first.id));
+      const fromConnector = embedded.connectors.find(connector => connector.port === expected.first.from);
+      if (fromConnector) {
+        const endpoint = expected.first.points[0];
+        const attachment = fromConnector.points.at(-1);
+        const matches = Math.hypot(...endpoint.map((value, index) => value - attachment[index])) < 1;
+        assert.equal((await page.evaluate(() => window.__kuroArtifactDebug.snapshot().visibleConnectorIds)).includes(fromConnector.port), matches,
+          `connector visibility must match the selected ${mode} endpoint height`);
+      }
       if(mode.startsWith('fixed'))assert.ok(expected.first.points.every(p=>p[1]===Number(mode.split('-')[1])));
       if(mode.startsWith('ramp'))assert.ok(expected.first.points.some((p,i,a)=>i>0&&p[1]!==a[i-1][1]&&(p[0]!==a[i-1][0]||p[2]!==a[i-1][2])));
       await page.locator('#route-search').fill('');

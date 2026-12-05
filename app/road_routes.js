@@ -61,12 +61,12 @@ function roadOutline(collection, coordinate) {
   return lines;
 }
 
-function legend(data, ports, base) {
+function legend(data, ports, base, connectorCounts) {
   const stationRequests = data.routes.filter(route => route.kind === 'station_request');
   const stationSuccesses = stationRequests.filter(route => route.status === 'success').length;
   const demonstrations = data.routes.filter(route => route.kind === 'demonstration' && route.status === 'success').length;
   const demand = data.routes.filter(route => route.kind === 'demand_port_pair');
-  return `<h3>Road-overhead 3D routes</h3><p><b>Candidate ports ${ports.length} sites</b> / road attachments: ${demand.filter(r => r.status === 'success').length} / ${demand.length} successful</p><p>Station requests: ${stationSuccesses} / ${stationRequests.length} successful; arbitrary-road demonstrations: ${demonstrations} cases</p><p class="road-note">Candidate ports and geometric routes only. Site agreements, operating permission, and safety remain unverified.</p><div class="road-colors">${[60, 100, 140].map(alt => `<span style="color:${COLORS[alt]}">■ ${alt} m</span>`).join(' ')} <span style="color:${COLORS.change}">■ Climb / descent</span></div><p>Cyan: provisional building site. Orange ring: road-overhead attachment. The connection is unverified and not drawn; rooftop suitability and landing permission are unverified.</p><p>White: route start. Red: end. Green: road outline. Thin lines show batches; a selected route uses a 1.5 m display radius, not a safety corridor.</p><p>Directional requests; reverse-direction validation, simultaneous operation, and timetable conflicts are not covered here.</p><details><summary>Data and unchecked conditions</summary><p>Missing road geometry can mean missing LOD2 coverage or locations outside the source extent.</p><p>Unverified: terrain/AGL, third parties/vehicles, regulatory coverage, aircraft performance, and weather. Site-to-road access needs separate design.</p><p><a href="${base}road-routes.json" target="_blank" rel="noopener">Route results JSON</a> / <a href="${base}README.md" target="_blank" rel="noopener">Method and sources</a></p></details>`;
+  return `<h3>Road-overhead 3D routes</h3><p><b>Candidate ports ${ports.length} sites</b> / road attachments: ${demand.filter(r => r.status === 'success').length} / ${demand.length} successful</p><p>Station requests: ${stationSuccesses} / ${stationRequests.length} successful; arbitrary-road demonstrations: ${demonstrations} cases</p><p class="road-note">Candidate ports and geometric routes only. Site agreements, operating permission, and safety remain unverified.</p><div class="road-colors">${[60, 100, 140].map(alt => `<span style="color:${COLORS[alt]}">■ ${alt} m</span>`).join(' ')} <span style="color:${COLORS.change}">■ Climb / descent</span></div><p>Cyan: provisional building site. Orange ring: road-overhead attachment. Pink dashed stem: unverified rooftop departure. Amber dashed line: proposed site connection, model-clear only (${connectorCounts.clear} / ${connectorCounts.total} candidates). Connections with modeled conflicts are hidden. Rooftop suitability and landing permission are unverified.</p><p>White: route start. Red: end. Green: road outline. Thin lines show batches; a selected route uses a 1.5 m display radius, not a safety corridor.</p><p>Directional requests; reverse-direction validation, simultaneous operation, and timetable conflicts are not covered here.</p><details><summary>Data and unchecked conditions</summary><p>Missing road geometry can mean missing LOD2 coverage or locations outside the source extent.</p><p>Unverified: terrain/AGL, third parties/vehicles, regulatory coverage, aircraft performance, and weather. Site-to-road access needs separate design.</p><p><a href="${base}road-routes.json" target="_blank" rel="noopener">Route results JSON</a> / <a href="${base}road-site-connectors.json" target="_blank" rel="noopener">Site connector candidates JSON</a> / <a href="${base}README.md" target="_blank" rel="noopener">Method and sources</a></p></details>`;
 }
 
 function routeLines(routes) {
@@ -153,12 +153,33 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     const content = await r.json();
     ports = Array.isArray(content) ? content : content.ports || [];
   }
+  let connectorRecords = [];
+  const connectorResponse = await fetch(`${root}road-site-connectors.json`);
+  if (connectorResponse.ok) {
+    const content = await connectorResponse.json();
+    if (!Array.isArray(content.connectors)) throw new Error('Invalid site connector data');
+    connectorRecords = content.connectors;
+  } else if (connectorResponse.status !== 404) {
+    throw new Error(`Site connector data unavailable (${connectorResponse.status})`);
+  }
+  const validPoint = point => Array.isArray(point) && point.length === 3 && point.every(Number.isFinite);
+  const connectorByPort = new Map();
+  for (const connector of connectorRecords) {
+    if (typeof connector.port_id !== 'string' || !Array.isArray(connector.points) || connector.points.some(point => !validPoint(point))) {
+      throw new Error(`Invalid site connector for ${connector.port_id || 'unknown port'}`);
+    }
+    if (connector.status === 'model_clear_candidate' && connector.points.length >= 2) connectorByPort.set(connector.port_id, connector);
+  }
+  const connectorCounts = { clear: connectorByPort.size, total: connectorRecords.length };
   const portGroup = new THREE.Group();
   portGroup.name = 'road-ports';
   group.add(portGroup);
+  const connectorGroup = new THREE.Group();
+  connectorGroup.name = 'road-site-connectors-proposed';
+  group.add(connectorGroup);
   const portPosition = port => {
     const pos = port.site_position || port.pos || port.position || port.requested;
-    return Array.isArray(pos) ? [pos[0], pos.length === 3 ? pos[1] + 3 : 3, pos.length === 3 ? pos[2] : pos[1]] : [(port.lon - data.coordinate_system.origin_lon) * data.coordinate_system.kx, 3, (port.lat - data.coordinate_system.origin_lat) * data.coordinate_system.kz];
+    return Array.isArray(pos) ? [pos[0], pos.length === 3 ? pos[1] : 3, pos.length === 3 ? pos[2] : pos[1]] : [(port.lon - data.coordinate_system.origin_lon) * data.coordinate_system.kx, 3, (port.lat - data.coordinate_system.origin_lat) * data.coordinate_system.kz];
   };
   for (const port of ports) {
     const point = portPosition(port);
@@ -176,6 +197,26 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       ring.name = `road-port-attach-${port.id}`;
       Object.assign(ring.userData, { portId: port.id, kind: 'attach' });
       portGroup.add(ring);
+    }
+  }
+  for (const [portId, connector] of connectorByPort) {
+    const port = ports.find(item => item.id === portId);
+    if (!port) continue;
+    const geometry = new THREE.BufferGeometry().setFromPoints(connector.points.map(vector));
+    const material = new THREE.LineDashedMaterial({ color: '#ffbd78', dashSize: 8, gapSize: 5, transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false });
+    const line = new THREE.Line(geometry, material);
+    line.computeLineDistances();
+    line.name = `road-site-connector-proposed-${portId}`;
+    line.userData.portId = portId;
+    connectorGroup.add(line);
+    if (validPoint(port.site_position)) {
+      const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([vector(port.site_position), vector(connector.points[0])]),
+        new THREE.LineDashedMaterial({ color: '#ff6aa7', dashSize: 2, gapSize: 2, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
+      stem.computeLineDistances();
+      stem.name = `road-rooftop-departure-unverified-${portId}`;
+      stem.userData.portId = portId;
+      stem.userData.kind = 'departure-stem';
+      connectorGroup.add(stem);
     }
   }
   let outline = null;
@@ -199,6 +240,13 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     const to = portDisplayName(portById.get(route.to_port)) || route.to_port || route.to_station || '';
     return `${route.status === 'success' ? 'OK' : 'failed'} ${route.id} ${from} → ${to}`;
   };
+  const matchingConnectorPort = (route, portId) => {
+    const connector = connectorByPort.get(portId);
+    if (!connector || !Array.isArray(route.points) || route.points.length < 2) return false;
+    const end = connector.points.at(-1);
+    const routeEnd = route.from_port === portId ? route.points[0] : route.to_port === portId ? route.points.at(-1) : null;
+    return routeEnd && Math.hypot(routeEnd[0] - end[0], routeEnd[1] - end[1], routeEnd[2] - end[2]) < 1;
+  };
   function setSelection(next) {
     selection = { ...selection, ...next, limit: Math.min(200, Math.max(1, Number(next.limit ?? selection.limit) || 50)) };
     const query = String(selection.search || '').trim().toLowerCase();
@@ -215,6 +263,16 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       paths.add(endpoint(selected.points[0], '#ffffff', `road-start-${selected.id}`));
       paths.add(endpoint(selected.points.at(-1), '#ff404e', `road-end-${selected.id}`));
     } else if (shown.length) paths.add(routeLines(shown));
+    const attachedPorts = new Set();
+    for (const route of shown) for (const portId of [route.from_port, route.to_port]) {
+      if (matchingConnectorPort(route, portId)) attachedPorts.add(portId);
+    }
+    for (const line of connectorGroup.children) {
+      const focused = line.userData.portId === selection.portId || (selected && [selected.from_port, selected.to_port].includes(line.userData.portId));
+      line.visible = attachedPorts.has(line.userData.portId);
+      line.material.color.set(line.userData.kind === 'departure-stem' ? '#ff6aa7' : focused ? '#ffe2ac' : '#ffbd78');
+      line.material.opacity = focused ? 1 : 0.72;
+    }
     for (const marker of portGroup.children) {
       const focused = marker.userData.portId === selection.portId;
       marker.material.color.set(focused ? '#ffffff' : marker.userData.kind === 'attach' ? '#ff9c4b' : '#45efff');
@@ -279,7 +337,9 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       const shapeNote = smoothed
         ? '<p><b>Straightened with corner fillets</b>. Corners remain where an assumed 10 m radius will not fit. Aircraft turning performance is unverified.</p>'
         : '';
-      return legend(data, ports, root) + shapeNote + altitudeNote;
+      return legend(data, ports, root, connectorCounts)
+        + '<p>The short site-to-road transfer can pass over land outside the carriageway; property access and third-party exposure are unverified.</p>'
+        + shapeNote + altitudeNote;
     },
     get activeAltitude() { return activeAltitude; },
     get profileHtml() {
@@ -296,12 +356,23 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       const port = portById.get(selection.portId);
       const access = selected?.endpoint_access;
       const failed = matches.filter(route => route.status !== 'success').length;
-      return `<p><b>Showing ${shown.length} routes</b> / ${matches.length} requests (${failed} failed)${selection.routeId === 'all' ? ` / limit ${selection.limit}` : ''}</p>${port ? `<p>Selected port: <b>${escape(portDisplayName(port))}</b> (${escape(port.id)})</p><p>Horizontal distance to road attachment: ${meters(port.connector_distance_m)} / demand-proxy score ${Number.isFinite(port.demand_score) ? port.demand_score.toFixed(2) : 'unavailable'} (proxy, not measured demand)<br>Site agreement, roof suitability, and access remain unverified.</p>` : ''}${selected ? `<article class="road-result"><b>${escape(routeLabel(selected))}</b><div>${selected.status === 'success' ? `Length ${meters(selected.length_m)} / height changes ${Number(selected.altitude_changes) || 0}` : escape(selected.failure_reason || 'No route')}</div><div>Distance to road: start ${meters(access?.from?.distance_m)} / end ${meters(access?.to?.distance_m)}</div><small>Road access is unverified and not drawn${selected.kind === 'demonstration' ? '. Synthetic endpoints for demonstration, not a station-to-station route.' : ''}</small></article>` : '<p>Select one route for its highlighted path, endpoints, or failure reason.</p>'}`;
+      const connectorLine = port ? connectorByPort.get(port.id) && connectorGroup.children.some(line => line.userData.portId === port.id && line.visible)
+        ? 'Pink rooftop departure stem is unverified. Amber dashed connection is a model-clear proposal only; takeoff and landing remain unverified.'
+        : 'No compatible site connection displayed for this route and altitude.' : '';
+      return `<p><b>Showing ${shown.length} routes</b> / ${matches.length} requests (${failed} failed)${selection.routeId === 'all' ? ` / limit ${selection.limit}` : ''}</p>${port ? `<p>Selected port: <b>${escape(portDisplayName(port))}</b> (${escape(port.id)})</p><p>Horizontal distance to road attachment: ${meters(port.connector_distance_m)} / demand-proxy score ${Number.isFinite(port.demand_score) ? port.demand_score.toFixed(2) : 'unavailable'} (proxy, not measured demand)<br>${connectorLine}<br>Site agreement, roof suitability, and access remain unverified.</p>` : ''}${selected ? `<article class="road-result"><b>${escape(routeLabel(selected))}</b><div>${selected.status === 'success' ? `Length ${meters(selected.length_m)} / height changes ${Number(selected.altitude_changes) || 0}` : escape(selected.failure_reason || 'No route')}</div><div>Distance to road: start ${meters(access?.from?.distance_m)} / end ${meters(access?.to?.distance_m)}</div><small>Site connections, where shown as amber dashes, are model-clear proposals only${selected.kind === 'demonstration' ? '. Synthetic endpoints for demonstration, not a station-to-station route.' : ''}</small></article>` : '<p>Select one route for its highlighted path, endpoints, or failure reason.</p>'}`;
     },
     setOutline(visible) { if (outline) outline.visible = visible; },
-    setPorts(visible) { portGroup.visible = visible; if (selectedPortLabel) selectedPortLabel.visible = visible; },
+    setPorts(visible) { portGroup.visible = visible; connectorGroup.visible = visible; if (selectedPortLabel) selectedPortLabel.visible = visible; },
     pickPort(raycaster) { return raycaster.intersectObjects(portGroup.visible ? portGroup.children : [], false)[0]?.object.userData.portId || null; },
     get bounds() {
+      if (selection.portId !== 'all' && selection.routeId === 'all') {
+        const port = portById.get(selection.portId);
+        if (port) {
+          const connector = connectorByPort.get(port.id);
+          const points = [portPosition(port), port.route_attach_position, ...(connector?.points || [])].filter(validPoint);
+          if (points.length) return new THREE.Box3().setFromPoints(points.map(vector)).expandByScalar(30);
+        }
+      }
       const bounds = new THREE.Box3().setFromObject(paths);
       if (bounds.isEmpty() || selection.routeId === 'all') for (const port of ports.filter(port => selection.portId === 'all' || port.id === selection.portId)) bounds.expandByPoint(vector(portPosition(port)));
       return bounds;

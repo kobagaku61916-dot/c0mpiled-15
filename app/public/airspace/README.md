@@ -62,7 +62,7 @@ The planner searches a 5 m horizontal grid at model heights of 60/100/140 m. His
 
 The original **40 candidates** generated **780 pair requests: 286 successful routes and 494 disconnected requests**. There were 24 sites in the main component, five in another, and 11 elsewhere. These counts describe connections between road attachment points, not commercial routes or completed building-to-building delivery access.
 
-`site_position` is a provisional building point and `route_attach_position` is above a road. Final access is unverified (`connector_verified:false`), as are roof shape, ownership, load capacity, and landing safety.
+`site_position` is a provisional building point and `route_attach_position` is above a road. The [provisional connector screen](road-site-connectors.json) finds direct model-clear geometry for 38 of 40 sites; see the [method and limits](../airspace-expanded/road-site-connectors-method.md). Final access is unverified (`connector_verified:false`), as are roof shape, ownership, load capacity, and landing safety.
 
 In the **historical station-based SPEC snapshot**, none of seven station requests succeeded at a 5 m grid. One **2,522.351 m** demonstration connected selected points on a connected road component. It did not satisfy a station request or verify station access. Failures are conditional on the data/model, not proofs of real-world impossibility. The current OD-only SPEC no longer produces those station requests.
 
