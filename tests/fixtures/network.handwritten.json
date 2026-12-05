@@ -1,0 +1,422 @@
+{
+  "lines": [
+    {
+      "id": "G",
+      "name": "Ginza Skyline",
+      "color": "#FF9500",
+      "operator": "A",
+      "layer": "express",
+      "stations": [
+        "SBY",
+        "OMS",
+        "AOI"
+      ],
+      "altitude_m": 100,
+      "tracks": {
+        "down": [
+          [
+            39,
+            100,
+            -7
+          ],
+          [
+            63,
+            100,
+            207
+          ],
+          [
+            1018,
+            100,
+            664
+          ],
+          [
+            2218,
+            100,
+            1264
+          ]
+        ],
+        "up": [
+          [
+            2182,
+            100,
+            1336
+          ],
+          [
+            982,
+            100,
+            736
+          ],
+          [
+            17,
+            100,
+            273
+          ],
+          [
+            -39,
+            100,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "F",
+      "name": "Fukutoshin Skyline",
+      "color": "#9C5E31",
+      "operator": "A",
+      "layer": "express_high",
+      "stations": [
+        "SBY",
+        "MJN",
+        "SJK"
+      ],
+      "altitude_m": 140,
+      "tracks": {
+        "down": [
+          [
+            38,
+            140,
+            -12
+          ],
+          [
+            439,
+            140,
+            1289
+          ],
+          [
+            939,
+            140,
+            3290
+          ]
+        ],
+        "up": [
+          [
+            861,
+            140,
+            3310
+          ],
+          [
+            361,
+            140,
+            1311
+          ],
+          [
+            -38,
+            140,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "T",
+      "name": "Toyoko Local",
+      "color": "#DA0442",
+      "operator": "B",
+      "layer": "local",
+      "stations": [
+        "SBY",
+        "DKY",
+        "NKM"
+      ],
+      "altitude_m": 60,
+      "tracks": {
+        "down": [
+          [
+            -37,
+            60,
+            16
+          ],
+          [
+            -438,
+            60,
+            -888
+          ],
+          [
+            -639,
+            60,
+            -1892
+          ]
+        ],
+        "up": [
+          [
+            -561,
+            60,
+            -1908
+          ],
+          [
+            -362,
+            60,
+            -912
+          ],
+          [
+            37,
+            60,
+            -16
+          ]
+        ]
+      }
+    },
+    {
+      "id": "H",
+      "name": "Hibiya Local",
+      "color": "#B5B5AC",
+      "operator": "B",
+      "layer": "local",
+      "stations": [
+        "SBY",
+        "EBS"
+      ],
+      "altitude_m": 60,
+      "tracks": {
+        "down": [
+          [
+            -31,
+            60,
+            -25
+          ],
+          [
+            869,
+            60,
+            -1125
+          ]
+        ],
+        "up": [
+          [
+            931,
+            60,
+            -1075
+          ],
+          [
+            31,
+            60,
+            25
+          ]
+        ]
+      }
+    }
+  ],
+  "trips": [
+    {
+      "id": "G-001",
+      "line": "G",
+      "direction": "down",
+      "drone": "D-01",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 0,
+          "dep": 28
+        },
+        {
+          "station": "OMS",
+          "arr": 165,
+          "dep": 197
+        },
+        {
+          "station": "AOI",
+          "arr": 335,
+          "dep": 335
+        }
+      ]
+    },
+    {
+      "id": "G-002",
+      "line": "G",
+      "direction": "down",
+      "drone": "D-02",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 120,
+          "dep": 148
+        },
+        {
+          "station": "OMS",
+          "arr": 285,
+          "dep": 317
+        },
+        {
+          "station": "AOI",
+          "arr": 455,
+          "dep": 455
+        }
+      ]
+    },
+    {
+      "id": "G-003",
+      "line": "G",
+      "direction": "up",
+      "drone": "D-03",
+      "stops": [
+        {
+          "station": "AOI",
+          "arr": 0,
+          "dep": 30
+        },
+        {
+          "station": "OMS",
+          "arr": 170,
+          "dep": 202
+        },
+        {
+          "station": "SBY",
+          "arr": 335,
+          "dep": 335
+        }
+      ]
+    },
+    {
+      "id": "F-001",
+      "line": "F",
+      "direction": "down",
+      "drone": "D-04",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 30,
+          "dep": 66
+        },
+        {
+          "station": "MJN",
+          "arr": 217,
+          "dep": 258
+        },
+        {
+          "station": "SJK",
+          "arr": 468,
+          "dep": 468
+        }
+      ]
+    },
+    {
+      "id": "F-002",
+      "line": "F",
+      "direction": "down",
+      "drone": "D-05",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 150,
+          "dep": 186
+        },
+        {
+          "station": "MJN",
+          "arr": 337,
+          "dep": 378
+        },
+        {
+          "station": "SJK",
+          "arr": 588,
+          "dep": 588
+        }
+      ]
+    },
+    {
+      "id": "F-003",
+      "line": "F",
+      "direction": "up",
+      "drone": "D-06",
+      "stops": [
+        {
+          "station": "SJK",
+          "arr": 30,
+          "dep": 64
+        },
+        {
+          "station": "MJN",
+          "arr": 281,
+          "dep": 322
+        },
+        {
+          "station": "SBY",
+          "arr": 468,
+          "dep": 468
+        }
+      ]
+    },
+    {
+      "id": "T-001",
+      "line": "T",
+      "direction": "down",
+      "drone": "D-03",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 355,
+          "dep": 375
+        },
+        {
+          "station": "DKY",
+          "arr": 476,
+          "dep": 503
+        },
+        {
+          "station": "NKM",
+          "arr": 606,
+          "dep": 606
+        }
+      ],
+      "through_from": "G-003"
+    },
+    {
+      "id": "T-002",
+      "line": "T",
+      "direction": "up",
+      "drone": "D-08",
+      "stops": [
+        {
+          "station": "NKM",
+          "arr": 60,
+          "dep": 86
+        },
+        {
+          "station": "DKY",
+          "arr": 190,
+          "dep": 217
+        },
+        {
+          "station": "SBY",
+          "arr": 311,
+          "dep": 311
+        }
+      ]
+    },
+    {
+      "id": "H-001",
+      "line": "H",
+      "direction": "down",
+      "drone": "D-09",
+      "stops": [
+        {
+          "station": "SBY",
+          "arr": 0,
+          "dep": 20
+        },
+        {
+          "station": "EBS",
+          "arr": 158,
+          "dep": 158
+        }
+      ]
+    },
+    {
+      "id": "H-002",
+      "line": "H",
+      "direction": "up",
+      "drone": "D-10",
+      "stops": [
+        {
+          "station": "EBS",
+          "arr": 0,
+          "dep": 23
+        },
+        {
+          "station": "SBY",
+          "arr": 158,
+          "dep": 158
+        }
+      ]
+    }
+  ]
+}

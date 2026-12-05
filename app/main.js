@@ -21,7 +21,13 @@ for (const s of network.stations) {
   box.position.set(s.pos[0], s.roof_m / 2, -s.pos[1]);
   scene.add(box);
 }
-// TODO(てった): ビル・路線（tracks）・trajectory.mjs で動く機体・timeline.log の表示
+for (const l of network.lines) {
+  for (const dir of ['down', 'up']) {
+    const pts = l.tracks[dir].map(([x, y, z]) => new THREE.Vector3(x, y, -z));
+    if (pts.length > 1) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: l.color })));
+  }
+}
+// TODO(てった): ビル・trajectory.mjs で動く機体・timeline.log の表示
 
 document.getElementById('log').textContent = `駅 ${network.stations.length}・路線 ${network.lines.length}・便 ${network.trips.length}（cam=${cam}）`;
 renderer.setAnimationLoop(() => renderer.render(scene, camera));

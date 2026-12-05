@@ -2,11 +2,23 @@
 import { writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadSpec } from './spec.mjs';
+import { routeLine } from './router.mjs';
 
 const specPath = new URL('../SPEC.md', import.meta.url);
 const outPath = new URL('../app/public/network.json', import.meta.url);
 const spec = loadSpec(specPath);
 const overrides = JSON.parse(readFileSync(new URL('./overrides.json', import.meta.url), 'utf8'));
+
+// router.mjs とダイヤ作りができるまでは、手書きの経路と便を使う（路線4本・便10本）
+const handwritten = JSON.parse(readFileSync(new URL('../tests/fixtures/network.handwritten.json', import.meta.url), 'utf8'));
+function tracksFor(id) {
+  try {
+    return routeLine(spec, id);
+  } catch (e) {
+    if (!String(e.message).startsWith('TODO')) throw e;
+    return handwritten.lines.find((l) => l.id === id)?.tracks ?? { down: [], up: [] };
+  }
+}
 
 const network = {
   spec_hash: createHash('sha1').update(readFileSync(specPath)).digest('hex'),
@@ -14,10 +26,10 @@ const network = {
   lines: Object.entries(spec.lines).map(([id, l]) => ({
     id, name: l.name, color: l.color, operator: l.operator,
     layer: l.layer, altitude_m: spec.layers[l.layer], stations: l.stations,
-    tracks: { down: [], up: [] }, // TODO(gaku): router.mjs で経路を入れる
+    tracks: tracksFor(id),
   })),
   through_service: (spec.through_service ?? []).map((t) => ({ from_line: t.from, to_line: t.to, hub: t.hub })),
-  trips: [], // TODO(gaku): ダイヤ（運転間隔・時差・余裕時分）を入れる
+  trips: handwritten.trips, // TODO(gaku): ダイヤ（運転間隔・時差・余裕時分）を SPEC から作る
   overrides,
 };
 
