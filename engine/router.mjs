@@ -10,6 +10,7 @@
 // 障害物は「余裕高 + 複線のずらし幅 + ROUTE_MARGIN_M」だけ太らせて避けるので、ずらした後の線路も余裕を保つ。
 // 乱数は使わない。同じ SPEC なら毎回同じ経路になる。
 import { zoneShape, pointInPolygon, distToPolygonEdge, segPolygonDistance } from './nofly.mjs';
+import { loadPlateau } from './plateau.mjs';
 
 export const TRACK_OFFSET_M = 40; // 中心線から各線路まで（上りと下りは 80m 離れる）
 const ROUTE_MARGIN_M = 10;
@@ -17,7 +18,7 @@ const CIRCLE_SIDES = 16; // 円を何角形で近似するか
 const EPS = 1e-6;
 
 // ---- 障害物（太らせた形）----
-function obstaclesFor(spec, altitude) {
+function obstaclesFor(spec, altitude, plateau) {
   const clearance = spec.safety.building_clearance_m;
   const grow = TRACK_OFFSET_M + ROUTE_MARGIN_M;
   const out = [];
@@ -25,6 +26,13 @@ function obstaclesFor(spec, altitude) {
     if (altitude >= b.height + clearance) continue; // 上を越えられる
     const g = clearance + grow;
     out.push({ kind: 'rect', name: b.name, x0: b.pos[0] - b.size[0] / 2 - g, x1: b.pos[0] + b.size[0] / 2 + g, z0: b.pos[1] - b.size[1] / 2 - g, z1: b.pos[1] + b.size[1] / 2 + g });
+  }
+  // 実測データは高度ごとに必要な棟だけ採用する。凸包の外接矩形を
+  // 複線幅とビル余裕高の分だけ広げるので、丸めた線路も安全側になる。
+  for (const [i, b] of (plateau?.buildings ?? []).entries()) {
+    if (altitude >= b.h + clearance) continue;
+    const g = clearance + grow;
+    out.push({ kind: 'rect', name: `PLATEAU-${i}`, x0: b.minX - g, x1: b.maxX + g, z0: b.minZ - g, z1: b.maxZ + g });
   }
   for (const z of spec.no_fly ?? []) {
     const s = zoneShape(z);
@@ -89,9 +97,8 @@ function cornersOf(o) {
 }
 
 // a から b への、障害物を避ける最短の折れ線
-function shortestPath(a, b, obstacles) {
+function shortestPathVisible(a, b, active) {
   // 駅そのものを覆っている障害物は避けようがないので、その区間では数えない
-  const active = obstacles.filter((o) => !contains(o, a) && !contains(o, b));
   const free = (p, q) => !active.some((o) => blocks(o, p, q));
   if (free(a, b)) return [a, b];
   const nodes = [a, b];
@@ -118,6 +125,27 @@ function shortestPath(a, b, obstacles) {
   return path;
 }
 
+function shortestPath(a, b, obstacles) {
+  // 最初は直線にかかる障害物のみで可視グラフを作る。迂回線が別の
+  // 障害物に当たれば追加して解き直す。全棟で全点対を調べずに済む。
+  const available = obstacles.filter((o) => !contains(o, a) && !contains(o, b));
+  const chosen = [];
+  const seen = new Set();
+  let path = [a, b];
+  for (let attempt = 0; attempt <= available.length; attempt++) {
+    let added = 0;
+    for (const o of available) {
+      if (seen.has(o)) continue;
+      if (path.slice(1).some((p, i) => blocks(o, path[i], p))) {
+        seen.add(o); chosen.push(o); added++;
+      }
+    }
+    if (!added) return path;
+    path = shortestPathVisible(a, b, chosen);
+  }
+  throw new Error('障害物を避ける経路が収束しません');
+}
+
 // 折れ線を進行方向の右へ d メートルずらす（角は二等分線の方向へ）
 function offsetRight(pts, d) {
   const normals = [];
@@ -140,11 +168,11 @@ function offsetRight(pts, d) {
 }
 
 // 路線の中心線（駅を順に結び、障害物を避ける）。戻り値は [[x, z], ...]
-export function centerline(spec, lineId) {
+export function centerline(spec, lineId, plateau = loadPlateau()) {
   const line = spec.lines[lineId];
   if (!line) throw new Error(`路線 ${lineId} が SPEC にありません`);
   const altitude = spec.layers[line.layer];
-  const obstacles = obstaclesFor(spec, altitude);
+  const obstacles = obstaclesFor(spec, altitude, plateau);
   const pts = [];
   line.stations.forEach((id, i) => {
     const pos = spec.stations[id].pos;
@@ -158,9 +186,9 @@ export function centerline(spec, lineId) {
   return pts;
 }
 
-export function routeLine(spec, lineId) {
+export function routeLine(spec, lineId, plateau = loadPlateau()) {
   const altitude = spec.layers[spec.lines[lineId]?.layer];
-  const center = centerline(spec, lineId);
+  const center = centerline(spec, lineId, plateau);
   const lift = (pts) => pts.map(([x, z]) => [Math.round(x), altitude, Math.round(z)]);
   return {
     down: lift(offsetRight(center, TRACK_OFFSET_M)),

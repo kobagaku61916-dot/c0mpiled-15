@@ -1,0 +1,9 @@
+{
+  "validated_at": "2026-12-05T08:05:23.896868+00:00",
+  "port_count": 40,
+  "status": "pass",
+  "failures": [],
+  "minimum_attach_road_boundary_distance_m": 2.0010096465461378,
+  "input_sha256": "6759292352f3b8d5fcd9d6157b53e1189f6c8fb89ad5cbce04b9065a670032af",
+  "scope": "Independent source-geometry point checks and attribute bounds; does not validate landing, ownership, site connector, observed demand or surveyed elevation"
+}

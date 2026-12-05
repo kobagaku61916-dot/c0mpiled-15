@@ -3,6 +3,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadSpec } from './spec.mjs';
 import { routeLine } from './router.mjs';
+import { loadPlateau } from './plateau.mjs';
 import { planTimetable } from './timetable.mjs';
 import { flightStats } from './metrics.mjs';
 
@@ -12,7 +13,8 @@ const spec = loadSpec(specPath);
 const overrides = JSON.parse(readFileSync(new URL('./overrides.json', import.meta.url), 'utf8'));
 
 // 経路は router.mjs が SPEC から引く（ビルと no_fly を避けた複線）。便は timetable.mjs が作る
-const tracksFor = (id) => routeLine(spec, id);
+const plateau = loadPlateau();
+const tracksFor = (id) => routeLine(spec, id, plateau);
 
 const stations = Object.entries(spec.stations).map(([id, s]) => ({ id, name: s.name, pos: s.pos, roof_m: s.roof_m }));
 const lines = Object.entries(spec.lines).map(([id, l]) => ({

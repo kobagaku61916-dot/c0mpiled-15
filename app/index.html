@@ -48,7 +48,12 @@
       #loading { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 18px; font-variant-numeric: tabular-nums; }
       #attrib { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #f2f4f6; background: rgba(12, 15, 22, 0.55); padding: 3px 8px; border-radius: 5px; pointer-events: none; }
       #attrib .warn { color: #ffb547; }
-      #aco-legend { left: 14px; bottom: 14px; max-width: 420px; font-size: 14px; }
+      /* 下の操作バー（#controls, bottom 14px）と重ならないよう、凡例は操作バーの上に置く */
+      #aco-legend { left: 14px; bottom: calc(var(--ctl-h, 80px) + 24px); max-width: 420px; max-height: calc(100% - 420px); overflow-y: auto; font-size: 14px; }
+      #export-menu { right: 14px; bottom: calc(var(--ctl-h, 80px) + 24px); display: none; font-size: 14px; }
+      #export-menu .t { font-weight: 700; margin-bottom: 6px; }
+      #export-menu button { display: block; width: 100%; text-align: left; margin: 4px 0; background: #1b2130; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+      #export-menu .note { margin-top: 6px; font-size: 12px; color: var(--dim); max-width: 260px; }
       #aco-legend .aco-t { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
       #aco-legend .row { display: flex; align-items: center; gap: 10px; margin: 3px 0; }
       #aco-legend .sw { width: 26px; height: 6px; border-radius: 3px; flex: none; }
@@ -67,7 +72,23 @@
       #airspace-panel td, #airspace-panel th { padding: 4px 2px; border-bottom: 1px solid var(--line); text-align: right; }
       #airspace-panel td:first-child, #airspace-panel th:first-child { text-align: left; }
       #airspace-panel a { color: #78d8f1; }
+      #airspace-cell { margin-top: 8px; padding: 8px; background: #1b2130; border: 1px solid #394458; border-radius: 5px; }
       .airspace-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; }
+      #roads-panel { display: none; padding: 12px 16px; overflow-y: auto; max-height: 72vh; border-bottom: 1px solid var(--line); font-size: 12px; }
+      #roads-panel h3 { font-size: 17px; margin: 8px 0; }
+      #roads-panel p { color: #b9c4d8; margin: 8px 0; }
+      #roads-panel .road-note { color: #ffd080; }
+      #roads-panel a { color: #78d8f1; }
+      #roads-panel label { display: inline-block; margin: 3px 8px 3px 0; }
+      #roads-panel button { background: #1b2130; border: 1px solid var(--line); color: var(--fg); border-radius: 4px; padding: 5px 8px; cursor: pointer; }
+      #roads-panel select { max-width: 100%; background: #1b2130; border: 1px solid var(--line); color: var(--fg); border-radius: 4px; padding: 5px; }
+      #roads-panel .roads-filter { display: block; margin: 7px 0; }
+      #roads-route, #roads-port { width: 100%; }
+      #roads-selection { border: 1px solid #394458; padding: 7px; margin-top: 8px; border-radius: 5px; }
+      .road-result { padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .road-result small { color: #a9b3c7; }
+      .road-ok { color: #68e8ba; }
+      .road-failed { color: #ffa0a7; }
     </style>
   </head>
   <body>
@@ -75,6 +96,13 @@
       <div id="stage">
         <div id="legend" class="card"><h1>KŪRO <small>Shibuya Sky Network</small></h1><div id="legend-body">loading…</div></div>
         <div id="aco-legend" class="card" style="display:none"></div>
+        <div id="export-menu" class="card"><div class="t">Export verified timetable</div>
+          <button data-export="kmz">DJI WPML (.kmz, first trip)</button>
+          <button data-export="geojson">GeoJSON (routes + stations)</button>
+          <button data-export="kml">KML (Google Earth)</button>
+          <button data-export="csv">Trips CSV (flight-plan draft)</button>
+          <div class="note">All 32 trips: <code>node app/scripts/export.mjs</code> → app/public/export/</div>
+        </div>
         <div id="badge" class="card" title="engine/trajectory.mjs の positionAt が未実装なので、ビューア内の仮の補間で動かしています">⚠ trajectory stub (viewer-only)</div>
         <div id="loading" class="card">loading…</div>
         <div id="attrib"></div>
@@ -85,15 +113,31 @@
           <input id="scrub" type="range" min="0" max="600" step="1" />
           <span>cam</span>
           <button data-cam="top">top</button><button data-cam="iso">iso</button><button data-cam="street">street</button>
+          <button id="exportbtn" title="Export the verified timetable for operators">Export</button>
           <button id="acobtn" title="Concept layer: 50,000 ACO routes between buildings (not checked by the physics gate)">ACO network</button>
           <button id="airspacebtn" title="地上条件と仮定の落下範囲から抽出した候補。飛行許可ではありません。">空域メッシュ</button>
+          <button id="roadsbtn" title="車道データに沿って探索した3D経路。運航許可は未確認。">車道経路</button>
         </div>
       </div>
       <aside id="side">
+        <section id="roads-panel" aria-label="車道上の3D経路">
+          <label><input type="checkbox" id="roads-outline" checked>車道の地表外形</label>
+          <label><input type="checkbox" id="roads-ports" checked>候補ポート</label>
+          <label><input type="checkbox" id="roads-legacy">既存4路線も表示</label>
+          <button id="roads-focus">生成経路に寄る</button>
+          <div id="roads-status" role="status"></div>
+          <div id="roads-legend"></div>
+          <label class="roads-filter">ポートで絞る（地図上の点も選択可能）<select id="roads-port"><option value="all">すべてのポート</option></select></label>
+          <label class="roads-filter">経路を選ぶ<select id="roads-route"><option value="all">まとめて表示</option></select></label>
+          <label>一括表示の上限（均等抽出） <select id="roads-limit"><option value="20">20 本</option><option value="50" selected>50 本</option><option value="100">100 本</option><option value="200">200 本</option></select></label>
+          <div id="roads-selection" aria-live="polite"></div>
+        </section>
         <section id="airspace-panel" aria-label="空域候補メッシュ">
+          <label>表示 <select id="airspace-mode"><option value="conditional">条件付き候補（市街地を含む）</option><option value="conservative">地上管理の仮定比較</option></select></label>
           <label>高度 <select id="airspace-alt"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="140">140 m</option><option value="all">全層</option></select></label>
-          <label>落下範囲 <select id="airspace-scenario"><option value="static">高度 1:1 の仮定</option></select></label>
+          <label id="airspace-scenario-label">落下範囲 <select id="airspace-scenario"><option value="static">高度 1:1 の仮定</option></select></label>
           <div id="airspace-status" role="status"></div>
+          <div id="airspace-cell" aria-live="polite">地図上のセルをクリックして理由を確認</div>
           <div id="airspace-legend"></div>
         </section>
         <header><div class="k">Factory line · timeline.log</div><div class="t">SPEC → gates → ship</div></header>

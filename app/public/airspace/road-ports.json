@@ -1,0 +1,2538 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T08:03:38.911218+00:00",
+  "coordinate_system": {
+    "axes": "[x, assumed local altitude, z]",
+    "origin_lat": 35.658,
+    "origin_lon": 139.7016,
+    "kx": 90448.31756642951,
+    "kz": 110940.0
+  },
+  "requested_port_count": 40,
+  "port_count": 40,
+  "ports": [
+    {
+      "id": "P01",
+      "name": "渋谷周辺・商業施設候補01",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -70.0,
+        100.0,
+        240.0
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        240.0
+      ],
+      "site_position": [
+        -54.29,
+        34.6,
+        241.011
+      ],
+      "connector_distance_m": 15.742,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 33854,
+      "demand_score": 99.8,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 347,
+        "weighted_floor_area_proxy": 1188863.0,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 32,
+          "業務施設": 77,
+          "商業施設": 206,
+          "運輸倉庫施設": 7,
+          "文教厚生施設": 19,
+          "共同住宅": 2,
+          "官公庁施設": 1,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_85664e55-655b-4ac9-a55f-8f3d3f6bf604",
+        "x": -54.29028103891349,
+        "z": 241.01066153107234,
+        "height_m": 34.6,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 180.39335775907082,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 1731.7762344870798
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 231.1,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P02",
+      "name": "渋谷周辺・共同住宅候補02",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -595.0,
+        100.0,
+        -220.0
+      ],
+      "route_attach_position": [
+        -595.0,
+        100.0,
+        -220.0
+      ],
+      "site_position": [
+        -618.03,
+        16.7,
+        -189.83
+      ],
+      "connector_distance_m": 37.955,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 28830,
+      "demand_score": 95.48,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 720,
+        "weighted_floor_area_proxy": 823443.5,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 145,
+          "店舗等併用住宅": 145,
+          "住宅": 172,
+          "文教厚生施設": 18,
+          "業務施設": 160,
+          "商業施設": 66,
+          "宿泊施設": 7,
+          "運輸倉庫施設": 6,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_de16dbe5-0a43-4596-a894-5076de3b2669",
+        "x": -618.0301458104706,
+        "z": -189.83015972892275,
+        "height_m": 16.7,
+        "usage_code": "412",
+        "usage_label": "共同住宅",
+        "footprint_area_m2": 137.25019880004163,
+        "storeys_proxy": 6.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 6.0,
+        "weighted_floor_area_proxy": 823.5011928002498
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 602.2,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P03",
+      "name": "表参道周辺・業務施設候補03",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        765.0,
+        100.0,
+        510.0
+      ],
+      "route_attach_position": [
+        765.0,
+        100.0,
+        510.0
+      ],
+      "site_position": [
+        815.316,
+        36.8,
+        533.556
+      ],
+      "connector_distance_m": 55.557,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 35329,
+      "demand_score": 93.06,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 451,
+        "weighted_floor_area_proxy": 745073.5,
+        "nearby_buildings_by_usage": {
+          "業務施設": 105,
+          "商業施設": 118,
+          "住宅": 43,
+          "店舗等併用住宅": 107,
+          "共同住宅": 41,
+          "文教厚生施設": 31,
+          "宿泊施設": 4,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_25886160-1dc5-4cb7-a65f-c76cae3eec95",
+        "x": 815.3158257689577,
+        "z": 533.5559786262338,
+        "height_m": 36.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 72.48240877307893,
+        "storeys_proxy": 6.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 6.0,
+        "weighted_floor_area_proxy": 434.8944526384736
+      },
+      "nearest_spec_station": "OMS",
+      "station_distance_m": 306.2,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P04",
+      "name": "渋谷周辺・業務施設候補04",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        525.0,
+        100.0,
+        -150.0
+      ],
+      "route_attach_position": [
+        525.0,
+        100.0,
+        -150.0
+      ],
+      "site_position": [
+        496.841,
+        31.4,
+        -140.338
+      ],
+      "connector_distance_m": 29.77,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 29416,
+      "demand_score": 91.26,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 597,
+        "weighted_floor_area_proxy": 709268.7,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 93,
+          "文教厚生施設": 28,
+          "業務施設": 173,
+          "作業所併用住宅": 2,
+          "住宅": 175,
+          "商業施設": 12,
+          "店舗等併用住宅": 108,
+          "宿泊施設": 4,
+          "運輸倉庫施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_273e4f1c-6072-48cc-a02d-3cd11b5270ba",
+        "x": 496.8414959451443,
+        "z": -140.337587989469,
+        "height_m": 31.4,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 943.1053363461108,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 7544.842690768886
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 567.1,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P05",
+      "name": "渋谷周辺・業務施設候補05",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        375.0,
+        100.0,
+        270.0
+      ],
+      "route_attach_position": [
+        375.0,
+        100.0,
+        270.0
+      ],
+      "site_position": [
+        387.293,
+        57.1,
+        284.167
+      ],
+      "connector_distance_m": 18.757,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 34038,
+      "demand_score": 98.69,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 377,
+        "weighted_floor_area_proxy": 1037906.9,
+        "nearby_buildings_by_usage": {
+          "業務施設": 199,
+          "店舗等併用住宅": 78,
+          "共同住宅": 30,
+          "商業施設": 23,
+          "文教厚生施設": 26,
+          "運輸倉庫施設": 3,
+          "宿泊施設": 3,
+          "官公庁施設": 2,
+          "住宅": 13
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_fa3e03a1-28cf-4059-9054-7cb4e66e7581",
+        "x": 387.29287090797857,
+        "z": 284.1670485071103,
+        "height_m": 57.1,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 653.6656649492635,
+        "storeys_proxy": 13.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 13.0,
+        "weighted_floor_area_proxy": 8497.653644340426
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 516.1,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P06",
+      "name": "渋谷周辺・商業施設候補06",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -495.0,
+        100.0,
+        375.0
+      ],
+      "route_attach_position": [
+        -495.0,
+        100.0,
+        375.0
+      ],
+      "site_position": [
+        -470.023,
+        12.0,
+        389.518
+      ],
+      "connector_distance_m": 28.89,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 34613,
+      "demand_score": 95.93,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 557,
+        "weighted_floor_area_proxy": 851411.2,
+        "nearby_buildings_by_usage": {
+          "商業施設": 211,
+          "官公庁施設": 8,
+          "店舗等併用住宅": 117,
+          "住宅": 86,
+          "業務施設": 62,
+          "共同住宅": 47,
+          "宿泊施設": 7,
+          "文教厚生施設": 16,
+          "作業所併用住宅": 2,
+          "運輸倉庫施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_ae6e07fd-4de5-404f-94c8-56cf4661d52e",
+        "x": -470.0227406700245,
+        "z": 389.5177422693331,
+        "height_m": 12.0,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 195.0529638718293,
+        "storeys_proxy": 3.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 3.0,
+        "weighted_floor_area_proxy": 702.1906699385854
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 566.1,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P07",
+      "name": "渋谷周辺・業務施設候補07",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -5.0,
+        100.0,
+        -155.0
+      ],
+      "route_attach_position": [
+        -5.0,
+        100.0,
+        -155.0
+      ],
+      "site_position": [
+        -14.156,
+        28.0,
+        -145.088
+      ],
+      "connector_distance_m": 13.494,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 29369,
+      "demand_score": 96.98,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 331,
+        "weighted_floor_area_proxy": 919784.2,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 82,
+          "業務施設": 125,
+          "商業施設": 43,
+          "文教厚生施設": 18,
+          "共同住宅": 27,
+          "運輸倉庫施設": 8,
+          "住宅": 16,
+          "宿泊施設": 10,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_22ee30fc-42d8-4d5a-a9d8-2d4d953b0ebf",
+        "x": -14.155975701483737,
+        "z": -145.0875825940809,
+        "height_m": 28.0,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 258.8324996357399,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 2588.324996357399
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 159.2,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P08",
+      "name": "渋谷周辺・業務施設候補08",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -390.0,
+        100.0,
+        75.0
+      ],
+      "route_attach_position": [
+        -390.0,
+        100.0,
+        75.0
+      ],
+      "site_position": [
+        -367.718,
+        26.6,
+        61.642
+      ],
+      "connector_distance_m": 25.98,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 32201,
+      "demand_score": 99.14,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 615,
+        "weighted_floor_area_proxy": 1074291.1,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 111,
+          "業務施設": 124,
+          "商業施設": 308,
+          "共同住宅": 34,
+          "住宅": 20,
+          "宿泊施設": 6,
+          "運輸倉庫施設": 3,
+          "文教厚生施設": 7,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_7aeb8d06-ed9f-4787-878f-d8be33cb2701",
+        "x": -367.71769130378993,
+        "z": 61.64185719094064,
+        "height_m": 26.6,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 246.84638523992237,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 1974.771081919379
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 321.9,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P09",
+      "name": "渋谷周辺・商業施設候補09",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        45.0,
+        100.0,
+        580.0
+      ],
+      "route_attach_position": [
+        45.0,
+        100.0,
+        580.0
+      ],
+      "site_position": [
+        22.929,
+        79.7,
+        578.296
+      ],
+      "connector_distance_m": 22.137,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 35505,
+      "demand_score": 94.59,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 409,
+        "weighted_floor_area_proxy": 784781.2,
+        "nearby_buildings_by_usage": {
+          "商業施設": 111,
+          "店舗等併用住宅": 69,
+          "共同住宅": 31,
+          "業務施設": 122,
+          "宿泊施設": 3,
+          "官公庁施設": 7,
+          "文教厚生施設": 30,
+          "住宅": 31,
+          "作業所併用住宅": 1,
+          "運輸倉庫施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_6c0c21b7-ef31-47de-8c94-e2d09e1016e3",
+        "x": 22.9290621862781,
+        "z": 578.2964977195572,
+        "height_m": 79.7,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 718.746842191489,
+        "storeys_proxy": 22.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 22.0,
+        "weighted_floor_area_proxy": 18974.91663385531
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 573.0,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P10",
+      "name": "渋谷周辺・業務施設候補10",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        280.0,
+        100.0,
+        -10.0
+      ],
+      "route_attach_position": [
+        280.0,
+        100.0,
+        -10.0
+      ],
+      "site_position": [
+        291.705,
+        31.9,
+        -10.531
+      ],
+      "connector_distance_m": 11.717,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 30801,
+      "demand_score": 99.09,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 318,
+        "weighted_floor_area_proxy": 1069959.1,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 19,
+          "文教厚生施設": 22,
+          "作業所併用住宅": 1,
+          "業務施設": 196,
+          "店舗等併用住宅": 36,
+          "商業施設": 18,
+          "運輸倉庫施設": 8,
+          "官公庁施設": 3,
+          "住宅": 11,
+          "宿泊施設": 4
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_b44e3fbf-8c68-449a-b179-db1d86ba4103",
+        "x": 291.70542907180095,
+        "z": -10.53055229878332,
+        "height_m": 31.9,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 158.7433418308285,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1428.6900764774566
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 342.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P11",
+      "name": "渋谷周辺・商業施設候補11",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -235.0,
+        100.0,
+        485.0
+      ],
+      "route_attach_position": [
+        -235.0,
+        100.0,
+        485.0
+      ],
+      "site_position": [
+        -236.294,
+        40.7,
+        502.481
+      ],
+      "connector_distance_m": 17.528,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 35222,
+      "demand_score": 97.91,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 372,
+        "weighted_floor_area_proxy": 978245.2,
+        "nearby_buildings_by_usage": {
+          "商業施設": 201,
+          "店舗等併用住宅": 53,
+          "業務施設": 75,
+          "官公庁施設": 10,
+          "住宅": 3,
+          "共同住宅": 10,
+          "宿泊施設": 3,
+          "文教厚生施設": 14,
+          "運輸倉庫施設": 2,
+          "作業所併用住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_cae04a2d-b4ef-4a0c-8c57-f4b8b5b4cc26",
+        "x": -236.29369013127996,
+        "z": 502.480676507662,
+        "height_m": 40.7,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 597.923438326978,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 5740.065007938989
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 526.5,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P12",
+      "name": "渋谷周辺・業務施設候補12",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -325.0,
+        100.0,
+        -195.0
+      ],
+      "route_attach_position": [
+        -325.0,
+        100.0,
+        -195.0
+      ],
+      "site_position": [
+        -313.475,
+        44.4,
+        -213.017
+      ],
+      "connector_distance_m": 21.388,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 29066,
+      "demand_score": 97.64,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 479,
+        "weighted_floor_area_proxy": 958888.7,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 103,
+          "文教厚生施設": 18,
+          "業務施設": 168,
+          "共同住宅": 47,
+          "住宅": 55,
+          "商業施設": 74,
+          "宿泊施設": 9,
+          "運輸倉庫施設": 4,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_1c97230b-4640-47e8-acab-c5105429fec1",
+        "x": -313.47512821654834,
+        "z": -213.01713749526613,
+        "height_m": 44.4,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 928.9961844378012,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 7431.969475502409
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 345.2,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P13",
+      "name": "渋谷周辺・業務施設候補13",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        145.0,
+        100.0,
+        335.0
+      ],
+      "route_attach_position": [
+        145.0,
+        100.0,
+        335.0
+      ],
+      "site_position": [
+        144.239,
+        25.7,
+        321.698
+      ],
+      "connector_distance_m": 13.323,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 34395,
+      "demand_score": 99.37,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 330,
+        "weighted_floor_area_proxy": 1097733.3,
+        "nearby_buildings_by_usage": {
+          "商業施設": 66,
+          "業務施設": 135,
+          "店舗等併用住宅": 58,
+          "文教厚生施設": 28,
+          "共同住宅": 21,
+          "住宅": 14,
+          "官公庁施設": 2,
+          "宿泊施設": 3,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_99d33342-a6d9-401f-a8a0-5e349f0aad0e",
+        "x": 144.23885797392794,
+        "z": 321.6983541549249,
+        "height_m": 25.7,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 162.54399946822514,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 1137.807996277576
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 367.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P14",
+      "name": "渋谷周辺・商業施設候補14",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -260.0,
+        100.0,
+        210.0
+      ],
+      "route_attach_position": [
+        -260.0,
+        100.0,
+        210.0
+      ],
+      "site_position": [
+        -252.273,
+        20.7,
+        222.922
+      ],
+      "connector_distance_m": 15.056,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 33651,
+      "demand_score": 99.35,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 508,
+        "weighted_floor_area_proxy": 1095846.0,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 74,
+          "商業施設": 324,
+          "業務施設": 74,
+          "運輸倉庫施設": 2,
+          "住宅": 6,
+          "文教厚生施設": 16,
+          "宿泊施設": 4,
+          "官公庁施設": 1,
+          "共同住宅": 5,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_94b2eef1-e73a-4e25-b36f-ebf413e91d34",
+        "x": -252.27313808231804,
+        "z": 222.92223706410903,
+        "height_m": 20.7,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 94.35118648686009,
+        "storeys_proxy": 6.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 6.0,
+        "weighted_floor_area_proxy": 679.3285427053926
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 293.7,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P15",
+      "name": "渋谷周辺・業務施設候補15",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -115.0,
+        100.0,
+        5.0
+      ],
+      "route_attach_position": [
+        -115.0,
+        100.0,
+        5.0
+      ],
+      "site_position": [
+        -132.361,
+        36.8,
+        10.353
+      ],
+      "connector_distance_m": 18.167,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 30929,
+      "demand_score": 98.64,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 360,
+        "weighted_floor_area_proxy": 1033042.8,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 58,
+          "業務施設": 96,
+          "商業施設": 165,
+          "共同住宅": 3,
+          "文教厚生施設": 15,
+          "運輸倉庫施設": 8,
+          "住宅": 4,
+          "宿泊施設": 11
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_b131a18c-3317-4647-b9e8-13dec811f99c",
+        "x": -132.36073069756873,
+        "z": 10.35332817020084,
+        "height_m": 36.8,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 220.16601382531815,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 1981.4941244278634
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 82.4,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P16",
+      "name": "渋谷周辺・運輸倉庫施設候補16",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        55.0,
+        100.0,
+        105.0
+      ],
+      "route_attach_position": [
+        55.0,
+        100.0,
+        105.0
+      ],
+      "site_position": [
+        52.535,
+        19.0,
+        103.362
+      ],
+      "connector_distance_m": 2.96,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 32488,
+      "demand_score": 98.21,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 288,
+        "weighted_floor_area_proxy": 999356.9,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 31,
+          "業務施設": 125,
+          "商業施設": 98,
+          "文教厚生施設": 19,
+          "運輸倉庫施設": 7,
+          "官公庁施設": 3,
+          "共同住宅": 2,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_45523411-bca8-4fa6-8c99-43561e7e7d7e",
+        "x": 52.53464706232781,
+        "z": 103.3617426018202,
+        "height_m": 19.0,
+        "usage_code": "431",
+        "usage_label": "運輸倉庫施設",
+        "footprint_area_m2": 2627.583415462315,
+        "storeys_proxy": 2.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 2.0,
+        "weighted_floor_area_proxy": 6306.200197109555
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 138.7,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P17",
+      "name": "渋谷周辺・業務施設候補17",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        230.0,
+        100.0,
+        200.0
+      ],
+      "route_attach_position": [
+        230.0,
+        100.0,
+        200.0
+      ],
+      "site_position": [
+        228.721,
+        31.5,
+        182.699
+      ],
+      "connector_distance_m": 17.348,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 33603,
+      "demand_score": 99.63,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 335,
+        "weighted_floor_area_proxy": 1137078.6,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 19,
+          "業務施設": 189,
+          "運輸倉庫施設": 6,
+          "官公庁施設": 4,
+          "文教厚生施設": 25,
+          "店舗等併用住宅": 51,
+          "商業施設": 31,
+          "住宅": 7,
+          "宿泊施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_4ca4f012-f142-4892-90c3-c4615105e916",
+        "x": 228.72131775683602,
+        "z": 182.6988374536361,
+        "height_m": 31.5,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 76.71257809060498,
+        "storeys_proxy": 11.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 11.0,
+        "weighted_floor_area_proxy": 843.8383589966547
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 327.9,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P18",
+      "name": "渋谷周辺・共同住宅候補18",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -830.0,
+        100.0,
+        -350.0
+      ],
+      "route_attach_position": [
+        -830.0,
+        100.0,
+        -350.0
+      ],
+      "site_position": [
+        -860.889,
+        21.2,
+        -365.765
+      ],
+      "connector_distance_m": 34.68,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 28011,
+      "demand_score": 92.55,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 661,
+        "weighted_floor_area_proxy": 733636.2,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 200,
+          "住宅": 253,
+          "店舗等併用住宅": 89,
+          "官公庁施設": 1,
+          "業務施設": 85,
+          "文教厚生施設": 16,
+          "運輸倉庫施設": 4,
+          "商業施設": 6,
+          "宿泊施設": 7
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_387d923e-24db-4b07-a274-9ea24be9b7a6",
+        "x": -860.8890739951739,
+        "z": -365.7654458182017,
+        "height_m": 21.2,
+        "usage_code": "412",
+        "usage_label": "共同住宅",
+        "footprint_area_m2": 293.7433597691333,
+        "storeys_proxy": 5.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 5.0,
+        "weighted_floor_area_proxy": 1468.7167988456665
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 893.7,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P19",
+      "name": "渋谷周辺・店舗等併用住宅候補19",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -465.0,
+        100.0,
+        -90.0
+      ],
+      "route_attach_position": [
+        -465.0,
+        100.0,
+        -90.0
+      ],
+      "site_position": [
+        -456.233,
+        12.3,
+        -79.98
+      ],
+      "connector_distance_m": 13.314,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 29924,
+      "demand_score": 98.14,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 699,
+        "weighted_floor_area_proxy": 995698.6,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 81,
+          "店舗等併用住宅": 159,
+          "住宅": 58,
+          "業務施設": 168,
+          "商業施設": 202,
+          "文教厚生施設": 15,
+          "宿泊施設": 8,
+          "運輸倉庫施設": 8
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_97ea0e71-c6e8-401b-8dac-19a71f4b5ff8",
+        "x": -456.2329880440562,
+        "z": -79.97998821554404,
+        "height_m": 12.3,
+        "usage_code": "413",
+        "usage_label": "店舗等併用住宅",
+        "footprint_area_m2": 62.97322343610671,
+        "storeys_proxy": 4.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 4.0,
+        "weighted_floor_area_proxy": 251.89289374442683
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 416.1,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P20",
+      "name": "表参道周辺・業務施設候補20",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        655.0,
+        100.0,
+        260.0
+      ],
+      "route_attach_position": [
+        655.0,
+        100.0,
+        260.0
+      ],
+      "site_position": [
+        642.717,
+        20.9,
+        251.978
+      ],
+      "connector_distance_m": 14.671,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 33982,
+      "demand_score": 91.85,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 279,
+        "weighted_floor_area_proxy": 720203.3,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 14,
+          "店舗等併用住宅": 64,
+          "業務施設": 140,
+          "文教厚生施設": 40,
+          "商業施設": 9,
+          "運輸倉庫施設": 2,
+          "宿泊施設": 2,
+          "住宅": 7,
+          "作業所併用住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_92add0f4-3370-47ac-91ec-177d6221f7d1",
+        "x": 642.716835408794,
+        "z": 251.97799392952197,
+        "height_m": 20.9,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 172.4105976449658,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 1206.8741835147607
+      },
+      "nearest_spec_station": "OMS",
+      "station_distance_m": 636.4,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P21",
+      "name": "渋谷周辺・商業施設候補21",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -75.0,
+        100.0,
+        410.0
+      ],
+      "route_attach_position": [
+        -75.0,
+        100.0,
+        410.0
+      ],
+      "site_position": [
+        -97.662,
+        35.2,
+        409.066
+      ],
+      "connector_distance_m": 22.681,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 34815,
+      "demand_score": 97.67,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 394,
+        "weighted_floor_area_proxy": 960808.8,
+        "nearby_buildings_by_usage": {
+          "商業施設": 212,
+          "店舗等併用住宅": 56,
+          "業務施設": 87,
+          "共同住宅": 6,
+          "宿泊施設": 4,
+          "文教厚生施設": 20,
+          "住宅": 3,
+          "官公庁施設": 3,
+          "作業所併用住宅": 1,
+          "運輸倉庫施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_122bfb6a-8e13-4e82-85b7-e9e5e25ebcdb",
+        "x": -97.66194001245958,
+        "z": 409.06573877918527,
+        "height_m": 35.2,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 1773.8974229805365,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 19158.092168189793
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 401.9,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P22",
+      "name": "渋谷周辺・商業施設候補22",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -390.0,
+        100.0,
+        270.0
+      ],
+      "route_attach_position": [
+        -390.0,
+        100.0,
+        270.0
+      ],
+      "site_position": [
+        -386.119,
+        42.7,
+        287.502
+      ],
+      "connector_distance_m": 17.927,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 34025,
+      "demand_score": 99.21,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 581,
+        "weighted_floor_area_proxy": 1081284.1,
+        "nearby_buildings_by_usage": {
+          "商業施設": 324,
+          "業務施設": 71,
+          "店舗等併用住宅": 100,
+          "住宅": 38,
+          "官公庁施設": 3,
+          "共同住宅": 25,
+          "文教厚生施設": 14,
+          "宿泊施設": 2,
+          "運輸倉庫施設": 2,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_a3dc2b90-8ca6-4c80-9dd0-0830ad9399de",
+        "x": -386.1191371063868,
+        "z": 287.5021935833121,
+        "height_m": 42.7,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 790.6331338914769,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 8538.83784602795
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 435.9,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P23",
+      "name": "渋谷周辺・共同住宅候補23",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        290.0,
+        100.0,
+        390.0
+      ],
+      "route_attach_position": [
+        290.0,
+        100.0,
+        390.0
+      ],
+      "site_position": [
+        298.634,
+        56.4,
+        374.494
+      ],
+      "connector_distance_m": 17.747,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 34711,
+      "demand_score": 98.78,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 395,
+        "weighted_floor_area_proxy": 1046546.2,
+        "nearby_buildings_by_usage": {
+          "業務施設": 169,
+          "商業施設": 43,
+          "店舗等併用住宅": 79,
+          "文教厚生施設": 26,
+          "住宅": 40,
+          "共同住宅": 30,
+          "運輸倉庫施設": 2,
+          "宿泊施設": 4,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_71b7794d-ede5-465f-8c69-7be72ca53913",
+        "x": 298.63378833544755,
+        "z": 374.49425136111415,
+        "height_m": 56.4,
+        "usage_code": "412",
+        "usage_label": "共同住宅",
+        "footprint_area_m2": 1426.506236042923,
+        "storeys_proxy": 13.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 13.0,
+        "weighted_floor_area_proxy": 18544.581068558
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 504.4,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P24",
+      "name": "渋谷周辺・運輸倉庫施設候補24",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        35.0,
+        100.0,
+        -20.0
+      ],
+      "route_attach_position": [
+        35.0,
+        100.0,
+        -20.0
+      ],
+      "site_position": [
+        29.899,
+        14.0,
+        -7.053
+      ],
+      "connector_distance_m": 13.915,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2404,
+      "graph_node_hint": 30661,
+      "demand_score": 98.97,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 290,
+        "weighted_floor_area_proxy": 1061918.8,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 45,
+          "商業施設": 81,
+          "業務施設": 134,
+          "運輸倉庫施設": 8,
+          "宿泊施設": 9,
+          "文教厚生施設": 11,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_5e342582-90bd-4497-b851-648330ac5704",
+        "x": 29.89919908273818,
+        "z": -7.053315457470362,
+        "height_m": 14.0,
+        "usage_code": "431",
+        "usage_label": "運輸倉庫施設",
+        "footprint_area_m2": 304.8808486505495,
+        "storeys_proxy": 2.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 2.0,
+        "weighted_floor_area_proxy": 731.7140367613189
+      },
+      "nearest_spec_station": "SBY",
+      "station_distance_m": 81.7,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P25",
+      "name": "新宿三丁目周辺・業務施設候補25",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -455.0,
+        100.0,
+        3340.0
+      ],
+      "route_attach_position": [
+        -455.0,
+        100.0,
+        3340.0
+      ],
+      "site_position": [
+        -441.392,
+        23.9,
+        3342.106
+      ],
+      "connector_distance_m": 13.77,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 5364,
+      "graph_node_hint": 42039,
+      "demand_score": 100.0,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 349,
+        "weighted_floor_area_proxy": 1393319.5,
+        "nearby_buildings_by_usage": {
+          "商業施設": 88,
+          "業務施設": 162,
+          "文教厚生施設": 10,
+          "住宅": 7,
+          "共同住宅": 30,
+          "店舗等併用住宅": 38,
+          "宿泊施設": 10,
+          "運輸倉庫施設": 2,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_453ebeb0-0e4d-4db5-9d9b-ab7061b1a1b5",
+        "x": -441.3923007925335,
+        "z": 3342.1060723982473,
+        "height_m": 23.9,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 52.589706274782046,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 420.71765019825637
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 792.6,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P26",
+      "name": "恵比寿周辺・店舗等併用住宅候補26",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        960.0,
+        100.0,
+        -1120.0
+      ],
+      "route_attach_position": [
+        960.0,
+        100.0,
+        -1120.0
+      ],
+      "site_position": [
+        961.668,
+        16.5,
+        -1164.879
+      ],
+      "connector_distance_m": 44.91,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 1968,
+      "graph_node_hint": 26176,
+      "demand_score": 96.93,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 597,
+        "weighted_floor_area_proxy": 915454.7,
+        "nearby_buildings_by_usage": {
+          "業務施設": 163,
+          "共同住宅": 113,
+          "店舗等併用住宅": 142,
+          "住宅": 117,
+          "商業施設": 36,
+          "作業所併用住宅": 3,
+          "宿泊施設": 1,
+          "官公庁施設": 2,
+          "文教厚生施設": 15,
+          "運輸倉庫施設": 5
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_5097af32-3746-4b89-9be9-8fd9a8ff0bd4",
+        "x": 961.6682411644181,
+        "z": -1164.879207166709,
+        "height_m": 16.5,
+        "usage_code": "413",
+        "usage_label": "店舗等併用住宅",
+        "footprint_area_m2": 129.87562146416676,
+        "storeys_proxy": 5.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 5.0,
+        "weighted_floor_area_proxy": 649.3781073208338
+      },
+      "nearest_spec_station": "EBS",
+      "station_distance_m": 140.4,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P27",
+      "name": "新宿三丁目周辺・業務施設候補27",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -1120.0,
+        100.0,
+        2800.0
+      ],
+      "route_attach_position": [
+        -1120.0,
+        100.0,
+        2800.0
+      ],
+      "site_position": [
+        -1133.931,
+        27.0,
+        2810.699
+      ],
+      "connector_distance_m": 17.565,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 4975,
+      "graph_node_hint": 39034,
+      "demand_score": 95.92,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 431,
+        "weighted_floor_area_proxy": 850296.4,
+        "nearby_buildings_by_usage": {
+          "商業施設": 11,
+          "業務施設": 84,
+          "共同住宅": 137,
+          "文教厚生施設": 16,
+          "住宅": 132,
+          "店舗等併用住宅": 33,
+          "作業所併用住宅": 4,
+          "運輸倉庫施設": 13,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_27c9e022-020a-46f5-a115-f60d65a955b0",
+        "x": -1133.9306183586518,
+        "z": 2810.698808816084,
+        "height_m": 27.0,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 304.2947348374262,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 2434.3578786994094
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 1652.0,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P28",
+      "name": "新宿三丁目周辺・業務施設候補28",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        190.0,
+        100.0,
+        3550.0
+      ],
+      "route_attach_position": [
+        190.0,
+        100.0,
+        3550.0
+      ],
+      "site_position": [
+        197.431,
+        14.0,
+        3549.076
+      ],
+      "connector_distance_m": 7.488,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 7390,
+      "graph_node_hint": 44223,
+      "demand_score": 96.18,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 334,
+        "weighted_floor_area_proxy": 866114.3,
+        "nearby_buildings_by_usage": {
+          "文教厚生施設": 12,
+          "商業施設": 177,
+          "宿泊施設": 14,
+          "店舗等併用住宅": 21,
+          "業務施設": 69,
+          "共同住宅": 12,
+          "運輸倉庫施設": 12,
+          "住宅": 14,
+          "官公庁施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_bd4992d0-3d09-4828-a948-28041355771c",
+        "x": 197.43127023020344,
+        "z": 3549.075992395881,
+        "height_m": 14.0,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 126.73700562249985,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 887.159039357499
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 136.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P29",
+      "name": "中目黒周辺・作業所併用住宅候補29",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -70.0,
+        100.0,
+        -1530.0
+      ],
+      "route_attach_position": [
+        -70.0,
+        100.0,
+        -1530.0
+      ],
+      "site_position": [
+        41.986,
+        9.6,
+        -1486.815
+      ],
+      "connector_distance_m": 120.025,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 969,
+      "graph_node_hint": 24482,
+      "demand_score": 88.19,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 535,
+        "weighted_floor_area_proxy": 655513.0,
+        "nearby_buildings_by_usage": {
+          "業務施設": 42,
+          "商業施設": 25,
+          "店舗等併用住宅": 99,
+          "共同住宅": 177,
+          "住宅": 159,
+          "官公庁施設": 3,
+          "作業所併用住宅": 7,
+          "文教厚生施設": 16,
+          "運輸倉庫施設": 7
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_da9f4230-c836-428b-85e6-8e1f120eab0a",
+        "x": 41.98640293208035,
+        "z": -1486.8151808175705,
+        "height_m": 9.6,
+        "usage_code": "415",
+        "usage_label": "作業所併用住宅",
+        "footprint_area_m2": 112.10602997438431,
+        "storeys_proxy": 3.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 3.0,
+        "weighted_floor_area_proxy": 235.42266294620703
+      },
+      "nearest_spec_station": "NKM",
+      "station_distance_m": 312.6,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P30",
+      "name": "恵比寿周辺・業務施設候補30",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        1275.0,
+        100.0,
+        -2490.0
+      ],
+      "route_attach_position": [
+        1275.0,
+        100.0,
+        -2490.0
+      ],
+      "site_position": [
+        1270.03,
+        25.6,
+        -2520.465
+      ],
+      "connector_distance_m": 30.867,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 64,
+      "graph_node_hint": 23157,
+      "demand_score": 81.84,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 345,
+        "weighted_floor_area_proxy": 590853.9,
+        "nearby_buildings_by_usage": {
+          "文教厚生施設": 19,
+          "共同住宅": 88,
+          "住宅": 77,
+          "業務施設": 50,
+          "商業施設": 52,
+          "店舗等併用住宅": 46,
+          "宿泊施設": 9,
+          "官公庁施設": 1,
+          "運輸倉庫施設": 3
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_871dabc6-e487-4316-ad99-599db5e2f067",
+        "x": 1270.0300164344299,
+        "z": -2520.4646292887833,
+        "height_m": 25.6,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 670.3283894531156,
+        "storeys_proxy": 4.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 4.0,
+        "weighted_floor_area_proxy": 2681.3135578124625
+      },
+      "nearest_spec_station": "EBS",
+      "station_distance_m": 1396.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P31",
+      "name": "新宿三丁目周辺・業務施設候補31",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -895.0,
+        100.0,
+        3190.0
+      ],
+      "route_attach_position": [
+        -895.0,
+        100.0,
+        3190.0
+      ],
+      "site_position": [
+        -879.362,
+        43.3,
+        3194.875
+      ],
+      "connector_distance_m": 16.381,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 5364,
+      "graph_node_hint": 40899,
+      "demand_score": 95.39,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 154,
+        "weighted_floor_area_proxy": 819168.0,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 32,
+          "業務施設": 66,
+          "宿泊施設": 10,
+          "住宅": 18,
+          "店舗等併用住宅": 9,
+          "文教厚生施設": 10,
+          "官公庁施設": 8,
+          "商業施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_2a12e767-e14f-4d15-a3b9-efc1804fdfa5",
+        "x": -879.3615169258458,
+        "z": 3194.87450846929,
+        "height_m": 43.3,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 280.8510351922667,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 2808.510351922667
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 1253.9,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P32",
+      "name": "恵比寿周辺・業務施設候補32",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        490.0,
+        100.0,
+        -1360.0
+      ],
+      "route_attach_position": [
+        490.0,
+        100.0,
+        -1360.0
+      ],
+      "site_position": [
+        509.382,
+        14.9,
+        -1345.275
+      ],
+      "connector_distance_m": 24.341,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 1120,
+      "graph_node_hint": 24931,
+      "demand_score": 89.65,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 688,
+        "weighted_floor_area_proxy": 682635.6,
+        "nearby_buildings_by_usage": {
+          "店舗等併用住宅": 167,
+          "商業施設": 66,
+          "業務施設": 145,
+          "住宅": 146,
+          "共同住宅": 138,
+          "運輸倉庫施設": 2,
+          "文教厚生施設": 17,
+          "官公庁施設": 2,
+          "宿泊施設": 3,
+          "作業所併用住宅": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_1260e717-4210-47ac-9a7a-40b1c55b4999",
+        "x": 509.3820841006195,
+        "z": -1345.274719866308,
+        "height_m": 14.9,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 81.55864861243634,
+        "storeys_proxy": 5.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 5.0,
+        "weighted_floor_area_proxy": 407.7932430621817
+      },
+      "nearest_spec_station": "EBS",
+      "station_distance_m": 348.7,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P33",
+      "name": "新宿三丁目周辺・宿泊施設候補33",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -715.0,
+        100.0,
+        3550.0
+      ],
+      "route_attach_position": [
+        -715.0,
+        100.0,
+        3550.0
+      ],
+      "site_position": [
+        -687.127,
+        11.1,
+        3554.15
+      ],
+      "connector_distance_m": 28.18,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 7337,
+      "graph_node_hint": 44211,
+      "demand_score": 96.47,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 103,
+        "weighted_floor_area_proxy": 885454.6,
+        "nearby_buildings_by_usage": {
+          "業務施設": 56,
+          "商業施設": 24,
+          "店舗等併用住宅": 4,
+          "宿泊施設": 6,
+          "官公庁施設": 11,
+          "文教厚生施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_e76a7b46-7e01-44c9-8d24-f8f74c30fc06",
+        "x": -687.126893026664,
+        "z": 3554.149556019419,
+        "height_m": 11.1,
+        "usage_code": "403",
+        "usage_label": "宿泊施設",
+        "footprint_area_m2": 1701.5368079037355,
+        "storeys_proxy": 3.1714285714285713,
+        "storeys_source": "height_divided_by_3.5",
+        "raw_storeys_attribute": 47.0,
+        "weighted_floor_area_proxy": 3237.7814687539653
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 980.8,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P34",
+      "name": "恵比寿周辺・業務施設候補34",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        905.0,
+        100.0,
+        -1460.0
+      ],
+      "route_attach_position": [
+        905.0,
+        100.0,
+        -1460.0
+      ],
+      "site_position": [
+        900.234,
+        15.4,
+        -1415.915
+      ],
+      "connector_distance_m": 44.342,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 1077,
+      "graph_node_hint": 24623,
+      "demand_score": 95.1,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 667,
+        "weighted_floor_area_proxy": 805041.6,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 139,
+          "店舗等併用住宅": 133,
+          "業務施設": 141,
+          "住宅": 175,
+          "商業施設": 52,
+          "作業所併用住宅": 2,
+          "運輸倉庫施設": 10,
+          "文教厚生施設": 14,
+          "官公庁施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_1ca24a11-2986-4d6c-b175-e7c551c10829",
+        "x": 900.2339089843174,
+        "z": -1415.915197299424,
+        "height_m": 15.4,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 105.99450382035252,
+        "storeys_proxy": 4.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 4.0,
+        "weighted_floor_area_proxy": 423.9780152814101
+      },
+      "nearest_spec_station": "EBS",
+      "station_distance_m": 231.5,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P35",
+      "name": "新宿三丁目周辺・業務施設候補35",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -265.0,
+        100.0,
+        3530.0
+      ],
+      "route_attach_position": [
+        -265.0,
+        100.0,
+        3530.0
+      ],
+      "site_position": [
+        -292.475,
+        36.2,
+        3529.858
+      ],
+      "connector_distance_m": 27.475,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 5364,
+      "graph_node_hint": 44025,
+      "demand_score": 98.81,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 231,
+        "weighted_floor_area_proxy": 1048460.8,
+        "nearby_buildings_by_usage": {
+          "商業施設": 97,
+          "業務施設": 92,
+          "店舗等併用住宅": 15,
+          "宿泊施設": 4,
+          "文教厚生施設": 6,
+          "官公庁施設": 2,
+          "運輸倉庫施設": 15
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_4178533c-0c78-4b3b-92b1-e0e512cb4437",
+        "x": -292.4749784808152,
+        "z": 3529.8577684475804,
+        "height_m": 36.2,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 1177.3369128421864,
+        "storeys_proxy": 10.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 10.0,
+        "weighted_floor_area_proxy": 11773.369128421864
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 593.8,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P36",
+      "name": "代官山周辺・業務施設候補36",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        455.0,
+        100.0,
+        -665.0
+      ],
+      "route_attach_position": [
+        455.0,
+        100.0,
+        -665.0
+      ],
+      "site_position": [
+        388.306,
+        17.4,
+        -792.061
+      ],
+      "connector_distance_m": 143.501,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 2403,
+      "graph_node_hint": 27032,
+      "demand_score": 80.14,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 695,
+        "weighted_floor_area_proxy": 579422.7,
+        "nearby_buildings_by_usage": {
+          "共同住宅": 116,
+          "店舗等併用住宅": 218,
+          "商業施設": 58,
+          "住宅": 149,
+          "業務施設": 123,
+          "文教厚生施設": 15,
+          "運輸倉庫施設": 12,
+          "官公庁施設": 2,
+          "作業所併用住宅": 1,
+          "宿泊施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_b4b11752-9ccb-465e-884b-ed818c76e827",
+        "x": 388.30608762986367,
+        "z": -792.0610605351453,
+        "height_m": 17.4,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 115.01428144308923,
+        "storeys_proxy": 4.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 4.0,
+        "weighted_floor_area_proxy": 460.0571257723569
+      },
+      "nearest_spec_station": "DKY",
+      "station_distance_m": 382.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P37",
+      "name": "新宿三丁目周辺・業務施設候補37",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -660.0,
+        100.0,
+        3280.0
+      ],
+      "route_attach_position": [
+        -660.0,
+        100.0,
+        3280.0
+      ],
+      "site_position": [
+        -612.684,
+        62.6,
+        3291.012
+      ],
+      "connector_distance_m": 48.58,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 5364,
+      "graph_node_hint": 41647,
+      "demand_score": 98.88,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 295,
+        "weighted_floor_area_proxy": 1054618.4,
+        "nearby_buildings_by_usage": {
+          "商業施設": 46,
+          "業務施設": 126,
+          "共同住宅": 40,
+          "文教厚生施設": 13,
+          "宿泊施設": 15,
+          "住宅": 9,
+          "店舗等併用住宅": 37,
+          "運輸倉庫施設": 2,
+          "官公庁施設": 7
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_fd9dd311-30f9-4f86-a544-7cf2632291be",
+        "x": -612.6843377057728,
+        "z": 3291.01158808583,
+        "height_m": 62.6,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 269.6300120991549,
+        "storeys_proxy": 9.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 9.0,
+        "weighted_floor_area_proxy": 2426.670108892394
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 970.5,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P38",
+      "name": "新宿三丁目周辺・共同住宅候補38",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -1330.0,
+        100.0,
+        3765.0
+      ],
+      "route_attach_position": [
+        -1330.0,
+        100.0,
+        3765.0
+      ],
+      "site_position": [
+        -1420.53,
+        8.6,
+        3703.931
+      ],
+      "connector_distance_m": 109.202,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 5364,
+      "graph_node_hint": 45950,
+      "demand_score": 71.74,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 946,
+        "weighted_floor_area_proxy": 532223.2,
+        "nearby_buildings_by_usage": {
+          "住宅": 399,
+          "共同住宅": 364,
+          "業務施設": 59,
+          "文教厚生施設": 27,
+          "商業施設": 5,
+          "店舗等併用住宅": 80,
+          "宿泊施設": 3,
+          "作業所併用住宅": 8,
+          "運輸倉庫施設": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_3ef91896-6f0c-4cd7-8a77-cb1e88338d24",
+        "x": -1420.5300476081543,
+        "z": 3703.9312263142465,
+        "height_m": 8.6,
+        "usage_code": "412",
+        "usage_label": "共同住宅",
+        "footprint_area_m2": 104.41692753182366,
+        "storeys_proxy": 2.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 2.0,
+        "weighted_floor_area_proxy": 208.83385506364732
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 1710.4,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P39",
+      "name": "新宿三丁目周辺・商業施設候補39",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        -5.0,
+        100.0,
+        3520.0
+      ],
+      "route_attach_position": [
+        -5.0,
+        100.0,
+        3520.0
+      ],
+      "site_position": [
+        -87.02,
+        20.7,
+        3507.073
+      ],
+      "connector_distance_m": 83.032,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 7252,
+      "graph_node_hint": 43911,
+      "demand_score": 99.49,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 271,
+        "weighted_floor_area_proxy": 1112207.3,
+        "nearby_buildings_by_usage": {
+          "商業施設": 156,
+          "業務施設": 66,
+          "店舗等併用住宅": 18,
+          "官公庁施設": 1,
+          "宿泊施設": 7,
+          "運輸倉庫施設": 21,
+          "文教厚生施設": 1,
+          "住宅": 1
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_df40b0c1-53fc-4541-80f5-638976540ee7",
+        "x": -87.01979536876041,
+        "z": 3507.0725602265866,
+        "height_m": 20.7,
+        "usage_code": "402",
+        "usage_label": "商業施設",
+        "footprint_area_m2": 7395.164502008495,
+        "storeys_proxy": 7.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 7.0,
+        "weighted_floor_area_proxy": 62119.381816871355
+      },
+      "nearest_spec_station": "SJK",
+      "station_distance_m": 402.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    },
+    {
+      "id": "P40",
+      "name": "恵比寿周辺・業務施設候補40",
+      "kind": "demand_proxy_site",
+      "status": "candidate_not_authorized",
+      "position": [
+        735.0,
+        100.0,
+        -1245.0
+      ],
+      "route_attach_position": [
+        735.0,
+        100.0,
+        -1245.0
+      ],
+      "site_position": [
+        727.719,
+        34.4,
+        -1237.428
+      ],
+      "connector_distance_m": 10.505,
+      "connector_distance_reference": "horizontal_only",
+      "connector_verified": false,
+      "landing_authorized": false,
+      "component_hint": 1721,
+      "graph_node_hint": 25665,
+      "demand_score": 95.54,
+      "demand_proxies": {
+        "catchment_radius_m": 300,
+        "building_count": 609,
+        "weighted_floor_area_proxy": 825830.1,
+        "nearby_buildings_by_usage": {
+          "業務施設": 204,
+          "商業施設": 92,
+          "共同住宅": 59,
+          "店舗等併用住宅": 200,
+          "住宅": 33,
+          "作業所併用住宅": 3,
+          "運輸倉庫施設": 6,
+          "宿泊施設": 4,
+          "文教厚生施設": 6,
+          "官公庁施設": 2
+        },
+        "not_observed_parcel_demand": true
+      },
+      "site_building": {
+        "id": "bldg_946e9d3d-9f72-459b-a17c-d96f0c382220",
+        "x": 727.7189168137966,
+        "z": -1237.42830171879,
+        "height_m": 34.4,
+        "usage_code": "401",
+        "usage_label": "業務施設",
+        "footprint_area_m2": 168.3387450387532,
+        "storeys_proxy": 8.0,
+        "storeys_source": "attribute",
+        "raw_storeys_attribute": 8.0,
+        "weighted_floor_area_proxy": 1346.7099603100255
+      },
+      "nearest_spec_station": "EBS",
+      "station_distance_m": 105.3,
+      "vertical_structure_unverified": false,
+      "site_suitability": "Representative point inside building footprint; roof flatness, load and ownership unverified"
+    }
+  ],
+  "method": {
+    "demand": "300m catchment sum of usage-weighted capped footprint-area * storeys proxy",
+    "weights": {
+      "401": 1.0,
+      "402": 1.2,
+      "403": 0.6,
+      "404": 1.2,
+      "411": 0.7,
+      "412": 1.0,
+      "413": 1.0,
+      "414": 1.1,
+      "415": 0.7,
+      "421": 0.3,
+      "422": 0.3,
+      "431": 1.2
+    },
+    "selection": "First up to 24 sites in largest eligible connected component, 80m separation; remaining demand/dispersion sites 180m separation; score 0.7 demand percentile + 0.3 dispersion",
+    "main_component": 2404,
+    "main_component_quota_achieved": 24,
+    "max_site_attachment_distance_m": 150,
+    "no_component_preference": false,
+    "site_min_height_m": 6,
+    "site_min_footprint_area_m2": 50,
+    "valid_storeys_attribute": "1..min(200,height/2+2); all others including 9999 use height/3.5 proxy",
+    "max_floor_area_proxy_per_building_m2": 100000,
+    "missing_storeys_height_divisor_m": 3.5
+  },
+  "sources": [
+    "https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/",
+    "https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_03/",
+    "https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html"
+  ],
+  "input_sha256": {
+    "app\\public\\airspace\\roads.geojson": "f095afc8833326a6ecf517630e233b2aefdc6b2608f7e41843a95543a0e60371",
+    "app\\public\\airspace\\official-zones.geojson": "383ce795649b648213800194087283e7acb5f8bf8103a656fc3faed81d21faa7",
+    "app\\public\\plateau_buildings.json": "36c53f235c039f0dbb690a8735a44c394a5b46d8c72f001e210a739f960a484f",
+    "SPEC.md": "15783e20917227c1e23007f69f8fc2072134af723ac0df92340dca2000e3ec5e"
+  },
+  "limitations": [
+    "Demand scores are planning assumptions, not observed parcels, customers or revenue",
+    "Building point is not a verified rooftop port; ownership, roof structure and landing safety unknown",
+    "Site-to-road connector not planned or validated; route endpoints are road-airspace attachments",
+    "Terrain, actual AGL, temporary restrictions and route-level bridges remain unresolved",
+    "SPEC station proximity is a label, not a demand weight or passenger-count measurement"
+  ],
+  "flight_authorized": false
+}

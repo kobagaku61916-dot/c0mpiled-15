@@ -1,0 +1,72 @@
+{
+  "fetched_at": "2026-12-05T07:36:09.228274+00:00",
+  "as_of_date": "2026-12-05",
+  "provider": "Geospatial Information Authority of Japan / National Police Agency",
+  "layer_definition_url": "https://maps.gsi.go.jp/layers_txt/layers7.txt",
+  "layer_definition_record": {
+    "url": "https://maps.gsi.go.jp/layers_txt/layers7.txt",
+    "http_status": 200,
+    "last_modified": "Wed, 02 Dec 2026 04:36:37 GMT",
+    "etag": "\"b530dc2dbf80069299c558faf0d0d9b6\"",
+    "sha256": "7969448be74468bc7a9c30678db21fe699d08d4adcbc3c6c0be5144fcf7df065"
+  },
+  "bbox_wgs84": [
+    139.6866743492381,
+    35.635239949522266,
+    139.72702888648328,
+    35.69337948440599
+  ],
+  "tile_coverage": "All native-zoom tiles intersecting requested bbox; polygon bounding-box filter; uncut geometries retained",
+  "records": [
+    {
+      "url": "https://maps.gsi.go.jp/xyz/drone_yz/8/227/100.geojson",
+      "http_status": 200,
+      "last_modified": "Fri, 06 Nov 2026 05:01:08 GMT",
+      "etag": "\"286de1bff07daf025cf2a3b1f9dae9cf\"",
+      "sha256": "95f1a6c2cc63ff54b719717f4986759d4eec66b2a985f29c704683ba89913731",
+      "feature_count_raw": 172
+    },
+    {
+      "url": "https://maps.gsi.go.jp/xyz/drone_rz/8/227/100.geojson",
+      "http_status": 200,
+      "last_modified": "Fri, 06 Nov 2026 05:01:00 GMT",
+      "etag": "\"b6c69fc099ca567c8d2a076c8794e8ff\"",
+      "sha256": "986e69cce858ec6b920f5a70cdaa865c5483cc38ba8afd1c55ddd68e536c659c",
+      "feature_count_raw": 258
+    }
+  ],
+  "feature_count": 20,
+  "facility_names": [
+    "イスラエル国大使館",
+    "ニューサンノー米軍センター",
+    "三宿駐屯地",
+    "中華人民共和国大使館",
+    "公明党本部",
+    "日本共産党中央委員会",
+    "赤坂グリーンクロス（内閣官房）",
+    "赤坂プレス・センター",
+    "赤坂御用地",
+    "防衛省市ヶ谷庁舎"
+  ],
+  "temporary_zones": {
+    "status": "unavailable",
+    "records": [
+      {
+        "url": "https://maps.gsi.go.jp/xyz/drone_yz_rz_event/2/3/1.geojson",
+        "status": "unavailable",
+        "error": "HTTP Error 404: Not Found",
+        "http_status": 404
+      }
+    ],
+    "meaning": "No match or HTTP 404 is not proof of no active restrictions; official notices must be checked",
+    "applied_to_static_mesh": false,
+    "url": "https://maps.gsi.go.jp/xyz/drone_yz_rz_event/2/3/1.geojson",
+    "http_status": 404
+  },
+  "limitations": [
+    "Official map reference boundaries may have errors; legal notice drawings take precedence",
+    "HTTP Last-Modified is the tile publication timestamp, not each facility designation date",
+    "Not a complete check of aviation law, airport surfaces, emergency airspace, events, weather or approvals",
+    "Yellow and red zones have statutory exceptions and are not unconditional no-flight declarations"
+  ]
+}

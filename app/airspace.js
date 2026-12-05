@@ -9,6 +9,16 @@ const PALETTE = {
   5: { color: '#7bff81', alpha: 0.85, label: '仮定の落下範囲検査を通った候補' },
 };
 
+const CONDITIONAL_PALETTE = {
+  ...PALETTE,
+  1: { color: '#cf3546', alpha: 0.6, label: '公式配信の規制区域・例外手続要確認' },
+  2: { color: '#f28b32', alpha: 0.55, label: '建物実体モデルとの衝突' },
+  3: { color: '#ffcf50', alpha: 0.55, label: '概略施設域・設計余裕の追加確認' },
+  4: { color: '#30d9ef', alpha: 0.65, label: '市街地を含む条件付き候補' },
+  5: { color: '#7bff81', alpha: 0.85, label: '地上管理の候補・現地未確認' },
+};
+const paletteFor = mode => mode === 'conditional' ? CONDITIONAL_PALETTE : PALETTE;
+
 const VERTEX_SHADER = `
   attribute vec4 cellColor;
   attribute float cellClass;
@@ -56,7 +66,7 @@ function checkManifest(manifest) {
 }
 
 /** Build one geometry for a complete altitude layer. No mesh is made per cell. */
-export function createAirspaceGeometry(manifest, cells) {
+export function createAirspaceGeometry(manifest, cells, mode = 'conservative') {
   checkManifest(manifest);
   const { nx, nz } = manifest;
   if (!(cells instanceof Uint8Array) || cells.length !== nx * nz) {
@@ -73,7 +83,8 @@ export function createAirspaceGeometry(manifest, cells) {
   const colors = new Float32Array(occupied * 4 * 4);
   const classes = new Float32Array(occupied * 4);
   const indices = new Uint32Array(occupied * 6);
-  const rgb = Object.fromEntries(Object.entries(PALETTE).map(([key, value]) => [key, new THREE.Color(value.color)]));
+  const palette = paletteFor(mode);
+  const rgb = Object.fromEntries(Object.entries(palette).map(([key, value]) => [key, new THREE.Color(value.color)]));
   const x0 = Number(manifest.x0);
   const z0 = Number(manifest.z0);
   const cell = Number(manifest.cell_m);
@@ -89,7 +100,7 @@ export function createAirspaceGeometry(manifest, cells) {
       const p = tile * 12;
       positions.set([west, 0, north, east, 0, north, west, 0, south, east, 0, south], p);
       const c = rgb[cls];
-      const alpha = PALETTE[cls].alpha;
+      const alpha = palette[cls].alpha;
       for (let corner = 0; corner < 4; corner++) {
         const offset = tile * 16 + corner * 4;
         colors[offset] = c.r;
@@ -125,7 +136,7 @@ function makeLabel(name, night) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = night ? 'rgba(11,18,26,0.90)' : 'rgba(35,14,17,0.86)';
   ctx.fillRect(0, 7, 512, 82);
-  ctx.strokeStyle = '#e97778';
+  ctx.strokeStyle = '#ffcf50';
   ctx.lineWidth = 3;
   ctx.strokeRect(2, 9, 508, 78);
   ctx.fillStyle = '#fff3f3';
@@ -145,27 +156,18 @@ function addFacilities(group, facilities, night) {
     const radius = number(facility.radius_m, 'facility radius_m');
     if (radius <= 0) continue;
 
-    const side = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius, radius, 150, 64, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x9a1b29, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    side.position.set(x, 75, -z);
-    group.add(side);
-
     const outline = [];
     for (let k = 0; k < 64; k++) {
       const a = (k / 64) * Math.PI * 2;
       const b = ((k + 1) / 64) * Math.PI * 2;
-      for (const y of [0, 150]) {
+      for (const y of [152]) {
         outline.push(radius * Math.cos(a), y, -radius * Math.sin(a), radius * Math.cos(b), y, -radius * Math.sin(b));
-      }
-      if (k % 16 === 0) {
-        outline.push(radius * Math.cos(a), 0, -radius * Math.sin(a), radius * Math.cos(a), 150, -radius * Math.sin(a));
       }
     }
     const edgeGeometry = new THREE.BufferGeometry();
     edgeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(outline, 3));
-    const edge = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ color: 0xe94b58, transparent: true, opacity: 0.72, depthWrite: false }));
+    const edge = new THREE.LineSegments(edgeGeometry, new THREE.LineDashedMaterial({ color: 0xffcf50, dashSize: 35, gapSize: 25, transparent: true, opacity: 0.48, depthWrite: false }));
+    edge.computeLineDistances();
     edge.position.set(x, 0, -z);
     group.add(edge);
 
@@ -177,16 +179,20 @@ function addFacilities(group, facilities, night) {
   }
 }
 
-function legend(manifest, layers) {
+function legend(manifest, layers, mode) {
+  const palette = paletteFor(mode);
   const sections = layers.map(({ layer, counts }) => {
     const rows = Array.from(counts, (count, cls) => {
       const area = count * Number(manifest.cell_m) ** 2 / 1e6;
       const percent = count / (Number(manifest.nx) * Number(manifest.nz)) * 100;
-      return `<tr><td><span class="airspace-swatch" style="background:${PALETTE[cls].color}"></span>${PALETTE[cls].label}</td><td>${area.toFixed(2)}</td><td>${percent.toFixed(1)}%</td></tr>`;
+      return `<tr><td><span class="airspace-swatch" style="background:${palette[cls].color}"></span>${palette[cls].label}</td><td>${area.toFixed(2)}</td><td>${percent.toFixed(1)}%</td></tr>`;
     }).join('');
     return `<section><h4>${Number(layer.alt_m)} m 層${Number.isFinite(layer.buffer_m) ? ` ／ 仮定落下距離 ${layer.buffer_m.toFixed(1)} m` : ''}</h4><table><thead><tr><th>分類</th><th>km²</th><th>割合</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }).join('');
-  return `<div class="airspace-legend"><h3>${Number(manifest.cell_m)} m 空域候補メッシュ</h3><p class="airspace-warning">候補抽出のシミュレーション。飛行許可・安全性を保証しません。</p>${sections}<p>高度は平坦な地表を仮定。地形による対地高度（AGL）の変化・羽田の制限表面は未反映。</p><p>未確認：個別の許可・承認、日没・夜間条件、実際の風雨と機体限界、群衆・イベント、臨時規制。施設円は公示境界ではありません。</p><p>風の比較は速度 15 m/s の仮定式による落下範囲の検査です。減速・運休判断は別途必要です。</p><p><a href="./airspace/README.md" target="_blank" rel="noopener">算出条件・出典</a> ／ <a href="./airspace/manifest.json" target="_blank" rel="noopener">メッシュ定義</a></p></div>`;
+  const description = mode === 'conditional'
+    ? '市街地も候補に含め、建物実体と規制区域を分けて表示。黄色は設計上の 30 m 余裕や施設の概略位置の追加確認であり、法定の禁止判定ではありません。'
+    : '地上管理を仮定した比較です。風の比較は速度 15 m/s の仮定式による落下範囲検査で、運航可否の判定ではありません。';
+  return `<div class="airspace-legend"><h3>${Number(manifest.cell_m)} m 空域候補メッシュ</h3><p class="airspace-warning">空間上の候補です。飛行許可取得済みの区域ではありません。</p><p>${description}</p>${sections}<p>セルをクリックすると分類の理由を表示します。</p><p>高度は平坦な地表を仮定。地形による対地高度（AGL）の変化・羽田の制限表面は未反映。</p><p>未確認：第三者の存在、個別の許可・承認、日没・夜間条件、風雨と機体限界、群衆・イベント、臨時規制。DIDだけでカテゴリーⅢが確定するわけではありません。</p><p>黄色の破線円は概略位置。赤い境界は公式配信データですが、境界誤差や最新の告示との照合が残ります。</p><p><a href="./airspace/README.md" target="_blank" rel="noopener">算出条件・出典</a> ／ <a href="./airspace/manifest.json" target="_blank" rel="noopener">メッシュ定義</a></p></div>`;
 }
 
 /** Scenario sheets are loaded on demand; one mesh per altitude. */
@@ -197,49 +203,95 @@ export async function loadAirspace({ scene, base = './airspace/', night = false 
   if (!response.ok) throw new Error(`Could not load airspace manifest (${response.status})`);
   const manifest = await response.json();
   checkManifest(manifest);
-  const scenarios = [{ id: 'static', label: '高度 1:1 の仮定', layers: manifest.layers }, ...(manifest.wind_scenarios || [])];
+  const modes = manifest.modes || [{ id: 'conservative', label: '地上管理の仮定比較', layers: manifest.layers, wind_scenarios: manifest.wind_scenarios }];
+  const scenarioList = mode => {
+    const m = modes.find(m => m.id === mode);
+    if (!m) throw new RangeError(`Unknown airspace mode: ${mode}`);
+    return [{ id: 'static', label: '高度 1:1 の仮定', layers: m.layers }, ...(m.wind_scenarios || [])];
+  };
   const group = new THREE.Group();
   group.name = 'airspace';
   const time = { value: 0 };
-  let active = 'static', altitude = 100, request = 0;
+  let mode = manifest.default_mode || modes[0].id, active = 'static', altitude = 100, request = 0;
   const cache = new Map();
-  addFacilities(group, manifest.facilities, night);
+  for (const m of modes) {
+    const facilityGroup = new THREE.Group();
+    facilityGroup.userData.facilityMode = m.id;
+    addFacilities(facilityGroup, m.approximate_facilities || manifest.facilities, night);
+    group.add(facilityGroup);
+  }
+  if (manifest.official_zones_file) {
+    const zonesResponse = await fetch(`${root}${manifest.official_zones_file}`);
+    if (!zonesResponse.ok) throw new Error('Could not load official zone boundaries');
+    const zones = await zonesResponse.json();
+    const segments = [];
+    const kx = 111319.49 * Math.cos(35.6580 * Math.PI / 180);
+    for (const feature of zones.features || []) {
+      const geometry = feature.geometry;
+      const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+      for (const polygon of polygons) for (const ring of polygon) {
+        for (let i = 1; i < ring.length; i++) {
+          for (const coord of [ring[i - 1], ring[i]]) segments.push((coord[0] - 139.7016) * kx, 154, -(coord[1] - 35.6580) * 110940);
+        }
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(segments, 3));
+    const boundary = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: '#ff314a', transparent: true, opacity: 0.95, depthWrite: false }));
+    boundary.name = 'airspace-official-boundaries';
+    group.add(boundary);
+  }
   scene.add(group);
   function sync() {
     for (const child of group.children) {
-      if (child.userData.alt_m !== undefined) child.visible = child.userData.scenario === active && (altitude === 'all' || child.userData.alt_m === altitude);
+      if (child.userData.facilityMode) child.visible = child.userData.facilityMode === mode;
+      if (child.userData.alt_m !== undefined) child.visible = child.userData.mode === mode && child.userData.scenario === active && (altitude === 'all' || child.userData.alt_m === altitude);
     }
   }
-  async function getScenario(id) {
-    const scenario = scenarios.find(s => s.id === id);
+  async function getScenario(id, wantedMode = mode) {
+    const scenario = scenarioList(wantedMode).find(s => s.id === id);
     if (!scenario) throw new RangeError(`Unknown airspace scenario: ${id}`);
-    if (!cache.has(id)) {
+    const key = `${wantedMode}:${id}`;
+    if (!cache.has(key)) {
       const pending = Promise.all(scenario.layers.map(async layer => {
         const r = await fetch(`${root}${layer.file}`);
         if (!r.ok) throw new Error(`Could not load ${layer.file} (${r.status})`);
-        return { layer, ...createAirspaceGeometry(manifest, new Uint8Array(await r.arrayBuffer())) };
+        const cells = new Uint8Array(await r.arrayBuffer());
+        let reasons = null;
+        if (layer.reason_file) {
+          const rr = await fetch(`${root}${layer.reason_file}`);
+          if (!rr.ok) throw new Error(`Could not load ${layer.reason_file}`);
+          const bytes = await rr.arrayBuffer();
+          if (bytes.byteLength !== cells.length * 2) throw new Error('Invalid airspace reason grid');
+          const view = new DataView(bytes);
+          reasons = Uint16Array.from(cells, (_, i) => view.getUint16(i * 2, true));
+        }
+        return { layer, cells, reasons, ...createAirspaceGeometry(manifest, cells, wantedMode) };
       })).then(data => {
         for (const { layer, geometry } of data) {
           const material = new THREE.ShaderMaterial({ vertexShader: VERTEX_SHADER, fragmentShader: FRAGMENT_SHADER,
             uniforms: { uTime: time }, transparent: true, depthWrite: false, side: THREE.DoubleSide });
           const mesh = new THREE.Mesh(geometry, material);
-          mesh.name = `airspace-${id}-${layer.alt_m}`;
+          mesh.name = `airspace-${wantedMode}-${id}-${layer.alt_m}`;
           mesh.position.y = Number(layer.alt_m);
           mesh.renderOrder = 10 + Number(layer.alt_m);
-          mesh.userData = { alt_m: Number(layer.alt_m), scenario: id };
+          mesh.userData = { alt_m: Number(layer.alt_m), scenario: id, mode: wantedMode };
           mesh.visible = false;
           group.add(mesh);
         }
         return data;
-      }).catch(error => { cache.delete(id); throw error; });
-      cache.set(id, pending);
+      }).catch(error => { cache.delete(key); throw error; });
+      cache.set(key, pending);
     }
-    return cache.get(id);
+    return cache.get(key);
   }
   let data = await getScenario(active);
   sync();
   return {
-    group, scenarios, stats: manifest.stats,
+    group, modes, stats: manifest.stats,
+    get mode() { return mode; },
+    get scenario() { return active; },
+    get scenarios() { return scenarioList(mode); },
     setLayer(alt) {
       const wanted = alt === 'all' ? 'all' : Number(alt);
       if (wanted !== 'all' && !manifest.layers.some(l => Number(l.alt_m) === wanted)) throw new RangeError(`Unknown airspace altitude: ${alt}`);
@@ -254,7 +306,28 @@ export async function loadAirspace({ scene, base = './airspace/', night = false 
       active = id;
       sync();
     },
-    get legendHtml() { return legend(manifest, data.filter(d => altitude === 'all' || Number(d.layer.alt_m) === altitude)); },
+    async setMode(id) {
+      const seq = ++request;
+      const loaded = await getScenario('static', id);
+      if (seq !== request) return;
+      data = loaded;
+      mode = id;
+      active = 'static';
+      sync();
+    },
+    inspectCell(x, z, alt = altitude) {
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+      const i = Math.floor((x - manifest.x0) / manifest.cell_m);
+      const j = Math.floor((z - manifest.z0) / manifest.cell_m);
+      const sheet = data.find(d => Number(d.layer.alt_m) === Number(alt));
+      if (!sheet || i < 0 || j < 0 || i >= manifest.nx || j >= manifest.nz) return null;
+      const index = j * manifest.nx + i;
+      const cls = sheet.cells[index];
+      const bits = sheet.reasons?.[index] || 0;
+      return { i, j, alt_m: Number(alt), class: cls, label: paletteFor(mode)[cls].label, mode, scenario: active, reason_bits: bits,
+        reasons: Object.entries(manifest.reason_bits || {}).filter(([bit]) => bits & Number(bit)).map(([, name]) => name) };
+    },
+    get legendHtml() { return legend(manifest, data.filter(d => altitude === 'all' || Number(d.layer.alt_m) === altitude), mode); },
     update(t) { time.value = Number.isFinite(Number(t)) ? Number(t) : 0; },
   };
 }

@@ -1,0 +1,162 @@
+{
+  "files": [
+    {
+      "name": "udx/bldg/53393567_bldg_6697_op.gml",
+      "crc32": "0b13d429"
+    },
+    {
+      "name": "udx/bldg/53393575_bldg_6697_op.gml",
+      "crc32": "b685c3f1"
+    },
+    {
+      "name": "udx/bldg/53393576_bldg_6697_op.gml",
+      "crc32": "b726e1ac"
+    },
+    {
+      "name": "udx/bldg/53393577_bldg_6697_op.gml",
+      "crc32": "e04931b5"
+    },
+    {
+      "name": "udx/bldg/53393585_bldg_6697_op.gml",
+      "crc32": "fa3ba42e"
+    },
+    {
+      "name": "udx/bldg/53393586_bldg_6697_op.gml",
+      "crc32": "59162afc"
+    },
+    {
+      "name": "udx/bldg/53393587_bldg_6697_op.gml",
+      "crc32": "caed3d09"
+    },
+    {
+      "name": "udx/bldg/53393593_bldg_6697_op.gml",
+      "crc32": "60b42d16"
+    },
+    {
+      "name": "udx/bldg/53393594_bldg_6697_op.gml",
+      "crc32": "7201899b"
+    },
+    {
+      "name": "udx/bldg/53393595_bldg_6697_op.gml",
+      "crc32": "235dfae4"
+    },
+    {
+      "name": "udx/bldg/53393596_bldg_6697_op.gml",
+      "crc32": "46d2d504"
+    },
+    {
+      "name": "udx/bldg/53393597_bldg_6697_op.gml",
+      "crc32": "bda6d14b"
+    },
+    {
+      "name": "udx/bldg/53394502_bldg_6697_op.gml",
+      "crc32": "966dd8ec"
+    },
+    {
+      "name": "udx/bldg/53394503_bldg_6697_op.gml",
+      "crc32": "24a3185b"
+    },
+    {
+      "name": "udx/bldg/53394504_bldg_6697_op.gml",
+      "crc32": "84eda444"
+    },
+    {
+      "name": "udx/bldg/53394505_bldg_6697_op.gml",
+      "crc32": "3fa7b804"
+    },
+    {
+      "name": "udx/bldg/53394506_bldg_6697_op.gml",
+      "crc32": "881cc917"
+    },
+    {
+      "name": "udx/bldg/53394507_bldg_6697_op.gml",
+      "crc32": "87662a37"
+    },
+    {
+      "name": "udx/bldg/53394512_bldg_6697_op.gml",
+      "crc32": "6f206b2c"
+    },
+    {
+      "name": "udx/bldg/53394513_bldg_6697_op.gml",
+      "crc32": "6bed397a"
+    },
+    {
+      "name": "udx/bldg/53394514_bldg_6697_op.gml",
+      "crc32": "48ab08d5"
+    },
+    {
+      "name": "udx/bldg/53394515_bldg_6697_op.gml",
+      "crc32": "bd9fc154"
+    },
+    {
+      "name": "udx/bldg/53394516_bldg_6697_op.gml",
+      "crc32": "af07c4a3"
+    },
+    {
+      "name": "udx/bldg/53394517_bldg_6697_op.gml",
+      "crc32": "e753ad6a"
+    },
+    {
+      "name": "udx/bldg/53394523_bldg_6697_op.gml",
+      "crc32": "f0e9e0c3"
+    },
+    {
+      "name": "udx/bldg/53394524_bldg_6697_op.gml",
+      "crc32": "f001e2b9"
+    },
+    {
+      "name": "udx/bldg/53394525_bldg_6697_op.gml",
+      "crc32": "17cf4373"
+    },
+    {
+      "name": "udx/bldg/53394526_bldg_6697_op.gml",
+      "crc32": "b6876f8e"
+    },
+    {
+      "name": "udx/bldg/53394534_bldg_6697_op.gml",
+      "crc32": "5ce31241"
+    }
+  ],
+  "code_list_sha256": "03d58603b28287fc2fb6f3be283b000e62671c6c82b3a2eb00e7434f9ab9e0af",
+  "usage_labels": {
+    "401": "業務施設",
+    "402": "商業施設",
+    "403": "宿泊施設",
+    "404": "商業系複合施設",
+    "411": "住宅",
+    "412": "共同住宅",
+    "413": "店舗等併用住宅",
+    "414": "店舗等併用共同住宅",
+    "415": "作業所併用住宅",
+    "421": "官公庁施設",
+    "422": "文教厚生施設",
+    "431": "運輸倉庫施設",
+    "441": "工場",
+    "451": "農林漁業用施設",
+    "452": "供給処理施設",
+    "453": "防衛施設",
+    "454": "その他",
+    "461": "不明"
+  },
+  "eligible_buildings_by_usage": {
+    "411": 15171,
+    "412": 9325,
+    "422": 1799,
+    "402": 2521,
+    "413": 5684,
+    "401": 4742,
+    "421": 198,
+    "403": 142,
+    "415": 199,
+    "431": 244
+  },
+  "source_archive": "13113_shibuya-ku_pref_2025_citygml_1_op.zip",
+  "source_archive_bytes": 649325272,
+  "eligible_site_count": 6365,
+  "port_count": 40,
+  "sources": [
+    "https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/",
+    "https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_03/",
+    "https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html"
+  ]
+}

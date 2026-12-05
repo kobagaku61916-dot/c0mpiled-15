@@ -6,6 +6,8 @@ KŪRO brings that model to urban drone traffic. The airspace (lines, altitude la
 
 Built at c0mpiled-15 (Shibuya, 2026-12-05) by 優矢, gaku and てった. Target RFS: **AI for Local Governments**. City governments (B2G) and UTM operators (B2B) are the buyers. We do not run deliveries ourselves.
 
+The current five-stage business story and its evidence are in [PITCH.md](./PITCH.md).
+
 ## How it works: a factory, not an app
 
 A human edits one file, `SPEC.md`. The factory does the rest.

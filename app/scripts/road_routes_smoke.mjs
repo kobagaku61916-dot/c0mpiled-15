@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+// Run with the Vite viewer on localhost:5173.
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const base = process.env.KURO_VIEWER_URL || 'http://localhost:5173';
+  await page.goto(`${base}/?net=roads&debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__kuroReady && window.__kuroRoadRoutesReady, null, { timeout: 60000 });
+  const state = await page.evaluate(() => {
+    const road = window.__kuroDebug.roadRoutes;
+    const paths = window.__kuroDebug.scene.getObjectByName('road-generated-paths');
+    return {
+      summary: road.data.summary,
+      successCount: road.data.routes.filter(route => route.status === 'success').length,
+      portCount: road.ports.length,
+      siteMarkers: road.group.getObjectByName('road-ports').children.filter(item => item.userData.kind === 'site').length,
+      attachMarkers: road.group.getObjectByName('road-ports').children.filter(item => item.userData.kind === 'attach').length,
+      attachCount: road.ports.filter(port => Array.isArray(port.route_attach_position)).length,
+      roadVisible: road.group.visible,
+      pathCount: road.visibleRouteIds.length,
+      drawObjects: paths.children.length,
+      oldNetworkVisible: window.__kuroDebug.scene.getObjectByName('legacy-network')?.visible,
+      legend: document.querySelector('#roads-legend').textContent,
+    };
+  });
+  assert.equal(state.roadVisible, true);
+  assert.equal(state.pathCount, Math.min(50, state.successCount));
+  assert.ok(state.drawObjects <= 1, 'batch routes use one drawing object');
+  assert.equal(state.oldNetworkVisible, false);
+  assert.equal(state.siteMarkers, state.portCount);
+  assert.equal(state.attachMarkers, state.attachCount);
+  assert.match(state.legend, /車道上の 3D 経路/);
+  assert.match(state.legend, new RegExp(`指定駅間 ${state.summary.station_successes} / ${state.summary.station_requests} 件成功`));
+  assert.match(state.legend, new RegExp(`任意道路内点の実演 ${state.summary.demonstration_routes} 件`));
+  await page.selectOption('#roads-limit', '20');
+  assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds.length), Math.min(20, state.successCount));
+  const successfulId = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes.find(route => route.status === 'success')?.id);
+  if (successfulId) {
+    await page.selectOption('#roads-route', successfulId);
+    assert.deepEqual(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds), [successfulId]);
+    assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('road-generated-paths').children.length), 3);
+    assert.match(await page.locator('#roads-selection').textContent(), /道路への距離/);
+    await page.click('#roads-focus');
+  }
+  const failedId = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes.find(route => route.status !== 'success')?.id);
+  if (failedId) {
+    await page.selectOption('#roads-route', failedId);
+    assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds.length), 0);
+    assert.match(await page.locator('#roads-selection').textContent(), /失敗/);
+  }
+  if (state.portCount) {
+    const portId = await page.evaluate(() => window.__kuroDebug.roadRoutes.ports[0].id);
+    await page.selectOption('#roads-port', portId);
+    assert.ok(await page.evaluate(id => window.__kuroDebug.roadRoutes.matchingRoutes.every(route => route.from_port === id || route.to_port === id), portId));
+    assert.equal(await page.locator('#roads-route').inputValue(), 'all');
+    assert.equal(await page.evaluate(() => Boolean(window.__kuroDebug.scene.getObjectByName('road-selected-port-label'))), true);
+    await page.uncheck('#roads-ports');
+    assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('road-ports').visible), false);
+    await page.check('#roads-ports');
+    await page.selectOption('#roads-port', 'all');
+  }
+  await page.selectOption('#roads-route', 'all');
+  await page.check('#roads-legacy');
+  assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('legacy-network').visible), true);
+  await page.uncheck('#roads-legacy');
+  await page.click('#roadsbtn');
+  assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('legacy-network').visible), true);
+  await page.click('#roadsbtn');
+  await page.selectOption('#roads-limit', '50');
+  await page.click('#roads-focus');
+  await page.screenshot({ path: 'app/road-routes-smoke.png' });
+  if (state.portCount) {
+    const point = await page.evaluate(() => {
+      const debug = window.__kuroDebug;
+      const port = debug.roadRoutes.ports[0];
+      const marker = debug.scene.getObjectByName(`road-port-${port.id}`);
+      const position = marker.getWorldPosition(new debug.THREE.Vector3()).project(debug.camera);
+      const rect = document.querySelector('#stage canvas').getBoundingClientRect();
+      return { x: rect.left + (position.x + 1) * rect.width / 2, y: rect.top + (1 - position.y) * rect.height / 2 };
+    });
+    await page.mouse.click(point.x, point.y);
+    assert.notEqual(await page.locator('#roads-port').inputValue(), 'all', 'map port symbol selects a port');
+    const selected = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes.filter(route => route.kind === 'demand_port_pair' && route.status === 'success').sort((a, b) => b.length_m - a.length_m)[0]);
+    if (selected) {
+      await page.selectOption('#roads-port', selected.from_port);
+      await page.selectOption('#roads-route', selected.id);
+      await page.click('#roads-focus');
+      await page.screenshot({ path: 'app/road-routes-selected.png' });
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(`PASS: ${state.pathCount} visible / ${state.successCount} successful routes, ${state.portCount} ports; batch limit, individual route, failures, port filtering and legacy restore checked`);
+} finally {
+  await browser.close();
+}

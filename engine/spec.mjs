@@ -8,7 +8,7 @@ export class SpecError extends Error {}
 
 export function loadSpec(path = new URL('../SPEC.md', import.meta.url)) {
   const text = readFileSync(path, 'utf8');
-  const m = text.match(/```yaml kuro\n([\s\S]*?)\n```/);
+  const m = text.match(/```yaml kuro\r?\n([\s\S]*?)\r?\n```/);
   if (!m) throw new SpecError('SPEC.md に ```yaml kuro ブロックがありません');
   let spec;
   try {
