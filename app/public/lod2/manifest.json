@@ -1,0 +1,25 @@
+{
+ "source": "PLATEAU 2025 13113 bldg LOD2 (RoofSurface/WallSurface/GroundSurface), y = height above the building base, glb coords (x east, y up, -z north)",
+ "files": [
+  {
+   "mesh": "53393585",
+   "file": "lod2/53393585.glb",
+   "buildings": 877
+  },
+  {
+   "mesh": "53393586",
+   "file": "lod2/53393586.glb",
+   "buildings": 620
+  },
+  {
+   "mesh": "53393595",
+   "file": "lod2/53393595.glb",
+   "buildings": 739
+  },
+  {
+   "mesh": "53393596",
+   "file": "lod2/53393596.glb",
+   "buildings": 701
+  }
+ ]
+}
