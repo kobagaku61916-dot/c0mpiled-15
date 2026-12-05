@@ -49,7 +49,7 @@ run-1 generate built 96 trips · 96 drones · headway 120s (SPEC)
 run-1 physics FAIL 95 violations         ← 23 drones in the air at once, flying shortest paths at their wanted times
 run-1 feedback sent back to generator: near_miss×95
 run-2 repair headway 120s → 180s to clear 95 near misses (timetable only, airspace unchanged)
-run-2 physics PASS 0 violations          ← same 96 drones, ground waits up to 108 s, no hovering
+run-2 physics PASS 0 violations          ← same 96 drones, ground waits up to 63 s, no hovering
 run-2 SHIP headway 180s
 ```
 

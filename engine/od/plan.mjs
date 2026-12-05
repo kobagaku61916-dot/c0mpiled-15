@@ -8,7 +8,7 @@
 // 組み方 … naive    : 乱数で決めた startTime と最短経路のまま流す。安全は物理ゲートが確かめる（run-1）
 //           reserved : startTime の早い順に1機ずつ、時空間の予約表（位置 × 時刻）に重ならない最も早い出現時刻を探す。
 //                      待つのは出現前（地上）だけで、飛び始めたら止まらない = 空中待機 0。
-//                      待ちが REROUTE_AFTER_S を超える機体は、混んだエッジを避けた別経路も試し、早く着くほうを採る（run-2）
+//                      待つ機体は、元の経路を避けた同じ層の別経路も試し、早く着くほうを採る（run-2）
 // 予約表は物理ゲートと同じ 0.5 秒刻み・同じ判定（水平・垂直）で作るので、reserved の結果は必ずゲートを通る。
 // 突風は入れない（OD の便は計画どおりの速度で飛ぶ）。同じ SPEC・グラフ・overrides なら毎回同じ結果になる。
 import { pathPosition } from '../trajectory.mjs';
@@ -17,11 +17,11 @@ const DT = 0.5; // 物理ゲートのサンプリング間隔と同じ
 const CELL_M = 64; // 予約表の水平のマス（判定距離より大きく）
 const RESERVE_BUFFER_M = 5; // 予約のときだけ水平の基準に足す余裕
 // 垂直の余裕: 斜めの経路どうしが、ちょうど基準の高度差ですれ違う瞬間は、計算の誤差で物理ゲートと判定が分かれる。
-// 基準ぎりぎり（+0.01m まで）も近づきすぎとして扱う。ただし高度差がぴったり基準と同じ（水平な層どうし）は、ゲートと同じく通す。
+// 基準ぎりぎり（+0.01m まで）も近づきすぎとして扱う。ただし両方が水平飛行で、高度差がぴったり基準と同じ（層どうし）なら、ゲートと同じく通す。
 const RESERVE_BUFFER_V_M = 0.01;
-const DELAY_STEP_S = 2; // 出現を遅らせるときの刻み
+const DELAY_STEP_S = 0.5; // 出現を遅らせるときの刻み（物理ゲートの刻みと同じ）
 const MAX_DELAY_S = 7200;
-const REROUTE_AFTER_S = 20;
+const REROUTE_AFTER_S = 0; // 待ちがこれを超えたら、別経路も比べる（0 = 少しでも待つなら比べる）
 const REROUTE_PENALTY = 3; // 別経路を探すとき、元の経路のエッジにかける倍率
 const OFFSET_M = 20000; // 座標を正の数にそろえる
 
@@ -140,14 +140,20 @@ function timedPath(graph, route) {
   });
   return pts;
 }
-// 出現から DT 刻みの位置（Float64Array に x, y, z を詰める）
+// 出現から DT 刻みの位置（Float64Array に x, y, z, level を詰める）
+// level = 1 は、高度が変わらない区間の途中にいること。そのときの y は誤差なくノードの高度と同じになる
+const STRIDE = 4;
 function samplesOf(rel) {
   const end = rel.at(-1)[3];
   const n = Math.floor(end / DT + 1e-9) + 1;
-  const out = new Float64Array(n * 3);
+  const out = new Float64Array(n * STRIDE);
+  let k = 0;
   for (let j = 0; j < n; j++) {
-    const p = pathPosition(rel, j * DT);
-    out[j * 3] = p.x; out[j * 3 + 1] = p.y; out[j * 3 + 2] = p.z;
+    const t = j * DT;
+    while (k + 2 < rel.length && rel[k + 1][3] <= t) k++;
+    const p = pathPosition(rel, t);
+    out[j * STRIDE] = p.x; out[j * STRIDE + 1] = p.y; out[j * STRIDE + 2] = p.z;
+    out[j * STRIDE + 3] = rel[k][1] === rel[k + 1][1] ? 1 : 0;
   }
   return out;
 }
@@ -220,10 +226,11 @@ export function planOD(spec, graph, overrides = {}, opts = {}) {
   // t0（DT の倍数）に出現したとき、予約済みの機体と近づきすぎないか
   function fits(samples, t0) {
     const base = Math.round(t0 / DT);
-    for (let j = 0; j * 3 < samples.length; j++) {
-      const x = samples[j * 3];
-      const y = samples[j * 3 + 1];
-      const z = samples[j * 3 + 2];
+    for (let j = 0; j * STRIDE < samples.length; j++) {
+      const x = samples[j * STRIDE];
+      const y = samples[j * STRIDE + 1];
+      const z = samples[j * STRIDE + 2];
+      const level = samples[j * STRIDE + 3];
       const cx = cellOf(x);
       const cz = cellOf(z);
       const cy = Math.floor(y / limitV);
@@ -232,8 +239,9 @@ export function planOD(spec, graph, overrides = {}, opts = {}) {
           for (let ay = Math.max(0, cy - 1); ay <= cy + 1; ay++) {
             const cell = table.get(keyOf(base + j, ax, az, ay));
             if (!cell) continue;
-            for (let k = 0; k < cell.length; k += 3) {
-              if (Math.abs(cell[k + 1] - y) < limitV && Math.abs(cell[k + 1] - y) !== sepV && Math.hypot(cell[k] - x, cell[k + 2] - z) < limit) return false;
+            for (let k = 0; k < cell.length; k += STRIDE) {
+              const dy = Math.abs(cell[k + 1] - y);
+              if (dy < limitV && !(dy === sepV && level === 1 && cell[k + 3] === 1) && Math.hypot(cell[k] - x, cell[k + 2] - z) < limit) return false;
             }
           }
         }
@@ -243,14 +251,15 @@ export function planOD(spec, graph, overrides = {}, opts = {}) {
   }
   function book(samples, t0) {
     const base = Math.round(t0 / DT);
-    for (let j = 0; j * 3 < samples.length; j++) {
-      const key = keyOf(base + j, cellOf(samples[j * 3]), cellOf(samples[j * 3 + 2]), Math.floor(samples[j * 3 + 1] / limitV));
+    for (let j = 0; j * STRIDE < samples.length; j++) {
+      const key = keyOf(base + j, cellOf(samples[j * STRIDE]), cellOf(samples[j * STRIDE + 2]), Math.floor(samples[j * STRIDE + 1] / limitV));
       const cell = table.get(key) ?? table.set(key, []).get(key);
-      cell.push(samples[j * 3], samples[j * 3 + 1], samples[j * 3 + 2]);
+      cell.push(samples[j * STRIDE], samples[j * STRIDE + 1], samples[j * STRIDE + 2], samples[j * STRIDE + 3]);
     }
   }
-  const earliest = (samples, want) => {
-    for (let d = 0; d <= MAX_DELAY_S; d += DELAY_STEP_S) if (fits(samples, want + d)) return d;
+  // 重ならない最も早い出現の遅れ。cap より遅くなるなら null（ほかの候補のほうが早いと分かっているとき、探索を打ち切る）
+  const earliest = (samples, want, cap = MAX_DELAY_S) => {
+    for (let d = 0; d <= cap; d += DELAY_STEP_S) if (fits(samples, want + d)) return d;
     return null;
   };
 
@@ -265,15 +274,25 @@ export function planOD(spec, graph, overrides = {}, opts = {}) {
       let samples = samplesOf(rel);
       delay = earliest(samples, od.t);
       if (delay == null || delay > REROUTE_AFTER_S) {
-        const alt = astar(graph, od.start, od.goal, new Map(route.edges.map((id) => [id, REROUTE_PENALTY])));
-        if (alt && alt.edges.join() !== route.edges.join()) {
+        // 候補: 元の経路のエッジを避けた、同じ層の別経路。到着（待ち + 所要時間）が早くなるときだけ採る。
+        // ほかの層へ逃がす候補は入れない（向かい合う便と同じ層に入り、後続の便の待ちがかえって増える。実測で確認）
+        const seen = new Set([route.edges.join()]);
+        const tries = [[new Map(route.edges.map((id) => [id, REROUTE_PENALTY])), layerFor(graph, od.start, od.goal)]];
+        let moved = false;
+        for (const [penalty, prefer] of tries) {
+          const alt = astar(graph, od.start, od.goal, penalty, prefer);
+          if (!alt || seen.has(alt.edges.join())) continue;
+          seen.add(alt.edges.join());
+          const best = delay == null ? Infinity : delay + route.dur;
+          if (alt.dur >= best) continue;
           const altRel = timedPath(graph, alt);
           const altSamples = samplesOf(altRel);
-          const altDelay = earliest(altSamples, od.t);
-          if (altDelay != null && (delay == null || altDelay + alt.dur < delay + route.dur)) {
-            route = alt; rel = altRel; samples = altSamples; delay = altDelay; rerouted++;
+          const altDelay = earliest(altSamples, od.t, Math.min(MAX_DELAY_S, best - alt.dur));
+          if (altDelay != null && altDelay + alt.dur < best) {
+            route = alt; rel = altRel; samples = altSamples; delay = altDelay; moved = true;
           }
         }
+        if (moved) rerouted++;
       }
       if (delay == null) throw new Error(`OD 便を ${MAX_DELAY_S} 秒以内に流せません（需要が空路の能力を大きく超えている）`);
       book(samples, od.t + delay);
