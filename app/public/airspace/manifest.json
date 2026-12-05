@@ -1,0 +1,630 @@
+{
+  "schema_version": 2,
+  "evaluation": "SCREENING_ONLY_NOT_FLIGHT_AUTHORIZATION",
+  "wind_scenarios": [
+    {
+      "id": "wind-0",
+      "wind_mps": 0,
+      "speed_mps": 15,
+      "label": "0 m/s（仮定）",
+      "layers": [
+        {
+          "alt_m": 60,
+          "file": "layer-60-wind-0.bin",
+          "buffer_m": 52.47
+        },
+        {
+          "alt_m": 100,
+          "file": "layer-100-wind-0.bin",
+          "buffer_m": 67.74
+        },
+        {
+          "alt_m": 140,
+          "file": "layer-140-wind-0.bin",
+          "buffer_m": 80.15
+        }
+      ],
+      "stats": {
+        "60": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 7413,
+            "km2": 4.633125,
+            "pct": 19.6798
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 9984,
+            "km2": 6.24,
+            "pct": 26.5053
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 175,
+            "km2": 0.109375,
+            "pct": 0.4646
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        },
+        "100": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 1638,
+            "km2": 1.02375,
+            "pct": 4.3485
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 15568,
+            "km2": 9.73,
+            "pct": 41.3295
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 366,
+            "km2": 0.22875,
+            "pct": 0.9716
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        },
+        "140": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 907,
+            "km2": 0.566875,
+            "pct": 2.4079
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 16280,
+            "km2": 10.175,
+            "pct": 43.2197
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 385,
+            "km2": 0.240625,
+            "pct": 1.0221
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "wind-5",
+      "wind_mps": 5,
+      "speed_mps": 15,
+      "label": "5 m/s（仮定）",
+      "layers": [
+        {
+          "alt_m": 60,
+          "file": "layer-60-wind-5.bin",
+          "buffer_m": 69.96
+        },
+        {
+          "alt_m": 100,
+          "file": "layer-100-wind-5.bin",
+          "buffer_m": 90.32
+        },
+        {
+          "alt_m": 140,
+          "file": "layer-140-wind-5.bin",
+          "buffer_m": 106.87
+        }
+      ],
+      "stats": {
+        "60": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 7413,
+            "km2": 4.633125,
+            "pct": 19.6798
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 9984,
+            "km2": 6.24,
+            "pct": 26.5053
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 175,
+            "km2": 0.109375,
+            "pct": 0.4646
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        },
+        "100": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 1638,
+            "km2": 1.02375,
+            "pct": 4.3485
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 15568,
+            "km2": 9.73,
+            "pct": 41.3295
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 366,
+            "km2": 0.22875,
+            "pct": 0.9716
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        },
+        "140": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 907,
+            "km2": 0.566875,
+            "pct": 2.4079
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 16280,
+            "km2": 10.175,
+            "pct": 43.2197
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 385,
+            "km2": 0.240625,
+            "pct": 1.0221
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "wind-10",
+      "wind_mps": 10,
+      "speed_mps": 15,
+      "label": "10 m/s（仮定）",
+      "layers": [
+        {
+          "alt_m": 60,
+          "file": "layer-60-wind-10.bin",
+          "buffer_m": 87.45
+        },
+        {
+          "alt_m": 100,
+          "file": "layer-100-wind-10.bin",
+          "buffer_m": 112.9
+        },
+        {
+          "alt_m": 140,
+          "file": "layer-140-wind-10.bin",
+          "buffer_m": 133.59
+        }
+      ],
+      "stats": {
+        "60": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 7413,
+            "km2": 4.633125,
+            "pct": 19.6798
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 9984,
+            "km2": 6.24,
+            "pct": 26.5053
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 175,
+            "km2": 0.109375,
+            "pct": 0.4646
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        },
+        "100": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 1638,
+            "km2": 1.02375,
+            "pct": 4.3485
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 15568,
+            "km2": 9.73,
+            "pct": 41.3295
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 366,
+            "km2": 0.22875,
+            "pct": 0.9716
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        },
+        "140": {
+          "NO_DATA": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          },
+          "FACILITY_SCREEN_EXCLUDED": {
+            "cells": 20096,
+            "km2": 12.56,
+            "pct": 53.3503
+          },
+          "BUILDING_SCREEN_EXCLUDED": {
+            "cells": 907,
+            "km2": 0.566875,
+            "pct": 2.4079
+          },
+          "REVIEW_REQUIRED": {
+            "cells": 16280,
+            "km2": 10.175,
+            "pct": 43.2197
+          },
+          "CORRIDOR_CANDIDATE": {
+            "cells": 385,
+            "km2": 0.240625,
+            "pct": 1.0221
+          },
+          "BUFFER_SCREEN_CANDIDATE": {
+            "cells": 0,
+            "km2": 0,
+            "pct": 0
+          }
+        }
+      }
+    }
+  ],
+  "altitude_reference": "仮定の対地高度。DEM未取得のため地形起伏と建物基部標高を未補正。150m規制への適合を判定しない。",
+  "wind_model": {
+    "formula": "s=(v+w)*sqrt(2*h/g)",
+    "gravity_mps2": 9.80665,
+    "status": "計算・仮定",
+    "source_url": "https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009pzx-att/annex-1-uaslines-architecture-and-specifications-including-landing-sites-and-systems.pdf",
+    "limitations": "メーカー保証モデルではない。空気抵抗・故障モード・逸脱・開傘・風向・乱流を含まない。風速は機体の運航可能風速を意味しない。"
+  },
+  "cell_m": 25,
+  "x0": -1350,
+  "z0": -2525,
+  "nx": 146,
+  "nz": 258,
+  "layers": [
+    {
+      "alt_m": 60,
+      "file": "layer-60.bin",
+      "mesh_file": "mesh-60.geojson",
+      "corridors_file": "corridors-60.geojson"
+    },
+    {
+      "alt_m": 100,
+      "file": "layer-100.bin",
+      "mesh_file": "mesh-100.geojson",
+      "corridors_file": "corridors-100.geojson"
+    },
+    {
+      "alt_m": 140,
+      "file": "layer-140.bin",
+      "mesh_file": "mesh-140.geojson",
+      "corridors_file": "corridors-140.geojson"
+    }
+  ],
+  "classes": {
+    "0": "NO_DATA",
+    "1": "FACILITY_SCREEN_EXCLUDED",
+    "2": "BUILDING_SCREEN_EXCLUDED",
+    "3": "REVIEW_REQUIRED",
+    "4": "CORRIDOR_CANDIDATE",
+    "5": "BUFFER_SCREEN_CANDIDATE"
+  },
+  "facilities": [
+    {
+      "name": "赤坂プレス・センター",
+      "address": "東京都港区六本木七丁目",
+      "lat": 35.663333,
+      "lon": 139.725556,
+      "source_url": "https://www.mod.go.jp/j/presiding/law/drone/list_zaibeigun.html",
+      "point_source_url": "https://www.city.minato.tokyo.jp/houdou/kuse/koho/press/202602/20260206_press01.html",
+      "x": 2166.8,
+      "z": 591.6,
+      "radius_m": 1100,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 100 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    },
+    {
+      "name": "ニューサンノー米軍センター",
+      "address": "東京都港区南麻布4-12-20",
+      "lat": 35.647254,
+      "lon": 139.724891,
+      "source_url": "https://www.mod.go.jp/j/presiding/law/drone/list_zaibeigun.html",
+      "point_source_url": "https://www.thenewsanno.com/location/location.html",
+      "x": 2106.6,
+      "z": -1192.2,
+      "radius_m": 1100,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 100 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    },
+    {
+      "name": "中華人民共和国大使館",
+      "address": "東京都港区元麻布3-4-33",
+      "lat": 35.65639,
+      "lon": 139.73,
+      "source_url": "https://www.mofa.go.jp/mofaj/na/na1/pagew_000001_00036.html",
+      "point_source_url": "https://jp.china-embassy.gov.cn/jpn/sgjss/",
+      "x": 2568.7,
+      "z": -178.6,
+      "radius_m": 1100,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 100 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    },
+    {
+      "name": "三宿駐屯地",
+      "address": "東京都世田谷区池尻1-2-24",
+      "lat": 35.64411,
+      "lon": 139.68433,
+      "source_url": "https://www.mod.go.jp/gsdf/mss/drone.html",
+      "point_source_url": "https://www.mod.go.jp/gsdf/station/ea/mishuku/",
+      "x": -1562,
+      "z": -1541,
+      "radius_m": 1250,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 250 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    },
+    {
+      "name": "日本共産党中央委員会",
+      "address": "東京都渋谷区千駄ヶ谷4-26-7",
+      "lat": 35.681333,
+      "lon": 139.704056,
+      "source_url": "https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.html",
+      "point_source_url": "https://www.jcp.or.jp/web_info/html/map.html",
+      "x": 222.1,
+      "z": 2588.6,
+      "radius_m": 1100,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 100 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    },
+    {
+      "name": "公明党本部",
+      "address": "東京都新宿区南元町17",
+      "lat": 35.679,
+      "lon": 139.721361,
+      "source_url": "https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.html",
+      "point_source_url": "https://www.komei.or.jp/about/access/",
+      "x": 1787.3,
+      "z": 2329.7,
+      "radius_m": 1100,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 100 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    },
+    {
+      "name": "赤坂御用地",
+      "address": "東京都港区元赤坂二丁目",
+      "lat": 35.67639,
+      "lon": 139.72417,
+      "source_url": "https://www.kunaicho.go.jp/wp-content/uploads/2026/07/akasakatizu.pdf",
+      "point_source_url": "https://www.kunaicho.go.jp/kunaicho/shinsei/pdf/akasaka.pdf",
+      "x": 2041.4,
+      "z": 2040.2,
+      "radius_m": 1500,
+      "geometry_status": "UNVERIFIED_APPROXIMATE_CIRCLE",
+      "note": "未検証の概略除外円。代表点・敷地概略半径 500 m は設計仮定。告示境界との一致や完全包含は保証しない。"
+    }
+  ],
+  "stats": {
+    "60": {
+      "NO_DATA": {
+        "cells": 0,
+        "km2": 0,
+        "pct": 0
+      },
+      "FACILITY_SCREEN_EXCLUDED": {
+        "cells": 20096,
+        "km2": 12.56,
+        "pct": 53.3503
+      },
+      "BUILDING_SCREEN_EXCLUDED": {
+        "cells": 7413,
+        "km2": 4.633125,
+        "pct": 19.6798
+      },
+      "REVIEW_REQUIRED": {
+        "cells": 9984,
+        "km2": 6.24,
+        "pct": 26.5053
+      },
+      "CORRIDOR_CANDIDATE": {
+        "cells": 175,
+        "km2": 0.109375,
+        "pct": 0.4646
+      },
+      "BUFFER_SCREEN_CANDIDATE": {
+        "cells": 0,
+        "km2": 0,
+        "pct": 0
+      }
+    },
+    "100": {
+      "NO_DATA": {
+        "cells": 0,
+        "km2": 0,
+        "pct": 0
+      },
+      "FACILITY_SCREEN_EXCLUDED": {
+        "cells": 20096,
+        "km2": 12.56,
+        "pct": 53.3503
+      },
+      "BUILDING_SCREEN_EXCLUDED": {
+        "cells": 1638,
+        "km2": 1.02375,
+        "pct": 4.3485
+      },
+      "REVIEW_REQUIRED": {
+        "cells": 15568,
+        "km2": 9.73,
+        "pct": 41.3295
+      },
+      "CORRIDOR_CANDIDATE": {
+        "cells": 366,
+        "km2": 0.22875,
+        "pct": 0.9716
+      },
+      "BUFFER_SCREEN_CANDIDATE": {
+        "cells": 0,
+        "km2": 0,
+        "pct": 0
+      }
+    },
+    "140": {
+      "NO_DATA": {
+        "cells": 0,
+        "km2": 0,
+        "pct": 0
+      },
+      "FACILITY_SCREEN_EXCLUDED": {
+        "cells": 20096,
+        "km2": 12.56,
+        "pct": 53.3503
+      },
+      "BUILDING_SCREEN_EXCLUDED": {
+        "cells": 907,
+        "km2": 0.566875,
+        "pct": 2.4079
+      },
+      "REVIEW_REQUIRED": {
+        "cells": 16280,
+        "km2": 10.175,
+        "pct": 43.2197
+      },
+      "CORRIDOR_CANDIDATE": {
+        "cells": 385,
+        "km2": 0.240625,
+        "pct": 1.0221
+      },
+      "BUFFER_SCREEN_CANDIDATE": {
+        "cells": 0,
+        "km2": 0,
+        "pct": 0
+      }
+    }
+  },
+  "note": "飛行候補・モデル除外・要確認のメッシュ。全クラスで許認可・現地調査が必要。公園は要確認とする。",
+  "sources": [
+    "PLATEAU 2025 13113 luse (Common_landUseType; ../plateau_out/luse_grid.json)",
+    "PLATEAU 建物高さ・外形 (app/public/plateau_buildings.json)",
+    "https://www.npa.go.jp/bureau/security/kogatamujinki/index.html",
+    "https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.html",
+    "https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.files/Drones1000.pdf",
+    "https://www.mofa.go.jp/mofaj/na/na1/pagew_000001_00036.html",
+    "https://www.mod.go.jp/j/presiding/law/drone/index.html",
+    "https://www.kunaicho.go.jp/wp-content/uploads/2026/07/akasakatizu.pdf",
+    "https://www.soumu.go.jp/drone_seitou/index.html",
+    "https://rtf.f-rei.go.jp/about-rtf/initiatives/guidelines",
+    "https://www.kensetsu.metro.tokyo.lg.jp/ja/park/kouenannai/qanda"
+  ],
+  "caveats": [
+    "これは指定施設・建物・土地利用を重ねた概略スクリーニングであり、飛行許可・飛行可能区域の確定ではない。",
+    "対象施設は代表点からの円で近似。敷地境界は未反映。正確な指定区域は最新の各告示図面・地理院地図で照合する。",
+    "施設円はセル全体との交差（接触含む）で概略除外。半径は1,000mと仮定の敷地半径の合計。施設一覧の網羅性は未検証。",
+    "施設は既存の7代表点のみ。メッシュ全域と周囲1,000m以上の指定施設を網羅的に調査したデータではない。円外も飛行可能とは判定できない。",
+    "建物はPLATEAU外形と高さで判定。水平30m以内かつ alt-h<30m をモデル除外とする設計仮定。法的禁止の確定ではない。地形・電線・樹木・建物データの欠落は未評価。",
+    "土地利用欠損0とCommon_landUseType 231（圧縮31、不明）は NO_DATA を維持。ただし施設・建物モデル除外を優先する。土地利用は既存25mラスタ入力でありセル全域の同一用途を保証しない。",
+    "CORRIDOR_CANDIDATE は204水面・216交通施設用地（運輸倉庫施設）の分類のみ。216は鉄道そのものを表すコードではない。立入管理、第三者・列車・船舶の不在は未確認。",
+    "BUFFER_SCREEN_CANDIDATE はセル全体をバッファ拡張した範囲に交差する全セルが候補帯であることを確認したもの。静的層はmax(高度,30m)、風層は仮定の落下式を使用。格子外や不明は不適格。立入管理の証明ではない。",
+    "公園・市街地は REVIEW_REQUIRED。用途情報だけでカテゴリーや飛行許可の可否を断定しない。",
+    "羽田の制限表面は未反映。海抜高度で座標ごとに要照合。",
+    "DID、緊急用務空域、催し、時間帯別人流、機体・運航認証、離着陸点、管理者同意等は未反映。",
+    "雨・雷・日没・臨時禁止区域・実測気象は未接続。風シナリオは候補帯幅の感度比較であり実際の運休判定や減速指示ではない。"
+  ],
+  "generated_by": "node app/scripts/airspace_mesh.mjs"
+}

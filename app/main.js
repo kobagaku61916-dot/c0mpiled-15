@@ -10,6 +10,7 @@ import { stubPositionAt } from './stub.js';
 import { loadSpecInBrowser } from './spec.js';
 import { fetchPlateau, buildPlateau, loadLod2, checkConflicts } from './plateau.js';
 import { loadAco } from './aco.js';
+import { loadAirspace } from './airspace.js';
 import { makeProceduralDrone, loadDroneGLB, makeGLBDrone, DRONE_SPAN } from './drone.js';
 
 const T0 = performance.now();
@@ -22,6 +23,7 @@ let camName = q.get('cam') ?? 'iso';
 let speed = Number(q.get('speed') ?? 10);
 let playing = T_FIXED == null;
 let aco = null, acoLoading = null; // ACO network（下の setAco で読む）
+let airspace = null, airspaceLoading = null, airspaceOn = false;
 if (SHOT) document.body.classList.add('shot');
 document.body.classList.toggle('night', NIGHT);
 
@@ -634,6 +636,59 @@ async function setAco(on) {
 if (acoBtn) acoBtn.onclick = () => setAco(!(aco?.group.visible ?? false));
 if (q.get('net') === 'aco') await setAco(true);
 
+// ---------- airspace candidate screening ----------
+const airspaceBtn = document.getElementById('airspacebtn');
+const airspacePanel = document.getElementById('airspace-panel');
+const airspaceLegend = document.getElementById('airspace-legend');
+const airspaceStatus = document.getElementById('airspace-status');
+const airspaceAlt = document.getElementById('airspace-alt');
+const airspaceScenario = document.getElementById('airspace-scenario');
+let airspaceScenarioId = 'static';
+async function setAirspace(on) {
+  airspaceOn = on;
+  airspacePanel.style.display = on ? 'block' : 'none';
+  airspaceBtn.classList.toggle('on', on);
+  airspaceBtn.setAttribute('aria-pressed', String(on));
+  if (on && !airspace) {
+    airspaceStatus.textContent = 'メッシュを読み込み中…';
+    airspaceLoading ??= loadAirspace({ scene, night: NIGHT }).then(a => {
+      airspace = a;
+      airspaceScenario.replaceChildren(...a.scenarios.map(s => new Option(s.label || `${s.wind_mps} m/s（仮定）`, s.id)));
+      const alt = q.get('airspaceAlt') || '100';
+      airspaceAlt.value = ['60', '100', '140', 'all'].includes(alt) ? alt : '100';
+      a.setLayer(airspaceAlt.value);
+      airspaceLegend.innerHTML = a.legendHtml;
+      perf.airspace = a.stats;
+      return a;
+    }).catch(error => { airspaceLoading = null; throw error; });
+    try { await airspaceLoading; airspaceStatus.textContent = ''; }
+    catch (error) { console.error(error); airspaceStatus.textContent = 'メッシュを読み込めませんでした。ボタンから再試行できます。'; }
+  }
+  if (airspace) airspace.group.visible = airspaceOn;
+}
+airspaceBtn.onclick = () => setAirspace(!airspaceOn);
+airspaceAlt.onchange = () => {
+  if (!airspace) return;
+  airspace.setLayer(airspaceAlt.value);
+  airspaceLegend.innerHTML = airspace.legendHtml;
+};
+airspaceScenario.onchange = async () => {
+  if (!airspace) return;
+  airspaceScenario.disabled = true;
+  airspaceStatus.textContent = '風の条件を読み込み中…';
+  try {
+    await airspace.setScenario(airspaceScenario.value);
+    airspaceScenarioId = airspaceScenario.value;
+    airspaceLegend.innerHTML = airspace.legendHtml;
+    airspaceStatus.textContent = '';
+  } catch (error) {
+    console.error(error);
+    airspaceScenario.value = airspaceScenarioId;
+    airspaceStatus.textContent = '条件を読み込めませんでした。前のメッシュを表示しています。';
+  } finally { airspaceScenario.disabled = false; }
+};
+if (q.get('airspace') === '1' || q.get('net') === 'airspace') await setAirspace(true);
+
 // ---------- loop ----------
 setLoading('');
 const clock = new THREE.Timer();
@@ -650,6 +705,7 @@ renderer.setAnimationLoop(() => {
   const wall = SHOT ? 0.37 : clock.getElapsed();
   const n = updateDrones(simT, wall);
   aco?.update(wall);
+  airspace?.update(wall);
   tval.textContent = Math.floor(simT);
   dval.textContent = n;
   if (document.activeElement !== scrub) scrub.value = simT;

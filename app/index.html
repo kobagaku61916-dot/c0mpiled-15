@@ -55,6 +55,19 @@
       #aco-legend .alt { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; }
       #aco-legend .aco-note { margin-top: 6px; font-size: 12px; color: var(--accent); }
       body.shot #controls { display: none; }
+      #controls { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 56px); }
+      #airspace-panel { display: none; padding: 12px 16px; overflow-y: auto; max-height: 66vh; border-bottom: 1px solid var(--line); font-size: 12px; }
+      #airspace-panel label { display: inline-block; margin: 4px 6px 4px 0; }
+      #airspace-panel select { background: #1b2130; color: var(--fg); padding: 5px; border: 1px solid var(--line); border-radius: 4px; }
+      #airspace-panel h3 { margin: 10px 0 6px; font-size: 16px; }
+      #airspace-panel h4 { margin: 10px 0 4px; }
+      #airspace-panel p { color: #b9c4d8; margin: 8px 0; }
+      #airspace-panel .airspace-warning { color: #ffd080; }
+      #airspace-panel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      #airspace-panel td, #airspace-panel th { padding: 4px 2px; border-bottom: 1px solid var(--line); text-align: right; }
+      #airspace-panel td:first-child, #airspace-panel th:first-child { text-align: left; }
+      #airspace-panel a { color: #78d8f1; }
+      .airspace-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; }
     </style>
   </head>
   <body>
@@ -73,9 +86,16 @@
           <span>cam</span>
           <button data-cam="top">top</button><button data-cam="iso">iso</button><button data-cam="street">street</button>
           <button id="acobtn" title="Concept layer: 50,000 ACO routes between buildings (not checked by the physics gate)">ACO network</button>
+          <button id="airspacebtn" title="地上条件と仮定の落下範囲から抽出した候補。飛行許可ではありません。">空域メッシュ</button>
         </div>
       </div>
       <aside id="side">
+        <section id="airspace-panel" aria-label="空域候補メッシュ">
+          <label>高度 <select id="airspace-alt"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="140">140 m</option><option value="all">全層</option></select></label>
+          <label>落下範囲 <select id="airspace-scenario"><option value="static">高度 1:1 の仮定</option></select></label>
+          <div id="airspace-status" role="status"></div>
+          <div id="airspace-legend"></div>
+        </section>
         <header><div class="k">Factory line · timeline.log</div><div class="t">SPEC → gates → ship</div></header>
         <div id="log"><div class="waiting">waiting for factory…</div></div>
       </aside>
