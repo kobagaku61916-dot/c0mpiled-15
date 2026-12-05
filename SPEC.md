@@ -8,9 +8,9 @@
 
 ```yaml kuro
 layers:
-  express: 110     # 幹線急行
-  express_high: 145 # 幹線急行（2本目）。渋谷の出入りで G と立体交差させる。150m 以上は航空法の許可が要るので超えない
-  local: 75        # 地域各停。PLATEAU の実在ビルに余裕高 30m を確保する。層間は 35m
+  express: 100     # 幹線急行
+  express_high: 140 # 幹線急行（2本目）。渋谷の出入りで G と立体交差させる。150m 以上は航空法の許可が要るので超えない
+  local: 60        # 地域各停
   last_mile: 50    # これ以下は駅での昇降だけ
 safety:
   min_separation_m: 50       # 水平
@@ -19,15 +19,15 @@ safety:
   block_size_m: 200          # 閉塞区間 1ブロック1機
   cruise_speed_mps: 15
   station_zone_m: 150        # 駅構内。ここは駅の閉塞で管理するので near_miss の対象外
-stations:   # 実在の駅の緯度経度に合わせ、垂直昇降できる低い屋上を PLATEAU で確認
-  SBY: { name: 渋谷,        pos: [-50, 10],     roof_m: 5 }
-  OMS: { name: 表参道,      pos: [968, 799],    roof_m: 5 }
-  AOI: { name: 青山一丁目,  pos: [2021, 1639],  roof_m: 5 }
-  MJN: { name: 明治神宮前,  pos: [317, 1198],   roof_m: 32 }
-  SJK: { name: 新宿三丁目,  pos: [289, 3650],   roof_m: 5 }
-  DKY: { name: 代官山,      pos: [145, -1087],  roof_m: 15 }
-  NKM: { name: 中目黒,      pos: [-267, -1534], roof_m: 19 }
-  EBS: { name: 恵比寿,      pos: [825, -1197],  roof_m: 17 }
+stations:
+  SBY: { name: 渋谷,        pos: [0, 0],        roof_m: 60 }
+  OMS: { name: 表参道,      pos: [1000, 700],   roof_m: 40 }
+  AOI: { name: 青山一丁目,  pos: [2200, 1300],  roof_m: 50 }
+  MJN: { name: 明治神宮前,  pos: [400, 1300],   roof_m: 35 }
+  SJK: { name: 新宿三丁目,  pos: [900, 3300],   roof_m: 70 }
+  DKY: { name: 代官山,      pos: [-400, -900],  roof_m: 25 }
+  NKM: { name: 中目黒,      pos: [-600, -1900], roof_m: 30 }
+  EBS: { name: 恵比寿,      pos: [900, -1100],  roof_m: 45 }
 lines:
   G: { name: Ginza Skyline,      color: "#FF9500", operator: A, layer: express, stations: [SBY, OMS, AOI] }
   F: { name: Fukutoshin Skyline, color: "#9C5E31", operator: A, layer: express_high, stations: [SBY, MJN, SJK] }
@@ -35,12 +35,12 @@ lines:
   H: { name: Hibiya Local,       color: "#B5B5AC", operator: B, layer: local,   stations: [SBY, EBS] }
 through_service:
   - { from: G, to: T, hub: SBY }   # A社の荷物をB社へ直通
-buildings:   # 目印の3棟の位置は PLATEAU 実測。全棟の判定は plateau_buildings.json
-  - { name: 渋谷スクランブルスクエア, pos: [58, 43],     size: [80, 83], height: 230 }
-  - { name: 渋谷ヒカリエ,             pos: [187, 120],   size: [131, 93], height: 183 }
-  - { name: セルリアンタワー,         pos: [-183, -175], size: [62, 66], height: 184 }
+buildings:
+  - { name: 渋谷スクランブルスクエア, pos: [150, 50],    size: [80, 80], height: 230 }
+  - { name: 渋谷ヒカリエ,             pos: [300, 150],   size: [70, 60], height: 183 }
+  - { name: セルリアンタワー,         pos: [-300, -150], size: [60, 60], height: 184 }
 no_fly:
-  - { name: 明治神宮・代々木公園, center: [-416, 1775], radius_m: 650 }
+  - { name: 明治神宮・代々木公園, center: [-300, 2200], radius_m: 600 }
 service:
   headway_s: 120             # 各路線 2分間隔
   trips_per_track: 4         # 平常時、1方向あたりの便数
