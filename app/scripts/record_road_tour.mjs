@@ -57,10 +57,10 @@ try {
     document.head.append(style);
     const redNote = document.createElement('div');
     redNote.className = 'film-red-note';
-    redNote.textContent = '赤い建物は旧SPEC路線との衝突表示（新経路の判定ではありません）';
+    redNote.textContent = 'Red buildings show collisions with the legacy SPEC route; they do not assess the new routes.';
     document.body.append(redNote);
     const overlay = document.createElement('div');
-    overlay.innerHTML = '<div class="film-top"><div class="film-kicker">KŪRO / CARRIAGEWAY ROUTE STUDY</div><h1 id="film-title"></h1><p id="film-detail"></p><p id="film-sub"></p></div><div class="film-profile" id="film-profile">仮高度プロファイル / 経路の進行<svg viewBox="0 0 420 115" id="film-chart"></svg><div id="film-height"></div></div><div class="film-bottom">候補経路の可視化・実飛行ではありません｜勾配10%は仮定。許可・機体性能・離着陸・同時運航は未検証</div><div class="film-progress" id="film-progress"></div>';
+    overlay.innerHTML = '<div class="film-top"><div class="film-kicker">KŪRO / CARRIAGEWAY ROUTE STUDY</div><h1 id="film-title"></h1><p id="film-detail"></p><p id="film-sub"></p></div><div class="film-profile" id="film-profile">Assumed altitude profile / route progress<svg viewBox="0 0 420 115" id="film-chart"></svg><div id="film-height"></div></div><div class="film-bottom">Candidate route visualization only; no actual flight. The 10% grade is assumed. Permits, aircraft performance, takeoff and landing, and simultaneous operations remain unverified.</div><div class="film-progress" id="film-progress"></div>';
     document.body.append(overlay);
     window.dispatchEvent(new Event('resize'));
     const distance = [0];
@@ -68,12 +68,12 @@ try {
     const coords = route.points.map((p, i) => `${35 + distance[i] / distance.at(-1) * 370},${100 - (p[1] - 100) * 1.8}`).join(' ');
     document.getElementById('film-chart').innerHTML = `<line x1="35" y1="100" x2="405" y2="100" stroke="#557380"/><line x1="35" y1="28" x2="405" y2="28" stroke="#557380" stroke-dasharray="4 4"/><text x="0" y="104" fill="white" font-size="12">100m</text><text x="0" y="32" fill="white" font-size="12">140m</text><polyline points="${coords}" fill="none" stroke="#ff9bd0" stroke-width="3"/><line id="film-cursor" x1="35" y1="15" x2="35" y2="105" stroke="white" stroke-width="2"/>`;
     const captions = {
-      overview: ['車道上空の新しい経路候補', '120候補地点 / 主経路 4,971本', '渋谷区 PLATEAU 実データ。画面は100本を抽出表示'],
-      approach: ['主経路から、斜め昇降の候補へ', '同じ車道上空の接続点を保ったまま、高度を変える', '旧SPEC路線 G/F/T/H のデモとは別の探索結果'],
-      ramp: ['100m → 140m → 100m', '道路に沿う上昇・巡航・下降 / 最大勾配 10%', 'RAMP140-P01-P03：40mの高度変更に400mの水平距離'],
-      follow: ['斜め昇降の経路を追跡', '元の車道経路を維持し、建物・公式区域との干渉を検査', '時間圧縮した経路追跡。機体は視認のため拡大'],
-      profile: ['端点を動かさず、途中の高度を変える', '車道接続点 → 140m巡航 → 車道接続点', '屋上からの離着陸接続ではありません。旋回性能も未検証'],
-      closing: ['斜め昇降の候補 4,448本', '60m巡航 2,138本 / 140m巡航 2,310本', '画面は140m巡航候補から100本。運航容量を示すものではありません'],
+      overview: ['New route candidates above carriageways', '120 candidate sites / 4,971 primary routes', 'Real Shibuya PLATEAU data. The screen samples 100 routes.'],
+      approach: ['From primary routes to sloped climb and descent candidates', 'Change altitude while retaining the same carriageway attachment points', 'A separate search result from the legacy SPEC G/F/T/H demo'],
+      ramp: ['100m → 140m → 100m', 'Climb, cruise, and descend along roads / maximum grade 10%', 'RAMP140-P01-P03: 400 m horizontal distance for a 40 m altitude change'],
+      follow: ['Follow a sloped climb and descent route', 'Keep the original carriageway route and check building and official-zone intersections', 'Time-compressed route tracking. The aircraft is enlarged for visibility.'],
+      profile: ['Change altitude along the route without moving its endpoints', 'Carriageway attachment → 140 m cruise → carriageway attachment', 'This is not a rooftop takeoff or landing connection. Turn performance is unverified.'],
+      closing: ['4,448 sloped climb and descent candidates', '2,138 routes cruising at 60 m / 2,310 at 140 m', 'The screen samples 100 routes cruising at 140 m. This does not indicate operating capacity.'],
     };
     let chapter = '';
     const { createRoadTour } = await import('./tour.js');
@@ -87,7 +87,7 @@ try {
           document.getElementById('film-sub').textContent = text[2];
         }
         document.getElementById('film-profile').style.display = ['ramp', 'follow', 'profile'].includes(chapter) ? 'block' : 'none';
-        document.getElementById('film-height').textContent = state.height == null ? '仮定地盤からの高度 / 実際のAGLは未確認' : `追跡点の仮高度 ${state.height.toFixed(1)} m`;
+        document.getElementById('film-height').textContent = state.height == null ? 'Altitude above assumed ground / actual AGL unverified' : `Assumed altitude at tracked point ${state.height.toFixed(1)} m`;
         const x = 35 + (state.progress || 0) * 370;
         document.getElementById('film-cursor').setAttribute('x1', x);
         document.getElementById('film-cursor').setAttribute('x2', x);

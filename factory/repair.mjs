@@ -1,7 +1,7 @@
-// 決定的な修復（優矢）: claude が使えないときに、運転間隔を計算で延ばす
-// 使い方: node factory/repair.mjs factory/logs/run-1   （FAIL した run の physics.json を読む）
-// engine/overrides.json の headway_s だけを書き換える。空路は変えない。
-// 標準出力: timeline.log に載せる1行（例: repair headway_s 120→180（near_miss×9））
+// Deterministic repair (Yuya): calculate a larger headway when Claude is unavailable.
+// Usage: node factory/repair.mjs factory/logs/run-1; reads the failed run's physics.json.
+// Only writes headway_s in engine/overrides.json; leaves the airway network fixed.
+// Stdout: one timeline summary, e.g. repair headway_s 120->180 (near_miss x9).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadSpec } from '../engine/spec.mjs';
 

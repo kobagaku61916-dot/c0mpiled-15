@@ -1,14 +1,14 @@
-// 飛行禁止区域（SPEC の no_fly）の形と、平面上の距離の計算（gakuさん）。router.mjs と physics.mjs で共用する
-// no_fly の1件は、次のどちらか:
-//   円     … { name, center: [x, z], radius_m }
-//   多角形 … { name, polygon: [[x, z], [x, z], ...] }   3点以上。向き（時計回り・反時計回り）は問わない。へこんだ形でもよい
-// 座標は渋谷駅が原点のメートル（x = 東、z = 北）。
+// SPEC exclusion shapes and planar distances (gaku), shared by graph planning and physics.
+// Each no_fly item has one of these forms:
+// Circle: { name, center: [x, z], radius_m }.
+// Polygon: { name, polygon: [[x, z], ...] }; at least three points, either winding, may be concave.
+// Metres from the Shibuya origin: x east, z north.
 
 export function zoneShape(z) {
   if (Array.isArray(z.polygon)) {
     const pts = z.polygon.map((p) => [Number(p[0]), Number(p[1])]);
     if (pts.length < 3 || pts.some((p) => !Number.isFinite(p[0]) || !Number.isFinite(p[1]))) {
-      throw new Error(`no_fly ${z.name}: polygon は [x, z] を3点以上`);
+      throw new Error(`no_fly ${z.name}: polygon requires at least three [x, z] points`);
     }
     const xs = pts.map((p) => p[0]);
     const zs = pts.map((p) => p[1]);
@@ -17,7 +17,7 @@ export function zoneShape(z) {
   if (Array.isArray(z.center) && Number.isFinite(z.radius_m)) {
     return { kind: 'circle', name: z.name, cx: z.center[0], cz: z.center[1], r: z.radius_m };
   }
-  throw new Error(`no_fly ${z.name}: center + radius_m（円）か polygon（多角形）のどちらかが要る`);
+  throw new Error(`no_fly ${z.name}: requires center + radius_m (circle) or polygon`);
 }
 
 export function pointInPolygon(pts, x, z) {
@@ -39,7 +39,7 @@ function distPointSeg(px, pz, a, b) {
   return Math.hypot(a[0] + t * dx - px, a[1] + t * dz - pz);
 }
 
-// 点から多角形の外周までの距離（内側でも外側でも正の値）
+// Point-to-polygon-boundary distance, nonnegative both inside and outside.
 export function distToPolygonEdge(pts, x, z) {
   let best = Infinity;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) best = Math.min(best, distPointSeg(x, z, pts[j], pts[i]));
@@ -55,7 +55,7 @@ function segmentsCross(a, b, c, d) {
   return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
 }
 
-// 線分 a-b から多角形（内側を含む）までの距離。多角形に触れる・内側を通るなら 0
+// Segment a-b distance to the polygon including its interior; zero for touching or crossing.
 export function segPolygonDistance(pts, a, b) {
   if (pointInPolygon(pts, a[0], a[1]) || pointInPolygon(pts, b[0], b[1])) return 0;
   let best = Infinity;

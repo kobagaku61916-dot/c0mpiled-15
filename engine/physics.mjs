@@ -1,20 +1,20 @@
-// 物理検査の本体（gakuさん）。factory/physics_gate.mjs とテストが使う。
+// Sampled physics checks (gaku), shared by factory/physics_gate.mjs and tests.
 // checkPhysics(network, spec) -> { status: PASS|FAIL, violations, stats }
 //
-// positionAt で全便を DT 秒刻みにサンプリングし、次の4つを総当たりで調べる。
-//   near_miss … 2機が水平 min_separation_m 未満かつ垂直 min_vertical_m 未満（2機とも駅構内なら対象外）
-//   building  … ビルの外周から building_clearance_m 未満、かつ屋上 + building_clearance_m より低い
-//   no_fly    … SPEC の no_fly（飛行禁止区域。円か多角形）の内側。高度によらず違反
-//   layer     … 駅構内の外で、高度が路線のレイヤーから LAYER_TOLERANCE_M を超えてずれている
-// 違反は「同じ相手との一続きの出来事」を1件にまとめ、最も危なかった瞬間を記録する。
+// Sample every flight through positionAt at DT-second intervals and check:
+// near_miss: both horizontal and vertical thresholds violated; exclude pairs inside station zones.
+// building: within building_clearance_m of the footprint and below roof plus clearance.
+// no_fly: inside a SPEC exclusion circle/polygon, regardless of altitude.
+// layer: outside station zones and more than LAYER_TOLERANCE_M from the line's height.
+// Group repeated violations for the same pair/object and record the closest observed sample.
 import { positionAt, tripSpan } from './trajectory.mjs';
 import { zoneShape, pointInPolygon, distToPolygonEdge } from './nofly.mjs';
 
-export const DT = 0.5; // サンプリング間隔（秒）。最大の相対速度 39 m/s でも 20m しか進まない
+export const DT = 0.5; // Sampling interval in seconds; not a continuous-time separation guarantee.
 const LAYER_TOLERANCE_M = 5;
-const MAX_VIOLATIONS = 100; // 出力に載せる上限（総数は stats.violations_total）
+const MAX_VIOLATIONS = 100; // Maximum reported records; stats.violations_total retains the count.
 const TYPE_ORDER = { near_miss: 0, building: 1, no_fly: 2, layer: 3 };
-const SLOWEST = 0.7; // ダイヤは最遅機（巡航 × 0.7）で組まれている
+const SLOWEST = 0.7; // Legacy line schedules use the slowest aircraft (nominal cruise x 0.7).
 const FASTEST = 1.3;
 
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -32,24 +32,24 @@ export function checkPhysics(network, spec) {
     x0: b.pos[0] - b.size[0] / 2, x1: b.pos[0] + b.size[0] / 2,
     z0: b.pos[1] - b.size[1] / 2, z1: b.pos[1] + b.size[1] / 2,
   }));
-  // SPEC の no_fly に加えて、network.json が持つ区域（OD モードで足した施設周辺の禁止区域）も検査する
+  // Check SPEC exclusions plus network.json zones added for OD mode.
   const noFly = [...(spec.no_fly ?? []), ...(network.no_fly ?? [])].map(zoneShape);
   const lineById = new Map(network.lines.map((l) => [l.id, l]));
-  const headway = network.overrides?.headway_s ?? spec.service?.headway_s; // いまのダイヤの headway_s
+  const headway = network.overrides?.headway_s ?? spec.service?.headway_s; // Headway used by the current schedule.
 
   const flights = [];
   for (const trip of network.trips) {
     const span = tripSpan(network, trip);
     if (!span) continue;
     const line = lineById.get(trip.line);
-    // OD モードの便（path つき）は層をまたいで昇降するので、layer の検査はしない（層の設計は空路グラフの側）
+    // OD paths can change altitude, so skip legacy line-layer checks; graph design supplies their geometry.
     const layerAlt = Array.isArray(trip.path) ? null : spec.layers[spec.lines[trip.line]?.layer] ?? line?.altitude_m;
     flights.push({ trip, span, layerAlt });
   }
   const tStart = flights.length ? Math.min(...flights.map((f) => f.span.start)) : 0;
   const tEnd = flights.length ? Math.max(...flights.map((f) => f.span.end)) : 0;
 
-  const events = new Map(); // key -> 違反（最も危なかった瞬間）
+  const events = new Map(); // Key -> violation record with the most severe observed sample.
   function record(key, t, severity, make) {
     const e = events.get(key);
     if (!e) {
@@ -61,7 +61,7 @@ export function checkPhysics(network, spec) {
   }
 
   let samples = 0;
-  let closest = null; // 駅構内の外で最も近づいた2機（PASS のときの余裕を見る）
+  let closest = null; // Closest pair outside station zones, useful for reporting a sampled PASS margin.
   const steps = Math.round((tEnd - tStart) / DT);
   const active = [];
   for (let step = 0; step <= steps; step++) {
@@ -87,17 +87,17 @@ export function checkPhysics(network, spec) {
         if (d < clearance) {
           record(`building|${id}|${b.name}`, t, d, () => ({
             type: 'building', trips: [id], object: b.name, t, pos: p, distance_m: d,
-            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が ${b.name} の外周から ${r1(d)}m を高度 ${r1(p.y)}m で通る（必要: ${clearance}m 以上、または高度 ${b.top}m 以上）。engine/router.mjs でこのビルを避ける通過点を外側へ ${Math.ceil(clearance - d) + 5}m 以上ずらす。`,
+            hint: `${id} (${f.trip.line}, ${f.trip.direction}) passes ${r1(d)}m from ${b.name} at height ${r1(p.y)}m; requires at least ${clearance}m horizontal clearance or height ${b.top}m. Review the candidate geometry and obstacle model; the suggested extra horizontal offset is at least ${Math.ceil(clearance - d) + 5}m.`,
           }));
         }
       }
       for (const z of noFly) {
         if (z.kind === 'poly') {
           if (p.x < z.x0 || p.x > z.x1 || p.z < z.z0 || p.z > z.z1 || !pointInPolygon(z.pts, p.x, p.z)) continue;
-          const depth = distToPolygonEdge(z.pts, p.x, p.z); // 外周からどれだけ入り込んだか
+          const depth = distToPolygonEdge(z.pts, p.x, p.z); // Depth inside the polygon boundary.
           record(`no_fly|${id}|${z.name}`, t, -depth, () => ({
             type: 'no_fly', trips: [id], object: z.name, t, pos: p, distance_m: depth,
-            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が飛行禁止区域 ${z.name} に ${r1(depth)}m 入り込む。経路が古い。node engine/build.mjs で作り直すと engine/router.mjs が多角形（${z.pts.length} 点）の外を回る経路を引く。`,
+            hint: `${id} (${f.trip.line}, ${f.trip.direction}) enters exclusion ${z.name} by ${r1(depth)}m. Check the path against the ${z.pts.length}-vertex polygon, then rebuild with node engine/build.mjs after correcting the input or planner. Rebuilding alone does not prove this conflict is resolved.`,
           }));
           continue;
         }
@@ -105,7 +105,7 @@ export function checkPhysics(network, spec) {
         if (d < z.r) {
           record(`no_fly|${id}|${z.name}`, t, d - z.r, () => ({
             type: 'no_fly', trips: [id], object: z.name, t, pos: p, distance_m: d,
-            hint: `${id}（${f.trip.line} 線 ${f.trip.direction}）が飛行禁止区域 ${z.name} に ${r1(z.r - d)}m 入り込む。経路が古い。node engine/build.mjs で作り直すと engine/router.mjs が円（中心 [${z.cx},${z.cz}]、半径 ${z.r}m）の外を回る経路を引く。`,
+            hint: `${id} (${f.trip.line}, ${f.trip.direction}) enters exclusion ${z.name} by ${r1(z.r - d)}m. Check the circle centered at [${z.cx},${z.cz}] with radius ${z.r}m, then rebuild after correcting the input or planner. Rebuilding alone does not prove this conflict is resolved.`,
           }));
         }
       }
@@ -114,7 +114,7 @@ export function checkPhysics(network, spec) {
         if (off > LAYER_TOLERANCE_M) {
           record(`layer|${id}`, t, -off, () => ({
             type: 'layer', trips: [id], t, pos: p, distance_m: off,
-            hint: `${id} が駅構内の外で高度 ${r1(p.y)}m を飛んでいる（${f.trip.line} 線のレイヤーは ${f.layerAlt}m、許容 ±${LAYER_TOLERANCE_M}m）。経路の高度を ${f.layerAlt}m にそろえ、昇降は駅の真上だけで行う。`,
+            hint: `${id} flies at ${r1(p.y)}m outside a station zone; line ${f.trip.line} expects ${f.layerAlt}m +/-${LAYER_TOLERANCE_M}m. Align the legacy path with that height and restrict vertical transitions to station locations.`,
           }));
         }
       }
@@ -167,7 +167,7 @@ export function checkPhysics(network, spec) {
       t_end: tEnd,
       violations_total: all.length,
       headway_s: headway ?? null,
-      // near_miss をすべて解くのに要る headway_s（追いつきが原因のものだけ。無ければ null）
+      // Headway needed for catch-up conflicts only; null if none.
       suggested_headway_s: all.reduce((m, v) => (v.needs_headway_s > (m ?? 0) ? v.needs_headway_s : m), null),
       by_type: byType,
       closest_pair: closest && { trips: closest.trips, t: r1(closest.t), distance_m: r1(closest.distance_m) },
@@ -175,10 +175,10 @@ export function checkPhysics(network, spec) {
   };
 }
 
-// 同じ線路で、最速の後続機が最遅の先行機に追いつかないために要る運転間隔（秒）
+// Headway preventing the fastest follower catching the slowest leader on a legacy track.
 export function safeHeadway(network, lineId, direction, { sepH, cruise }) {
   const track = network.lines.find((l) => l.id === lineId)?.tracks?.[direction] ?? [];
-  // 最長の駅間距離で見積もる（駅に着くたびにダイヤへ戻るので、差が開くのは1駅間ぶんだけ）
+  // Use the longest station interval; arrivals reset timing at each station.
   const atStation = (v) => network.stations.some((s) => Math.hypot(v[0] - s.pos[0], v[2] - s.pos[1]) < 60);
   let leg = 0;
   let run = 0;
@@ -192,10 +192,10 @@ export function safeHeadway(network, lineId, direction, { sepH, cruise }) {
   return Math.ceil(leg / slow - leg / fast + sepH / slow);
 }
 
-// 同じ線路の2便の追いつきを解くのに要る headway_s。発車間隔は headway_s に比例するので、
-// いまの headway_s × （要る発車間隔 ÷ いまの発車間隔）。追いつきでなければ undefined
+// Legacy same-track catch-up fix: departure spacing scales with headway_s.
+// New headway = current headway x required spacing / current spacing; undefined for other conflicts.
 function needHeadway(network, a, b, { sepH, cruise, headway }) {
-  if (a.path || b.path) return undefined; // OD モードは運転間隔ではなく、出現時刻と経路で直す
+  if (a.path || b.path) return undefined; // OD mode repairs departure times and paths rather than legacy line headways.
   if (a.line !== b.line || a.direction !== b.direction || !headway) return undefined;
   const gap = Math.abs(a.stops[0].dep - b.stops[0].dep);
   const need = safeHeadway(network, a.line, a.direction, { sepH, cruise });
@@ -203,9 +203,9 @@ function needHeadway(network, a, b, { sepH, cruise, headway }) {
 }
 
 function nearMissHint(network, a, b, dh, dv, { sepH, sepV, cruise, headway }) {
-  const where = `水平 ${r1(dh)}m・垂直 ${r1(dv)}m（必要: 水平 ${sepH}m 以上または垂直 ${sepV}m 以上）`;
+  const where = `horizontal ${r1(dh)}m, vertical ${r1(dv)}m (requires horizontal >=${sepH}m or vertical >=${sepV}m)`;
   if (a.path || b.path) {
-    return `${a.id}（${a.stops[0].station}→${a.stops.at(-1).station}）と ${b.id}（${b.stops[0].station}→${b.stops.at(-1).station}）が接近。${where}。空路は変えず、engine/overrides.json に headway_s を書いて予約方式に切り替える（後から出る便の出現時刻を遅らせるか、別経路へ回す）。`;
+    return `${a.id} (${a.stops[0].station}->${a.stops.at(-1).station}) approaches ${b.id} (${b.stops[0].station}->${b.stops.at(-1).station}): ${where}. Keep the airway network fixed and set headway_s in engine/overrides.json to enable reservation mode, delaying departures or choosing another path in the existing graph.`;
   }
   if (a.line === b.line && a.direction === b.direction) {
     const gap = Math.abs(a.stops[0].dep - b.stops[0].dep);
@@ -213,12 +213,12 @@ function nearMissHint(network, a, b, dh, dv, { sepH, sepV, cruise, headway }) {
     const need = safeHeadway(network, a.line, a.direction, { sepH, cruise });
     const fix = needHeadway(network, a, b, { sepH, cruise, headway });
     const how = fix
-      ? `engine/overrides.json の headway_s を ${headway} → ${fix} 秒以上に延ばす（発車間隔が ${need} 秒以上になる）。`
-      : `発車間隔を ${need} 秒以上に延ばす。`;
-    return `${a.line} 線 ${a.direction} で後続 ${follow.id} が先行 ${lead.id} に追いついた。${where}。発車間隔が ${r1(gap)} 秒しかなく、突風で速い機体が遅い機体に追いつく。${how}`;
+      ? `Increase engine/overrides.json headway_s from ${headway} to at least ${fix}s, giving departure spacing of at least ${need}s.`
+      : `Increase departure spacing to at least ${need}s.`;
+    return `Follower ${follow.id} catches leader ${lead.id} on ${a.line} (${a.direction}): ${where}. Departure spacing is only ${r1(gap)}s, allowing the faster gust-affected aircraft to catch the slower one. ${how}`;
   }
   if (a.line === b.line) {
-    return `${a.line} 線の上りと下り（${a.id} と ${b.id}）が近づいた。${where}。engine/router.mjs で複線の左右のずらし幅を広げる。`;
+    return `Opposite-direction trips ${a.id} and ${b.id} on ${a.line} approach: ${where}. Review the legacy paired-track horizontal offset before changing its approved geometry.`;
   }
-  return `${a.line} 線の ${a.id} と ${b.line} 線の ${b.id} が交差した。${where}。engine/overrides.json でどちらかの路線の始発を ${Math.ceil((sepH * 2) / (cruise * SLOWEST))} 秒以上ずらすか、2路線のレイヤーを ${sepV}m 以上離す。`;
+  return `${a.id} on ${a.line} crosses ${b.id} on ${b.line}: ${where}. Shift one line's initial departure by at least ${Math.ceil((sepH * 2) / (cruise * SLOWEST))}s via engine/overrides.json, or review the layer design for at least ${sepV}m separation before changing approved geometry.`;
 }

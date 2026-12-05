@@ -1,4 +1,4 @@
-// ゲートの出力を契約の形で書く共通部品
+// Shared writer for the gate-output contract.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 export function writeGate(runDir, result) {

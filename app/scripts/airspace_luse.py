@@ -1,9 +1,9 @@
-"""PLATEAU 土地利用（luse）を 25m 格子に焼く。飛行可能区域メッシュの「真下が何か」の層。
+"""Rasterize PLATEAU land use (luse) to a 25 m grid. This layer records what lies below each airspace cell.
 
-使い方: python app/scripts/airspace_luse.py <citygml.zip> <out.json>
-座標は渋谷駅原点の x=東, z=北（app/scripts/plateau_to_json.py と同じ変換）。
-格子の範囲は app/public/plateau_buildings.json（渋谷区の建物）の外接矩形 + 100m。
-各セルの値は、セル中心を含む土地利用ポリゴンの class（Common_landUseType、無ければ 0）。
+Usage: python app/scripts/airspace_luse.py <citygml.zip> <out.json>
+Coordinates use Shibuya Station as origin, x=east and z=north (same transform as plateau_to_json.py).
+Grid extent is the bounding box of Shibuya buildings in app/public/plateau_buildings.json plus 100 m.
+Each cell stores the class of the land-use polygon containing its center (Common_landUseType, or 0 if absent).
 """
 import json, math, sys, zipfile
 import xml.etree.ElementTree as ET
@@ -34,7 +34,7 @@ def ring_xz(poslist):
     return [((v[i + 1] - LON0) * KX, (v[i] - LAT0) * KZ) for i in range(0, len(v), 3)]
 
 def fill(grid, rings, cls, x0, z0, nx, nz):
-    """外周と穴（interior）をまとめて偶奇規則で塗る。"""
+    """Fill exterior and interior rings together using the even-odd rule."""
     ring = rings[0]
     edges = [(r[k], r[k + 1]) for r in rings for k in range(len(r) - 1)]
     xs = [p[0] for p in ring]; zs = [p[1] for p in ring]
@@ -42,7 +42,7 @@ def fill(grid, rings, cls, x0, z0, nx, nz):
     j0 = max(0, int((min(zs) - z0) / CELL)); j1 = min(nz - 1, int((max(zs) - z0) / CELL))
     for j in range(j0, j1 + 1):
         cz = z0 + (j + 0.5) * CELL
-        # 走査線で交点を求め、内側のセルだけ塗る
+        # Find intersections along each scanline and fill only interior cells
         xsx = []
         for (ax, az), (bx, bz) in edges:
             if (az <= cz < bz) or (bz <= cz < az):

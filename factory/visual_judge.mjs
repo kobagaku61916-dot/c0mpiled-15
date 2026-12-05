@@ -1,11 +1,11 @@
-// 視覚ゲート（要件 F6・てった）: ?cam=top / iso / street を Playwright で撮り、VLM が採点する
-// 使い方: node factory/visual_judge.mjs factory/logs/run-1 [--shots-only]
-// 出力: <runDir>/visual.json  { gate, status, duration_ms, scores: { building_clearance, crossing_visible, ui_readable }, notes, stats }
+// Visual gate (requirement F6; tetta): capture top/iso/street views with Playwright for VLM scoring.
+// Usage: node factory/visual_judge.mjs factory/logs/run-1 [--shots-only]
+// Output: <runDir>/visual.json with gate, status, duration_ms, scores, notes and stats.
 //       <runDir>/visual/{top,iso,street}.png
-// 全項目 7 以上で PASS。ANTHROPIC_API_KEY が無い・撮影できない・API が落ちている → SKIP にして工場を止めない。
-// 終了コードは FAIL のときだけ 1。
-// --shots-only: 撮影だけして SKIP を書く（API を呼ばない。デバッグ用）
-// 環境変数: VISUAL_MODEL（既定 claude-sonnet-5-5）、CHROME_PATH（Playwright の Chromium が無いときに使うブラウザ）
+// PASS requires every score >= 7. Missing API key, capture failure or API failure returns SKIP.
+// Exit code 1 only for FAIL.
+// --shots-only captures images and records SKIP without calling the API.
+// Environment: VISUAL_MODEL (default claude-sonnet-5-5), CHROME_PATH (browser fallback).
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createServer as createNetServer } from 'node:net';
 import { execFileSync } from 'node:child_process';
@@ -47,7 +47,7 @@ function finish(status, { scores = {}, notes = '' } = {}) {
   process.exitCode = status === 'FAIL' ? 1 : 0;
 }
 
-// ---------- 1. 撮影 ----------
+// ---------- 1. Capture ----------
 
 function freePort() {
   return new Promise((ok, ng) => {
@@ -111,7 +111,7 @@ async function launchBrowser() {
   const sys = systemChrome();
   if (sys) browser = await tryLaunch({ executablePath: sys }, sys);
   if (browser) return browser;
-  // 最後の手段: 一度だけ Chromium を入れてみる（ネットワークが無ければすぐ失敗する）
+  // Last fallback: attempt Chromium installation once; unavailable networking can cause failure.
   try {
     execFileSync('npx', ['playwright', 'install', 'chromium'], { cwd: ROOT, stdio: 'ignore', timeout: 90_000 });
     browser = await tryLaunch({}, 'playwright chromium (after install)');
@@ -119,11 +119,11 @@ async function launchBrowser() {
   } catch (e) {
     errors.push(`npx playwright install chromium failed: ${String(e.message).split('\n')[0]}`);
   }
-  throw new Error(`Chromium を起動できない（${errors.join(' / ')}）`);
+  throw new Error(`Cannot launch Chromium (${errors.join(' / ')})`);
 }
 
 async function waitForRender(page) {
-  // ページが window.__KURO_READY を用意していれば true になるまで待つ。無ければ ~1.5s 待つ
+  // Wait for window.__KURO_READY if supplied; otherwise use an approximately 1.5 s delay.
   const ready = await page
     .waitForFunction(() => window.__KURO_READY === true, null, { timeout: 1500 })
     .then(() => true)
@@ -172,14 +172,14 @@ async function captureShots() {
   }
 }
 
-// ---------- 2. 採点 ----------
+// ---------- 2. Scoring ----------
 
 const PROMPT = `You are a strict reviewer of a 3D drone-airspace visualization called KURO (Shibuya, Tokyo).
 You get three screenshots of the same scene at simulation time t=120s: 1) top-down view, 2) isometric view, 3) street-level view near Shibuya.
 
 Scene facts: drones fly port-to-port along fixed airways above the road network, on three altitude layers.
-Eastbound drones cruise at 60 m, westbound drones at 140 m; ports and short hops are at 100 m, and drones change layers on gentle road-following ramps.
-Tall buildings near Shibuya (Scramble Square 230 m, Hikarie 183 m, Cerulean Tower 184 m) must be routed around, and there is a circular no-fly zone (Meiji Shrine / Yoyogi Park) north-west of Shibuya.
+Eastbound trips prefer 60 m and westbound trips prefer 140 m, but other layers remain allowed. Road-airspace attachments are near 100 m, with sloped transitions where candidates exist. These are model heights, not verified AGL.
+The scenario includes simplified building boxes named Scramble Square (230 m), Hikarie (183 m), and Cerulean Tower (184 m), plus an assumed circular exclusion labelled Meiji Shrine / Yoyogi Park north-west of Shibuya. These are model inputs, not surveyed obstacles or authoritative legal boundaries.
 
 Score each item as an integer 0-10. Be strict: 7 means "clearly acceptable for a live demo", below 7 means a judge would notice a problem or cannot verify the claim from the images. If an element is not visible at all, score it 3 or lower.
 - building_clearance: routes visibly clear the buildings (they go around them, not through them) and stay outside the no-fly zone.
@@ -240,24 +240,24 @@ async function askClaude(files) {
   return (json.content ?? []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
 }
 
-// ---------- 3. 本体 ----------
+// ---------- 3. Main ----------
 
 async function main() {
   if (!existsSync(NETWORK)) {
-    return finish('SKIP', { notes: 'app/public/network.json が無いので SKIP（先に node engine/build.mjs）' });
+    return finish('SKIP', { notes: 'SKIP: app/public/network.json is missing; run node engine/build.mjs first' });
   }
   if (!shotsOnly && !process.env.ANTHROPIC_API_KEY) {
-    return finish('SKIP', { notes: 'API キーが無いので SKIP' });
+    return finish('SKIP', { notes: 'SKIP: API key is missing' });
   }
 
   let shots;
   try {
     shots = await captureShots();
   } catch (e) {
-    return finish('SKIP', { notes: `撮影できないので SKIP: ${String(e.message).split('\n')[0].slice(0, 400)}` });
+    return finish('SKIP', { notes: `SKIP: capture failed: ${String(e.message).split('\n')[0].slice(0, 400)}` });
   }
   if (shotsOnly) {
-    return finish('SKIP', { notes: `--shots-only: ${stats.shots} 枚を ${join(runDir, 'visual')} に保存（採点なし）` });
+    return finish('SKIP', { notes: `--shots-only: saved ${stats.shots} images to ${join(runDir, 'visual')} without scoring` });
   }
 
   let lastText = '';
@@ -265,7 +265,7 @@ async function main() {
     try {
       lastText = await askClaude(shots.files);
     } catch (e) {
-      return finish('SKIP', { notes: `採点 API に失敗したので SKIP: ${String(e.message).slice(0, 400)}` });
+      return finish('SKIP', { notes: `SKIP: scoring API failed: ${String(e.message).slice(0, 400)}` });
     }
     const parsed = parseScores(lastText);
     if (parsed) {
@@ -273,17 +273,17 @@ async function main() {
       return finish(pass ? 'PASS' : 'FAIL', { scores: parsed.scores, notes: parsed.notes });
     }
   }
-  finish('SKIP', { notes: `採点結果を JSON として読めないので SKIP: ${lastText.slice(0, 300)}` });
+  finish('SKIP', { notes: `SKIP: scoring response is not valid JSON: ${lastText.slice(0, 300)}` });
 }
 
 const watchdog = setTimeout(() => {
-  finish('SKIP', { notes: `視覚ゲートが ${HARD_TIMEOUT_MS / 1000}s を超えたので SKIP` });
+  finish('SKIP', { notes: `SKIP: visual gate exceeded ${HARD_TIMEOUT_MS / 1000}s` });
   process.exit(process.exitCode ?? 0);
 }, HARD_TIMEOUT_MS);
 watchdog.unref();
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main()
-    .catch((e) => finish('SKIP', { notes: `視覚ゲートの内部エラーで SKIP: ${String(e?.message ?? e).slice(0, 400)}` }))
+    .catch((e) => finish('SKIP', { notes: `SKIP: internal visual-gate error: ${String(e?.message ?? e).slice(0, 400)}` }))
     .finally(() => setImmediate(() => process.exit(process.exitCode ?? 0)));
 }

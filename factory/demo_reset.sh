@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 録画の前に、デモを始められる状態に戻す（優矢）
-# 使い方: npm run demo:reset
-#   - SPEC.md の rush_hour_drones を # でコメントに戻す（録画中に人が # を外す）
-#   - engine/overrides.json を {} に戻し、平常時のダイヤで network.json を作り直す
-#   - 稼働ログ（timeline.log）と run-* を消して、ダッシュボードを空にする
-# 録画中の流れ: npm run demo（平常時 PASS）→ SPEC の # を外す → npm run demo（FAIL → 修復 → PASS）
+# Reset generated demo state before recording (Yuya).
+# Usage: npm run demo:reset
+# Comment out rush_hour_drones in SPEC.md; the presenter can enable it during recording.
+# Reset engine/overrides.json to {} and rebuild the normal scenario.
+# Clear timeline.log and run-* logs for an empty dashboard.
+# Record the measured baseline, enable rush demand, then run the repair demo; initial PASS is not guaranteed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

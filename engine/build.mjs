@@ -1,3 +1,3 @@
-// SPEC.md + 車道上空の空路グラフ → app/public/network.json（生成エージェントが直したあとに必ず実行する）
-// 中身は engine/od/build.mjs。個別の発着点・出現時刻を持つ機体を、空路グラフの上に流す。
+// SPEC.md + airway graph -> app/public/network.json; run after generator repairs.
+// Implementation: engine/od/build.mjs schedules individual origins, destinations and departure times.
 await import('./od/build.mjs');

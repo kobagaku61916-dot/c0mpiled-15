@@ -1,6 +1,6 @@
-// ビューアの Vite 設定（てった）
-// - ../SPEC.md と ../engine/trajectory.mjs を読むため、リポジトリ直下まで fs.allow を広げる
-// - 工場の稼働ログ factory/logs/timeline.log を /timeline.log で配る（ダッシュボードが1秒ごとに読む）
+// Vite viewer configuration (tetta).
+// Allow the repository root to read ../SPEC.md and ../engine/trajectory.mjs.
+// Serve factory/logs/timeline.log at /timeline.log; the dashboard polls once per second.
 import { defineConfig } from 'vite';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

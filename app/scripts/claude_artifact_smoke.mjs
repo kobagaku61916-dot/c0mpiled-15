@@ -25,14 +25,14 @@ try {
   assert.deepEqual(ready.meshLayers.sort(), ['100', '140', '60']);
   await page.locator('#mesh-layer').selectOption('60');
   await settle(page);
-  assert.match(await page.locator('#hud').innerText(), /メッシュ 60 m/);
+  assert.match(await page.locator('#hud').innerText(), /mesh 60 m/);
   assert.equal(await page.locator('#port-filter option').count(), ready.ports + 1);
   assert.equal(await page.locator('#route-select option').count(), Math.min(200, ready.routes) + 1);
   await page.locator('#route-select').selectOption({ index: 1 });
-  assert.match(await page.locator('#detail').innerText(), /経路長/);
+  assert.match(await page.locator('#detail').innerText(), /Route length/);
   await page.locator('#route-select').selectOption('');
   await page.locator('#port-filter').selectOption({ index: 1 });
-  assert.match(await page.locator('#detail').innerText(), /需要代理スコア/);
+  assert.match(await page.locator('#detail').innerText(), /Demand proxy score/);
   const expectedPortRoutes = await page.evaluate(() => {
     const data = JSON.parse(document.getElementById('kuro-data').textContent);
     const id = document.getElementById('port-filter').value;
@@ -62,7 +62,7 @@ try {
   assert.equal(afterBurst.visibleIds.length, Math.min(10, ready.routes));
   assert.equal(new Set(afterBurst.visibleIds).size, afterBurst.visibleIds.length);
   assert.ok(afterBurst.visibleIds.includes(lastRoute.id), 'selected route counts toward the display limit');
-  assert.match(await page.locator('#hud').innerText(), new RegExp(`^${afterBurst.visibleIds.length} / ${ready.routes} 経路を表示`));
+  assert.match(await page.locator('#hud').innerText(), new RegExp(`^${afterBurst.visibleIds.length} / ${ready.routes} routes shown`));
   const portName = await page.evaluate(id => JSON.parse(document.getElementById('kuro-data').textContent).ports.find(port => port.id === id)?.name || id, lastRoute.from);
   await page.locator('#route-search').fill(portName);
   assert.ok(await page.evaluate(() => window.__kuroArtifactDebug.snapshot().matchedCount) > 0, 'port name search matches routes');

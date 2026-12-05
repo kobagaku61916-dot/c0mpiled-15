@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSpec } from '../engine/spec.mjs';
 
-test('SPEC.md の初版が読める', () => {
+test('SPEC.md parses successfully', () => {
   const spec = loadSpec();
   assert.deepEqual(Object.values(spec.layers), [60, 100, 140]);
   assert.equal(spec.safety.min_separation_m, 50);

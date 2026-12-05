@@ -1,8 +1,8 @@
-// 3D ビューアと管制ダッシュボード（要件 F4・F8・F9・てった）
-// URL: ?cam=top|iso|street  ?t=<秒> で時刻を固定  ?shot=1 で操作 UI を隠して時刻を固定（Playwright 撮影用）  ?speed=<倍速>
-//      ?theme=night で従来の暗いダッシュボード（既定は昼の実写寄り）  ?fake=1 で開発用の偽 PLATEAU データを使う
-// 座標は渋谷駅原点のメートル（x = 東、z = 北、y = 高度）。Three.js では (x, y, -z)。
-// ビルは PLATEAU（国交省 3D 都市モデル 2025・渋谷区）の実データ app/public/plateau_buildings.json。無ければ SPEC.md の3棟の箱。
+// 3D viewer and control dashboard (requirements F4/F8/F9; tetta).
+// URL: ?cam=top|iso|street, ?t=<seconds> to freeze time, ?shot=1 to hide controls/freeze for capture, ?speed=<factor>.
+// Use ?theme=night for the dark dashboard; default is daylight. ?fake=1 loads development PLATEAU fixtures.
+// Coordinates: metres from Shibuya; x east, z north, y model height. Three.js uses (x,y,-z).
+// Buildings: PLATEAU Shibuya 2025 data in app/public/plateau_buildings.json; fall back to SPEC boxes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { positionAt } from '../engine/trajectory.mjs';
@@ -10,8 +10,8 @@ import { stubPositionAt } from './stub.js';
 import { loadSpecInBrowser } from './spec.js';
 import { fetchPlateau, buildPlateau, loadLod2, checkConflicts } from './plateau.js';
 import { loadAco } from './aco.js';
-import { loadAirspace } from './airspace.js';
-import { loadRoadRoutes } from './road_routes.js';
+import { loadAirspace, sourceDisplayName } from './airspace.js';
+import { loadRoadRoutes, portDisplayName } from './road_routes.js';
 import { makeProceduralDrone, loadDroneGLB, makeGLBDrone, DRONE_SPAN } from './drone.js';
 import { createTour } from './tour.js';
 import { toGeoJSON, toKML, toTripsCSV, toDjiWpmlKmz } from './export.js';
@@ -26,7 +26,7 @@ const T_FIXED = q.has('t') ? Number(q.get('t')) : SHOT ? 120 : null;
 let camName = q.get('cam') ?? 'iso';
 let speed = Number(q.get('speed') ?? 10);
 let playing = T_FIXED == null;
-let aco = null, acoLoading = null; // ACO network（下の setAco で読む）
+let aco = null, acoLoading = null; // ACO network, loaded by setAco below.
 let airspace = null, airspaceLoading = null, airspaceOn = false;
 let roadRoutes = null, roadRoutesLoading = null, roadsOn = false;
 if (SHOT) document.body.classList.add('shot');
@@ -38,12 +38,12 @@ setLoading('Loading network…');
 
 const network = await fetch('./network.json', { cache: 'no-store' }).then((r) => r.json());
 const spec = loadSpecInBrowser();
-const V = (x, y, z) => new THREE.Vector3(x, y, -z); // 仕様座標 → Three.js
+const V = (x, y, z) => new THREE.Vector3(x, y, -z); // Model coordinates to Three.js.
 const lineById = Object.fromEntries(network.lines.map((l) => [l.id, l]));
 const zone = spec.safety?.station_zone_m ?? 150;
 const clearance = spec.safety?.building_clearance_m ?? 30;
 
-// ---------- テーマ（昼: 霞んだ東京の午後 / 夜: 従来のダッシュボード） ----------
+// ---------- Theme: hazy Tokyo afternoon or night dashboard ----------
 const TH = NIGHT
   ? { zenith: '#0b0d12', horizon: '#121722', fog: '#0b0d12', ground: '#10151e', grid: [0x2a3446, 0x182030, 1], hemi: ['#9fb0d0', '#1a2030', 0.9], sun: ['#c8d4ff', 0.6], shadows: false, exposure: 1.0 }
   : { zenith: '#6f9cc8', horizon: '#dfe5e8', fog: '#d9e0e4', ground: '#77797b', grid: [0xffffff, 0xffffff, 0.07], hemi: ['#d4e3f2', '#8b857a', 1.15], sun: ['#fff0da', 2.7], shadows: true, exposure: 1.0 };
@@ -63,8 +63,8 @@ scene.background = new THREE.Color(TH.fog);
 scene.fog = new THREE.Fog(TH.fog, 3000, 9000);
 const camera = new THREE.PerspectiveCamera(45, 1, 2, 40000);
 
-// 空（地平線ほど白く霞むグラデーション + 太陽のにじみ）。カメラに追従させる
-const SUN_DIR = new THREE.Vector3(-0.62, 0.55, 0.56).normalize(); // 南西の空、仰角 ~33°（午後）
+// Camera-following sky gradient, white horizon haze, and sun glow.
+const SUN_DIR = new THREE.Vector3(-0.62, 0.55, 0.56).normalize(); // Southwestern sky, approximately 33 degrees elevation (afternoon).
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(30000, 32, 16),
   new THREE.ShaderMaterial({
@@ -106,7 +106,7 @@ function aimSun(target, half) {
   c.updateProjectionMatrix();
 }
 
-// 地面（アスファルトの灰色 + ごく薄い 100m グリッド）
+// Ground: asphalt gray with a subtle 100 m grid.
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000), new THREE.MeshStandardMaterial({ color: TH.ground, roughness: 0.97, metalness: 0 }));
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.3;
@@ -119,7 +119,7 @@ grid.material.depthWrite = false;
 grid.position.set(750, 0.05, -700);
 scene.add(grid);
 
-// ---------- labels（画面上で一定サイズのスプライト） ----------
+// ---------- Constant-screen-size sprite labels ----------
 function label(text, { color = '#e8ebf0', bg = 'rgba(10,13,20,0.78)', size = 30, h = 0.032 } = {}) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
@@ -141,11 +141,11 @@ function label(text, { color = '#e8ebf0', bg = 'rgba(10,13,20,0.78)', size = 30,
   return sp;
 }
 
-// 俯瞰（top）では渋谷駅まわりが重なるので隠すラベル / top だけで出すもの
+// Hide overlapping Shibuya labels in top view; some labels appear only in top view.
 const closeUpLabels = [];
 const topOnly = [];
 
-// ---------- PLATEAU ビル ----------
+// ---------- PLATEAU buildings ----------
 const attrib = document.getElementById('attrib');
 const perf = { network_ms: Math.round(performance.now() - T0) };
 const useExpandedCity = !FAKE && AIRSPACE_BASE === './airspace-expanded/'
@@ -160,10 +160,10 @@ perf.fetch_ms = Math.round(performance.now() - tFetch);
 let plateau = null;
 if (doc) {
   const tBuild = performance.now();
-  // LOD2 を先に読み、読めた建物だけ LOD1 の箱を省く（読めなければ全部 LOD1 で描く）
+  // Load LOD2 first, omitting LOD1 boxes only for successfully loaded buildings.
   const lod = FAKE || useExpandedCity ? null : await loadLod2({ night: NIGHT, onProgress: (f) => setLoading(`Loading LOD2 roofs and walls… ${Math.round(f * 100)}%`) });
   const lodOk = lod && lod.failed === 0 && lod.buildings > 0;
-  if (!lodOk) doc.lod2 = []; // 1つでも読めなければ LOD2 は使わず、全部 LOD1 の箱で描く（穴を空けない）
+  if (!lodOk) doc.lod2 = []; // If any LOD2 load fails, fall back to all LOD1 boxes to avoid holes.
   plateau = await buildPlateau(doc, { night: NIGHT, onProgress: (f) => setLoading(`Building 3D city… ${Math.round(f * 100)}%`) });
   perf.build_ms = Math.round(performance.now() - tBuild);
   perf.buildings = plateau.count;
@@ -174,7 +174,7 @@ if (doc) {
   const fake = /FAKE/i.test(doc.source ?? '') || FAKE;
   attrib.innerHTML = `Buildings: PLATEAU (MLIT) 2025, Shibuya ward (${useExpandedCity ? 'expanded LOD1 study area' : 'LOD2 within 1 km, LOD1 beyond'})${fake ? ' <b class="warn">· FAKE dev data</b>' : ''}`;
 } else {
-  // フォールバック: SPEC.md の3棟の箱
+  // Fallback: the three SPEC building boxes.
   for (const b of spec.buildings) {
     const [w, d] = b.size;
     const geo = new THREE.BoxGeometry(w, b.height, d);
@@ -182,7 +182,7 @@ if (doc) {
     m.position.copy(V(b.pos[0], b.height / 2, b.pos[1]));
     m.castShadow = m.receiveShadow = true;
     scene.add(m);
-    const l = label(`${b.name} ${b.height}m`, { size: 26, h: 0.026, color: '#cfe3ff' });
+    const l = label(`${sourceDisplayName(b.name)} ${b.height}m`, { size: 26, h: 0.026, color: '#cfe3ff' });
     l.position.copy(V(b.pos[0], b.height + 6, b.pos[1]));
     scene.add(l);
     closeUpLabels.push(l);
@@ -190,7 +190,7 @@ if (doc) {
   attrib.innerHTML = `<b class="warn">PLATEAU data not loaded</b> (${plateauUrl.slice(2)}) — showing SPEC.md boxes`;
 }
 
-// ---------- 駅（屋上のヘリパッド） ----------
+// ---------- Stations: provisional rooftop pads ----------
 function padTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -211,7 +211,7 @@ legacyNetwork.name = 'legacy-network';
 scene.add(legacyNetwork);
 const stationMat = new THREE.MeshStandardMaterial({ color: NIGHT ? 0x5d6b80 : 0xb9b6ae, roughness: 0.85 });
 for (const s of network.stations) {
-  // 駅ビル（屋上の高さ = roof_m）。実データのビルと重なってもよいよう細めの塔にする
+  // Station tower height is roof_m; use narrow geometry to coexist with source buildings.
   const box = new THREE.Mesh(new THREE.BoxGeometry(46, s.roof_m, 46), stationMat);
   box.position.copy(V(s.pos[0], s.roof_m / 2, s.pos[1]));
   box.castShadow = box.receiveShadow = true;
@@ -224,12 +224,12 @@ for (const s of network.stations) {
   const deck = new THREE.Mesh(new THREE.CylinderGeometry(31, 31, 1.2, 48), stationMat);
   deck.position.copy(V(s.pos[0], s.roof_m, s.pos[1]));
   legacyNetwork.add(deck);
-  const l = label(`${s.id} ${s.name}`, { size: 26, h: 0.026 });
+  const l = label(`${s.id} ${sourceDisplayName(s.name)}`, { size: 26, h: 0.026 });
   l.position.copy(V(s.pos[0], s.roof_m + 8, s.pos[1]));
   legacyNetwork.add(l);
 }
 
-// ---------- 飛行禁止区域（SPEC.md から。network.json には無い） ----------
+// ---------- SPEC no-fly areas ----------
 for (const n of spec.no_fly) {
   const r = n.radius_m;
   const cyl = new THREE.Mesh(
@@ -244,12 +244,12 @@ for (const n of spec.no_fly) {
     ring.position.copy(V(n.center[0], y, n.center[1]));
     legacyNetwork.add(ring);
   }
-  const l = label(`NO-FLY ${n.name}`, { size: 26, h: 0.026, color: '#ff8a96' });
+  const l = label(`NO-FLY ${sourceDisplayName(n.name)}`, { size: 26, h: 0.026, color: '#ff8a96' });
   l.position.copy(V(n.center[0], 160, n.center[1]));
   legacyNetwork.add(l);
 }
 
-// ---------- 路線（細く光るチューブ + うっすらした縦のカーテン） ----------
+// ---------- Routes: illuminated tubes and subtle vertical curtains ----------
 function tube(points, color, radius, mat) {
   const path = new THREE.CurvePath();
   for (let i = 1; i < points.length; i++) path.add(new THREE.LineCurve3(points[i - 1], points[i]));
@@ -286,34 +286,34 @@ for (const l of network.lines) {
     if (pts.length > 1) {
       legacyNetwork.add(tube(pts, color, express ? 2.6 : 2.0));
       legacyNetwork.add(tube(pts, color, express ? 5.5 : 4.5, glowMat(color, NIGHT ? 0.3 : 0.14)));
-      const fat = tube(pts, color, 18); // top（俯瞰）だけで使う太線
+      const fat = tube(pts, color, 18); // Thicker line used only in top view.
       fat.visible = false;
       topOnly.push(fat);
       legacyNetwork.add(fat);
       legacyNetwork.add(curtain(pts, color));
     }
-    // 駅での垂直昇降
+    // Vertical transitions at stations.
     for (const p of [tr[0], tr[tr.length - 1]]) {
       const s = nearestStation(p[0], p[2]);
       legacyNetwork.add(tube([V(p[0], s.roof_m, p[2]), V(p[0], p[1], p[2])], color, 1.5));
     }
   }
-  // 路線と高度のラベル（down の一番長い区間の中ほど）
+  // Route and altitude labels at the midpoint of the longest down-track segment.
   const tr = l.tracks.down;
-  if (!tr || tr.length < 2) continue; // 経路を持たない路線（高度ごとの色分け用）はラベルを出さない
+  if (!tr || tr.length < 2) continue; // Skip labels for layer-color records without track geometry.
   let bi = 1, bl = 0;
   for (let i = 1; i < tr.length; i++) {
     const d = Math.hypot(tr[i][0] - tr[i - 1][0], tr[i][2] - tr[i - 1][2]);
     if (d > bl) { bl = d; bi = i; }
   }
   const a = tr[bi - 1], b = tr[bi];
-  const lb = label(`${l.id} ${l.name} · ${l.altitude_m}m`, { size: 28, h: 0.028, color: '#111', bg: l.color });
+  const lb = label(`${l.id} ${sourceDisplayName(l.name)} · ${l.altitude_m}m`, { size: 28, h: 0.028, color: '#111', bg: l.color });
   lb.position.copy(V(a[0] + (b[0] - a[0]) * 0.7, l.altitude_m + 10, a[2] + (b[2] - a[2]) * 0.7));
   legacyNetwork.add(lb);
 }
 
-// ---------- 空路グラフ（network.graph.file。engine/build.mjs が書き出す車道上空の3層） ----------
-// エッジを層ごとの色の線で、発着点を点で描く。ファイルが無ければ何も描かない
+// ---------- Airway graph: network.graph.file, generated by the OD builder ----------
+// Draw colored layer edges and endpoint markers; omit if the graph file is unavailable.
 if (network.graph?.file) {
   try {
     const airways = await fetch(`./${network.graph.file}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
@@ -344,11 +344,11 @@ if (network.graph?.file) {
       legacyNetwork.add(airwayGroup);
     }
   } catch (e) {
-    console.warn('空路グラフを読めないので、線は描きません:', e.message);
+    console.warn('Could not load the airway graph; omitting graph lines:', e.message);
   }
 }
 
-// ---------- 立体交差（別レイヤーの路線どうしが平面で交わる点）の強調 ----------
+// ---------- Highlight crossings between routes on different layers ----------
 function segX(p1, p2, p3, p4) {
   const d = (p2[0] - p1[0]) * (p4[2] - p3[2]) - (p2[2] - p1[2]) * (p4[0] - p3[0]);
   if (Math.abs(d) < 1e-9) return null;
@@ -386,7 +386,7 @@ for (const c of crossings) {
     legacyNetwork.add(r);
   }
 }
-// 渋谷駅にいちばん近い急行どうし（G × F）の交差群をまとめてラベルにする
+// Group legacy express G/F crossings nearest Shibuya into one label.
 const expressX = crossings.filter((c) => c.A.altitude_m >= 100 && c.B.altitude_m >= 100);
 if (expressX.length) {
   const near = expressX.filter((c) => Math.hypot(...c.p) < 800);
@@ -402,7 +402,7 @@ if (mainCrossing) {
   closeUpLabels.push(l);
 }
 
-// ---------- 経路 × PLATEAU ビルの干渉チェック（ビューア専用の診断） ----------
+// ---------- Route/PLATEAU building diagnostics: viewer only ----------
 let conflictSummary = null;
 window.__kuroConflicts = [];
 if (plateau) {
@@ -413,7 +413,7 @@ if (plateau) {
   window.__kuroConflicts = conflicts.map(({ line, dir, x, z, alt, building_h }) => ({ line, dir, x, z, alt, building_h }));
   conflictSummary = network.lines.map((l) => [l.id, new Set(conflicts.filter((c) => c.line === l.id).map((c) => c.building)).size]);
   console.log(`PLATEAU conflicts (building h + ${clearance}m > track alt, outside ${zone}m station zones): ${conflictSummary.map(([id, n]) => `${id} ${n}`).join(' · ')}`, window.__kuroConflicts);
-  // 衝突点に小さな赤い印
+  // Small red markers at sampled collision points.
   const mark = new THREE.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false });
   const markGeo = new THREE.SphereGeometry(5, 12, 8);
   for (const c of conflicts) {
@@ -433,7 +433,7 @@ function pos(trip, t) {
     } catch (e) {
       usingStub = true;
       badge.style.display = 'block';
-      console.warn('positionAt が使えないので viewer の trajectory stub に切り替えます:', e.message);
+      console.warn('positionAt is unavailable; using the viewer-only trajectory stub:', e.message);
     }
   }
   return stubPositionAt(network, trip, t);
@@ -456,7 +456,7 @@ function glowTexture() {
   return new THREE.CanvasTexture(c);
 }
 const glowTex = glowTexture();
-const MIN_PX = 30; // 機体スパンの画面上の最小サイズ（px）
+const MIN_PX = 30; // Minimum aircraft span in screen pixels.
 
 const drones = new Map(); // drone id -> { trips, obj, model, ... }
 for (const trip of network.trips) {
@@ -489,7 +489,7 @@ function droneLabel(d, text, color) {
     d.cur = key;
   }
 }
-// 直通運転: through_from の前の便が着いてから次の便が出るまで、同じ機体として駅で待たせる
+// Through service: retain the aircraft at a station between linked trips.
 function droneState(d, t) {
   for (const trip of d.trips) {
     if (t >= firstT(trip) && t <= lastT(trip)) {
@@ -521,7 +521,7 @@ function updateDrones(t, wall) {
       d.glow.material.color.set(line.color);
     }
     d.obj.position.copy(V(s.p.x, s.p.y, s.p.z));
-    // 進行方向を向き、進んでいる間は少し前傾する
+    // Face travel direction and pitch forward slightly while moving.
     const n = (!s.transfer && pos(s.trip, Math.min(t + 1, lastT(s.trip)))) || null;
     if (n) {
       const vx = n.x - s.p.x, vz3 = -(n.z - s.p.z);
@@ -529,7 +529,7 @@ function updateDrones(t, wall) {
       if (hv > 0.3) d.model.rotation.y = Math.atan2(-vz3, vx);
       d.model.rotation.z = -Math.min(0.2, hv * 0.012);
     } else d.model.rotation.z = 0;
-    // 画面上の最小サイズを保つ（実寸 1m のままでは俯瞰で見えない）
+    // Maintain screen visibility; a true 1 m model is too small in a wide view.
     const dist = camera.position.distanceTo(tmpV.copy(d.obj.position));
     const k = Math.max(1, MIN_PX / (pxPerM(dist) * DRONE_SPAN));
     d.model.scale.setScalar(k);
@@ -545,7 +545,7 @@ function updateDrones(t, wall) {
 }
 
 // ---------- cameras ----------
-// iso は渋谷駅のすぐ外（スクランブルスクエア付近）の G(100m) × F(140m) 立体交差が一目で分かる構図にする
+// Legacy isometric framing emphasizes the G(100 m)/F(140 m) crossing near Shibuya Scramble Square.
 const c = mainCrossing?.p ?? [50, 180];
 perf.crossing = c.map(Math.round);
 const num3 = (k) => q.get(k)?.split(',').map(Number);
@@ -554,7 +554,7 @@ const views = {
   iso: { pos: V(c[0] - 760, 470, c[1] - 560), target: V(c[0] + 60, 90, c[1] + 40), up: [0, 1, 0], shadow: 1300, fog: [2200, 7500] },
   street: { pos: V(c[0] + 240, 38, c[1] - 330), target: V(c[0] - 10, 120, c[1] + 20), up: [0, 1, 0], shadow: 900, fog: [1500, 6000] },
 };
-// 実在のビルの中や真裏にカメラが入らないよう、street は交差点が見通せる場所を探す（南東寄りを優先）
+// Find a street viewpoint outside buildings with a clear view, preferring the southeast.
 if (plateau) {
   const tgt = [c[0] - 10, 120, c[1] + 20];
   const clear = (a, b) => {
@@ -576,7 +576,7 @@ if (plateau) {
   if (hit) views.street.pos = V(...hit.p);
   perf.street_cam = hit?.p.map(Math.round) ?? 'default';
 }
-// 構図の調整用: ?campos=x,y,z&target=x,y,z（仕様座標）で上書き
+// Override framing with ?campos=x,y,z&target=x,y,z in model coordinates.
 if (num3('campos')) views[camName] = { ...views[camName] ?? views.iso, pos: V(...num3('campos')), target: V(...(num3('target') ?? [100, 110, 250])), up: [0, 1, 0] };
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = !SHOT;
@@ -602,7 +602,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-// 下の操作バーの高さ（折り返しで変わる）を CSS 変数にし、凡例やメニューをその上に置く
+// Expose the wrapping control-bar height as a CSS variable so legends and menus remain above it.
 const ctlEl = document.getElementById('controls');
 new ResizeObserver(() => document.documentElement.style.setProperty('--ctl-h', `${ctlEl.offsetHeight}px`)).observe(ctlEl);
 addEventListener('resize', resize);
@@ -617,7 +617,7 @@ const conflictHtml = conflictSummary
 legendBody.innerHTML =
   [...network.lines]
     .sort((a, b) => b.altitude_m - a.altitude_m)
-    .map((l) => `<div class="row"><span class="sw" style="background:${l.color}"></span><b>${l.id}</b> ${l.name}<span class="alt">${l.altitude_m}m</span></div>`)
+    .map((l) => `<div class="row"><span class="sw" style="background:${l.color}"></span><b>${l.id}</b> ${sourceDisplayName(l.name)}<span class="alt">${l.altitude_m}m</span></div>`)
     .join('') +
   (network.through_service ?? []).map((s) => `<div class="through">through service ${s.from_line ?? s.from} → ${s.to_line ?? s.to} at ${s.hub} (same drone)</div>`).join('') +
   conflictHtml +
@@ -670,7 +670,7 @@ async function pollLog() {
 pollLog();
 setInterval(pollLog, 1000);
 
-// ---------- ACO network（コンセプト層。?net=aco かボタンで表示。物理ゲートの対象外） ----------
+// ---------- ACO concept overlay: ?net=aco or button; not physics-gate validated ----------
 const acoBtn = document.getElementById('acobtn');
 const acoLegend = document.getElementById('aco-legend');
 async function setAco(on) {
@@ -700,11 +700,11 @@ let airspaceScenarioId = 'static';
 function syncAirspaceUi() {
   airspaceMode.value = airspace.mode;
   airspaceScenarioId = airspace.scenario;
-  airspaceScenario.replaceChildren(...airspace.scenarios.map(s => new Option(s.label || `${s.wind_mps} m/s（仮定）`, s.id)));
+  airspaceScenario.replaceChildren(...airspace.scenarios.map(s => new Option(s.id === 'static' ? 'Height 1:1 assumption' : `${s.wind_mps} m/s (assumed)`, s.id)));
   airspaceScenario.value = airspace.scenario;
   document.getElementById('airspace-scenario-label').style.display = airspace.mode === 'conditional' ? 'none' : 'inline-block';
   airspaceLegend.innerHTML = airspace.legendHtml;
-  airspaceCell.textContent = '地図上のセルをクリックして理由を確認';
+  airspaceCell.textContent = 'Click a map cell to inspect its reasons';
 }
 async function setAirspace(on) {
   airspaceOn = on;
@@ -712,10 +712,10 @@ async function setAirspace(on) {
   airspaceBtn.classList.toggle('on', on);
   airspaceBtn.setAttribute('aria-pressed', String(on));
   if (on && !airspace) {
-    airspaceStatus.textContent = 'メッシュを読み込み中…';
+    airspaceStatus.textContent = 'Loading mesh…';
     airspaceLoading ??= loadAirspace({ scene, base: AIRSPACE_BASE, night: NIGHT }).then(async a => {
       airspace = a;
-      airspaceMode.replaceChildren(...a.modes.map(m => new Option(m.id === 'conditional' ? '条件付き候補（市街地を含む）' : '地上管理の仮定比較', m.id)));
+      airspaceMode.replaceChildren(...a.modes.map(m => new Option(m.id === 'conditional' ? 'Conditional candidates (urban included)' : 'Ground-control assumptions', m.id)));
       const wantedMode = q.get('airspaceMode');
       if (wantedMode && a.modes.some(m => m.id === wantedMode)) await a.setMode(wantedMode);
       const alt = q.get('airspaceAlt') || '100';
@@ -726,7 +726,7 @@ async function setAirspace(on) {
       return a;
     }).catch(error => { airspaceLoading = null; throw error; });
     try { await airspaceLoading; airspaceStatus.textContent = ''; }
-    catch (error) { console.error(error); airspaceStatus.textContent = 'メッシュを読み込めませんでした。ボタンから再試行できます。'; }
+    catch (error) { console.error(error); airspaceStatus.textContent = 'Could not load the mesh. Use the button to retry.'; }
   }
   if (airspace) airspace.group.visible = airspaceOn;
 }
@@ -735,12 +735,12 @@ airspaceAlt.onchange = () => {
   if (!airspace) return;
   airspace.setLayer(airspaceAlt.value);
   airspaceLegend.innerHTML = airspace.legendHtml;
-  airspaceCell.textContent = '地図上のセルをクリックして理由を確認';
+  airspaceCell.textContent = 'Click a map cell to inspect its reasons';
 };
 airspaceMode.onchange = async () => {
   if (!airspace) return;
   airspaceMode.disabled = airspaceScenario.disabled = true;
-  airspaceStatus.textContent = '表示条件を読み込み中…';
+  airspaceStatus.textContent = 'Loading display conditions…';
   try {
     await airspace.setMode(airspaceMode.value);
     syncAirspaceUi();
@@ -748,40 +748,39 @@ airspaceMode.onchange = async () => {
   } catch (error) {
     console.error(error);
     airspaceMode.value = airspace.mode;
-    airspaceStatus.textContent = '条件を読み込めませんでした。前のメッシュを表示しています。';
+    airspaceStatus.textContent = 'Could not load conditions. Keeping the previous mesh.';
   } finally { airspaceMode.disabled = airspaceScenario.disabled = false; }
 };
 airspaceScenario.onchange = async () => {
   if (!airspace) return;
   airspaceMode.disabled = airspaceScenario.disabled = true;
-  airspaceStatus.textContent = '風の条件を読み込み中…';
+  airspaceStatus.textContent = 'Loading wind scenario…';
   try {
     await airspace.setScenario(airspaceScenario.value);
     airspaceScenarioId = airspaceScenario.value;
     airspaceLegend.innerHTML = airspace.legendHtml;
-    airspaceCell.textContent = '地図上のセルをクリックして理由を確認';
+    airspaceCell.textContent = 'Click a map cell to inspect its reasons';
     airspaceStatus.textContent = '';
   } catch (error) {
     console.error(error);
     airspaceScenario.value = airspaceScenarioId;
-    airspaceStatus.textContent = '条件を読み込めませんでした。前のメッシュを表示しています。';
+    airspaceStatus.textContent = 'Could not load conditions. Keeping the previous mesh.';
   } finally { airspaceMode.disabled = airspaceScenario.disabled = false; }
 };
 if (q.get('airspace') === '1' || q.get('net') === 'airspace') await setAirspace(true);
 
 const airspaceReasons = {
-  OFFICIAL_ZONE: '公式配信の規制区域：最新告示・例外手続との照合が必要',
-  APPROXIMATE_FACILITY: '施設の概略位置：実際の境界の確認が必要',
-  BUILDING_MODEL_COLLISION: 'この高度は建物実体モデルに干渉',
-  TERRAIN_UNVERIFIED: '地形・実際の対地高度は未確認',
-  LANDUSE_UNKNOWN: '土地利用データが不足',
-  THIRD_PARTIES_UNVERIFIED: '第三者の存在・立入管理の可否は未確認',
-  AUTHORIZATION_UNVERIFIED: '個別の許可・承認は未確認',
-  WEATHER_UNVERIFIED: '天候・風雨による運航条件は未確認',
-  DESIGN_CLEARANCE_30M: '設計上の 30 m 余裕が不足（法定の禁止判定ではない）',
-  AIRCRAFT_ENVELOPE_UNVERIFIED: '機体寸法・逸脱範囲は未確認',
-  REGULATORY_COVERAGE_UNVERIFIED: '法規網羅未確認（空港・緊急用務・臨時区域・告示境界）',
-  REGULATORY_COVERAGE_UNVERIFIED: '空港・緊急用務・臨時規制と最新告示の照合は未完了',
+  OFFICIAL_ZONE: 'Official reference zone: check current notices and exception procedures',
+  APPROXIMATE_FACILITY: 'Approximate facility location: verify the actual boundary',
+  BUILDING_MODEL_COLLISION: 'This height intersects the modeled building solid',
+  TERRAIN_UNVERIFIED: 'Terrain and actual AGL height are unverified',
+  LANDUSE_UNKNOWN: 'Land-use data is missing',
+  THIRD_PARTIES_UNVERIFIED: 'Third parties and access-control feasibility are unverified',
+  AUTHORIZATION_UNVERIFIED: 'Individual permissions and approvals are unverified',
+  WEATHER_UNVERIFIED: 'Weather and wind/rain operating conditions are unverified',
+  DESIGN_CLEARANCE_30M: 'Insufficient 30 m model margin (not a statutory prohibition)',
+  AIRCRAFT_ENVELOPE_UNVERIFIED: 'Aircraft dimensions and deviation envelope are unverified',
+  REGULATORY_COVERAGE_UNVERIFIED: 'Airport, emergency, temporary-zone, and current-notice checks are incomplete',
 };
 let airspacePointerStart = null;
 renderer.domElement.addEventListener('pointerdown', e => { airspacePointerStart = [e.clientX, e.clientY]; });
@@ -798,15 +797,15 @@ renderer.domElement.addEventListener('pointerup', e => {
     return cell ? { cell, distance: point.distanceTo(camera.position) } : null;
   }).filter(Boolean).sort((a, b) => a.distance - b.distance);
   const hit = hits[0]?.cell;
-  if (!hit) { airspaceCell.textContent = 'メッシュ範囲外です。'; return; }
+  if (!hit) { airspaceCell.textContent = 'Outside the mesh extent.'; return; }
   airspaceCell.replaceChildren();
   const heading = document.createElement('strong');
-  heading.textContent = `${hit.alt_m} m 層 ／ セル ${hit.i}, ${hit.j}：${hit.label}`;
+  heading.textContent = `${hit.alt_m} m layer / cell ${hit.i}, ${hit.j}: ${hit.label}`;
   airspaceCell.append(heading);
   const reasons = hit.reasons.length ? hit.reasons : ['AUTHORIZATION_UNVERIFIED', 'TERRAIN_UNVERIFIED', 'THIRD_PARTIES_UNVERIFIED', 'WEATHER_UNVERIFIED'];
   for (const reason of reasons) {
     const row = document.createElement('div');
-    row.textContent = `・${airspaceReasons[reason] || reason}`;
+    row.textContent = `- ${airspaceReasons[reason] || reason}`;
     airspaceCell.append(row);
   }
 });
@@ -829,7 +828,7 @@ function refreshRoadSelection(rebuildOptions = false) {
   if (!roadRoutes) return;
   roadRoutes.setSelection({ portId: roadsPort.value, routeId: roadsRoute.value, search: roadsSearch.value, limit: Number(roadsLimit.value) });
   if (rebuildOptions) {
-    roadsRoute.replaceChildren(new Option('まとめて表示', 'all'), ...roadRoutes.matchingRoutes.slice(0, 200).map(route => new Option(roadRoutes.routeLabel(route), route.id)));
+    roadsRoute.replaceChildren(new Option('Show batch', 'all'), ...roadRoutes.matchingRoutes.slice(0, 200).map(route => new Option(roadRoutes.routeLabel(route), route.id)));
     roadsRoute.value = roadRoutes.selection.routeId;
   }
   roadsSelection.innerHTML = roadRoutes.selectionHtml + roadRoutes.profileHtml;
@@ -848,19 +847,19 @@ async function setRoads(on) {
   if (on) { await setAirspace(false); await setAco(false); }
   syncRoadsVisibility();
   if (on && !roadRoutes) {
-    roadsStatus.textContent = '車道上の経路を読み込み中…';
+    roadsStatus.textContent = 'Loading road-overhead routes…';
     roadRoutesLoading ??= loadRoadRoutes({ scene, base: AIRSPACE_BASE }).then(result => {
       roadRoutes = result;
-      roadsLegend.innerHTML = result.legendHtml + '<p>赤い建物は既存 SPEC の衝突表示で、この車道候補経路の検証結果ではありません。</p>';
+      roadsLegend.innerHTML = result.legendHtml + '<p>Red buildings mark legacy SPEC diagnostics, not validation results for these road candidates.</p>';
       result.setOutline(roadsOutline.checked);
       result.setPorts(roadsPorts.checked);
-      roadsPort.replaceChildren(new Option('すべてのポート', 'all'), ...result.ports.map(port => new Option(`${port.name || port.id} (${port.id})`, port.id)));
+      roadsPort.replaceChildren(new Option('All ports', 'all'), ...result.ports.map(port => new Option(`${portDisplayName(port)} (${port.id})`, port.id)));
       refreshRoadSelection(true);
       window.__kuroRoadRoutesReady = true;
       return result;
     }).catch(error => { roadRoutesLoading = null; throw error; });
     try { await roadRoutesLoading; roadsStatus.textContent = ''; }
-    catch (error) { console.error(error); roadsStatus.textContent = '車道経路データを読み込めませんでした。ボタンから再試行できます。'; }
+    catch (error) { console.error(error); roadsStatus.textContent = 'Could not load road-route data. Use the button to retry.'; }
   }
   syncRoadsVisibility();
 }
@@ -871,17 +870,17 @@ roadsPorts.onchange = () => roadRoutes?.setPorts(roadsPorts.checked);
 roadsAltitude.onchange = async () => {
   if (!roadRoutes) return;
   roadsAltitude.disabled = true;
-  roadsStatus.textContent = '高度別経路を読み込み中…';
+  roadsStatus.textContent = 'Loading height-specific routes…';
   try {
     const count = await roadRoutes.setAltitude(roadsAltitude.value);
     roadsRoute.value = 'all';
     refreshRoadSelection(true);
-    roadsLegend.innerHTML = roadRoutes.legendHtml + '<p>赤い建物は既存 SPEC の衝突表示で、この車道候補経路の検証結果ではありません。</p>';
-    roadsStatus.textContent = `${roadsAltitude.selectedOptions[0].textContent}：成立 ${count} 本`;
+    roadsLegend.innerHTML = roadRoutes.legendHtml + '<p>Red buildings mark legacy SPEC diagnostics, not validation results for these road candidates.</p>';
+    roadsStatus.textContent = `${roadsAltitude.selectedOptions[0].textContent}: ${count} successful routes`;
   } catch (error) {
     console.error(error);
     roadsAltitude.value = roadRoutes.activeAltitude;
-    roadsStatus.textContent = `高度別経路を読み込めませんでした：${error.message}`;
+    roadsStatus.textContent = `Could not load height-specific routes: ${error.message}`;
   } finally {
     roadsAltitude.disabled = false;
   }
@@ -917,7 +916,7 @@ if (q.get('net') === 'roads') {
   if (!q.has('cam')) document.getElementById('roads-focus').click();
 }
 
-// ---------- export（DJI WPML KMZ / GeoJSON / KML / 便 CSV をブラウザで生成してダウンロード） ----------
+// ---------- Browser exports: prototype DJI WPML KMZ / GeoJSON / KML / trip CSV ----------
 const exportBtn = document.getElementById('exportbtn');
 const exportMenu = document.getElementById('export-menu');
 function download(name, data, type) {
@@ -935,7 +934,7 @@ const exporters = {
 if (exportBtn) exportBtn.onclick = () => { const on = exportMenu.style.display !== 'block'; exportMenu.style.display = on ? 'block' : 'none'; exportBtn.classList.toggle('on', on); };
 exportMenu?.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => exporters[b.dataset.export]()));
 
-// ---------- tour（?tour=1。録画用の決まったカメラ台本。app/scripts/record_tour.mjs が使う） ----------
+// ---------- Camera tour: ?tour=1, used by app/scripts/record_tour.mjs ----------
 const tour = q.get('tour') === '1'
   ? createTour({
       THREE, camera, controls, network,

@@ -34,9 +34,9 @@ try {
   assert.equal(state.siteMarkers, state.portCount);
   assert.equal(state.attachMarkers, state.attachCount);
   assert.ok(await page.locator('#roads-route option').count() <= 201, 'large route lists stay bounded');
-  assert.match(state.legend, /車道上の 3D 経路/);
-  assert.match(state.legend, new RegExp(`指定駅間 ${state.summary.station_successes} / ${state.summary.station_requests} 件成功`));
-  assert.match(state.legend, new RegExp(`任意道路内点の実演 ${state.summary.demonstration_routes} 件`));
+  assert.match(state.legend, /Road-overhead 3D routes/);
+  assert.match(state.legend, new RegExp(`Station requests: ${state.summary.station_successes} / ${state.summary.station_requests} successful`));
+  assert.match(state.legend, new RegExp(`arbitrary-road demonstrations: ${state.summary.demonstration_routes} cases`));
   if (state.portCount === 120) {
     await page.selectOption('#roads-altitude', '140');
     await page.waitForFunction(() => window.__kuroDebug.roadRoutes.activeAltitude === '140');
@@ -81,7 +81,7 @@ try {
     await page.selectOption('#roads-route', successfulId);
     assert.deepEqual(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds), [successfulId]);
     assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('road-generated-paths').children.length), 3);
-    assert.match(await page.locator('#roads-selection').textContent(), /道路への距離/);
+    assert.match(await page.locator('#roads-selection').textContent(), /Distance to road/);
     await page.click('#roads-focus');
   }
   const lateId = await page.evaluate(() => window.__kuroDebug.roadRoutes.data.routes
@@ -96,7 +96,7 @@ try {
   if (failedId) {
     await page.selectOption('#roads-route', failedId);
     assert.equal(await page.evaluate(() => window.__kuroDebug.roadRoutes.visibleRouteIds.length), 0);
-    assert.match(await page.locator('#roads-selection').textContent(), /失敗/);
+    assert.match(await page.locator('#roads-selection').textContent(), /failed/);
   }
   if (state.portCount) {
     const portId = await page.evaluate(() => window.__kuroDebug.roadRoutes.ports[0].id);

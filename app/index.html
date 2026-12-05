@@ -48,7 +48,7 @@
       #loading { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 18px; font-variant-numeric: tabular-nums; }
       #attrib { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #f2f4f6; background: rgba(12, 15, 22, 0.55); padding: 3px 8px; border-radius: 5px; pointer-events: none; }
       #attrib .warn { color: #ffb547; }
-      /* 下の操作バー（#controls, bottom 14px）と重ならないよう、凡例は操作バーの上に置く */
+      /* Keep legends above the bottom control bar (#controls, bottom 14px). */
       #aco-legend { left: 14px; bottom: calc(var(--ctl-h, 80px) + 24px); max-width: 420px; max-height: calc(100% - 420px); overflow-y: auto; font-size: 14px; }
       #export-menu { right: 14px; bottom: calc(var(--ctl-h, 80px) + 24px); display: none; font-size: 14px; }
       #export-menu .t { font-weight: 700; margin-bottom: 6px; }
@@ -98,13 +98,13 @@
         <div id="legend" class="card"><h1>KŪRO <small>Shibuya Sky Network</small></h1><div id="legend-body">loading…</div></div>
         <div id="aco-legend" class="card" style="display:none"></div>
         <div id="export-menu" class="card"><div class="t">Export verified timetable</div>
-          <button data-export="kmz">DJI WPML (.kmz, first trip)</button>
-          <button data-export="geojson">GeoJSON (routes + stations)</button>
+          <button data-export="kmz">DJI WPML prototype (.kmz)</button>
+          <button data-export="geojson">GeoJSON (legacy routes + stations)</button>
           <button data-export="kml">KML (Google Earth)</button>
-          <button data-export="csv">Trips CSV (flight-plan draft)</button>
-          <div class="note">All 32 trips: <code>node app/scripts/export.mjs</code> → app/public/export/</div>
+          <button data-export="csv">Trips CSV (legacy draft)</button>
+          <div class="note">Legacy-format prototype. Current OD CSV/KMZ export is not supported.</div>
         </div>
-        <div id="badge" class="card" title="engine/trajectory.mjs の positionAt が未実装なので、ビューア内の仮の補間で動かしています">⚠ trajectory stub (viewer-only)</div>
+        <div id="badge" class="card" title="Using viewer-only interpolation because engine positionAt is unavailable.">⚠ trajectory stub (viewer-only)</div>
         <div id="loading" class="card">loading…</div>
         <div id="attrib"></div>
         <div id="controls" class="card">
@@ -114,32 +114,32 @@
           <input id="scrub" type="range" min="0" max="600" step="1" />
           <span>cam</span>
           <button data-cam="top">top</button><button data-cam="iso">iso</button><button data-cam="street">street</button>
-          <button id="exportbtn" title="Export the verified timetable for operators">Export</button>
+          <button id="exportbtn" title="Prototype exports; current OD compatibility is incomplete">Export</button>
           <button id="acobtn" title="Concept layer: 50,000 ACO routes between buildings (not checked by the physics gate)">ACO network</button>
-          <button id="airspacebtn" title="地上条件と仮定の落下範囲から抽出した候補。飛行許可ではありません。">空域メッシュ</button>
-          <button id="roadsbtn" title="車道データに沿って探索した3D経路。運航許可は未確認。">車道経路</button>
+          <button id="airspacebtn" title="Candidates based on ground data and assumed fall distances; not flight authorization.">Airspace mesh</button>
+          <button id="roadsbtn" title="3D routes searched within road geometry; operating permission is unverified.">Road routes</button>
         </div>
       </div>
       <aside id="side">
-        <section id="roads-panel" aria-label="車道上の3D経路">
-          <label><input type="checkbox" id="roads-outline" checked>車道の地表外形</label>
-          <label><input type="checkbox" id="roads-ports" checked>候補ポート</label>
-          <label><input type="checkbox" id="roads-legacy">既存4路線も表示</label>
-          <button id="roads-focus">生成経路に寄る</button>
+        <section id="roads-panel" aria-label="Road-overhead 3D routes">
+          <label><input type="checkbox" id="roads-outline" checked>Road surface outlines</label>
+          <label><input type="checkbox" id="roads-ports" checked>Candidate ports</label>
+          <label><input type="checkbox" id="roads-legacy">Show legacy lines</label>
+          <button id="roads-focus">Focus routes</button>
           <div id="roads-status" role="status"></div>
           <div id="roads-legend"></div>
-          <label class="roads-filter">経路の高度<select id="roads-altitude"><option value="primary">主経路</option><option value="60">60 m の定高度候補</option><option value="100">100 m の定高度候補</option><option value="140">140 m の定高度候補</option><option value="ramp60">斜め昇降 → 60 m 巡航</option><option value="ramp140">斜め昇降 → 140 m 巡航</option></select></label>
-          <label class="roads-filter">ポートで絞る（地図上の点も選択可能）<select id="roads-port"><option value="all">すべてのポート</option></select></label>
-          <label class="roads-filter">経路を選ぶ<input id="roads-search" type="search" placeholder="経路ID・地点名で検索" autocomplete="off"><select id="roads-route"><option value="all">まとめて表示</option></select></label>
-          <label>一括表示の上限（均等抽出） <select id="roads-limit"><option value="20">20 本</option><option value="50" selected>50 本</option><option value="100">100 本</option><option value="200">200 本</option></select></label>
+          <label class="roads-filter">Route height<select id="roads-altitude"><option value="primary">Primary routes</option><option value="60">60 m fixed height</option><option value="100">100 m fixed height</option><option value="140">140 m fixed height</option><option value="ramp60">Ramps → 60 m cruise</option><option value="ramp140">Ramps → 140 m cruise</option></select></label>
+          <label class="roads-filter">Filter by port (or click a marker)<select id="roads-port"><option value="all">All ports</option></select></label>
+          <label class="roads-filter">Select route<input id="roads-search" type="search" placeholder="Search route ID or place" autocomplete="off"><select id="roads-route"><option value="all">Show batch</option></select></label>
+          <label>Batch limit (evenly sampled) <select id="roads-limit"><option value="20">20 routes</option><option value="50" selected>50 routes</option><option value="100">100 routes</option><option value="200">200 routes</option></select></label>
           <div id="roads-selection" aria-live="polite"></div>
         </section>
-        <section id="airspace-panel" aria-label="空域候補メッシュ">
-          <label>表示 <select id="airspace-mode"><option value="conditional">条件付き候補（市街地を含む）</option><option value="conservative">地上管理の仮定比較</option></select></label>
-          <label>高度 <select id="airspace-alt"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="140">140 m</option><option value="all">全層</option></select></label>
-          <label id="airspace-scenario-label">落下範囲 <select id="airspace-scenario"><option value="static">高度 1:1 の仮定</option></select></label>
+        <section id="airspace-panel" aria-label="candidate airspace mesh">
+          <label>Mode <select id="airspace-mode"><option value="conditional">Conditional candidates (urban included)</option><option value="conservative">Ground-control assumptions</option></select></label>
+          <label>Height <select id="airspace-alt"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="140">140 m</option><option value="all">All layers</option></select></label>
+          <label id="airspace-scenario-label">Fall distance <select id="airspace-scenario"><option value="static">Height 1:1 assumption</option></select></label>
           <div id="airspace-status" role="status"></div>
-          <div id="airspace-cell" aria-live="polite">地図上のセルをクリックして理由を確認</div>
+          <div id="airspace-cell" aria-live="polite">Click a map cell to inspect its reasons</div>
           <div id="airspace-legend"></div>
         </section>
         <header><div class="k">Factory line · timeline.log</div><div class="t">SPEC → gates → ship</div></header>

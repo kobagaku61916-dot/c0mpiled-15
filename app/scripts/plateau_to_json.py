@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""PLATEAU の建物 CityGML（bldg）を、ビューアが読む軽量 JSON に変換する（標準ライブラリだけ）。
+"""Convert PLATEAU building CityGML (bldg) to lightweight JSON for the viewer (standard library only).
 
-使い方:
-    python3 app/scripts/plateau_to_json.py <bldg のフォルダ or .gml> app/public/plateau_buildings.json
+Usage:
+    python3 app/scripts/plateau_to_json.py <bldg directory or .gml> app/public/plateau_buildings.json
 
-出力: {"origin":[35.658,139.7016], "crs":"local m: x=east z=north", "source":..., "b":[[h, x0,z0, x1,z1, ...], ...]}
-  - h は bldg:measuredHeight（無い建物は捨てる）
-  - 外形は bldg:lod0RoofEdge の最初の gml:posList（無ければ bldg:lod0FootPrint）。posList は "lat lon z ..." の3つ組
-  - x = (lon - 139.7016) * 111319.49 * cos(35.658°)、z = (lat - 35.6580) * 110940（渋谷駅原点のメートル、x = 東、z = 北）
-  - 重心が x∈[-1200,2700]、z∈[-2400,3800] の建物だけ残す。閉じた輪の最後の頂点は落とす。0.1m に丸める
+Output: {"origin":[35.658,139.7016], "crs":"local m: x=east z=north", "source":..., "b":[[h, x0,z0, x1,z1, ...], ...]}
+  - h is bldg:measuredHeight (skip buildings without it)
+  - Footprint uses the first gml:posList in bldg:lod0RoofEdge (or bldg:lod0FootPrint). posList contains lat/lon/z triples
+  - x = (lon - 139.7016) * 111319.49 * cos(35.658°), z = (lat - 35.6580) * 110940 (meters from Shibuya Station, x=east, z=north)
+  - Keep buildings with centroids in x∈[-1200,2700], z∈[-2400,3800]. Drop the final point of a closed ring and round to 0.1 m
 """
 import json
 import math

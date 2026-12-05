@@ -88,7 +88,7 @@ function xmlFiles(network, trip) {
   const config = `<wpml:missionConfig><wpml:flyToWaylineMode>safely</wpml:flyToWaylineMode><wpml:finishAction>noAction</wpml:finishAction><wpml:exitOnRCLost>executeLostAction</wpml:exitOnRCLost><wpml:executeRCLostAction>hover</wpml:executeRCLostAction><wpml:takeOffSecurityHeight>10</wpml:takeOffSecurityHeight><wpml:globalTransitionalSpeed>${fmt(cruiseSpeed)}</wpml:globalTransitionalSpeed><wpml:droneInfo><wpml:droneEnumValue>103</wpml:droneEnumValue><wpml:droneSubEnumValue>0</wpml:droneSubEnumValue></wpml:droneInfo></wpml:missionConfig>`;
   const head = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:wpml="http://www.dji.com/wpmz/1.0.2"><Document>`;
   // DJI's public aircraft enum lists Matrice 400 as type 103, sub_type 0.
-  // 要確認: Pilot 2/Matrice 400 import on the target firmware, installed payload info,
+  // Verify: Pilot 2/Matrice 400 import on the target firmware, installed payload info,
   // roof take-off datum and mission finish action. WPML speeds do not schedule absolute
   // departure times or station dwell; those remain in trips.csv for the operator.
   const template = `${head}<wpml:author>KŪRO</wpml:author><wpml:createTime>0</wpml:createTime><wpml:updateTime>0</wpml:updateTime>${config}<Folder><wpml:templateType>waypoint</wpml:templateType><wpml:templateId>0</wpml:templateId><wpml:waylineCoordinateSysParam><wpml:coordinateMode>WGS84</wpml:coordinateMode><wpml:heightMode>relativeToStartPoint</wpml:heightMode><wpml:positioningType>GPS</wpml:positioningType></wpml:waylineCoordinateSysParam><wpml:autoFlightSpeed>${fmt(cruiseSpeed)}</wpml:autoFlightSpeed>${points.map((p, i) => wp(p, i, true)).join('')}</Folder></Document></kml>`;

@@ -1,4 +1,4 @@
-// 車道上空の経路（てったさん）→ OD モードの空路グラフへの変換の検証
+// Test conversion from road-overhead candidates to the OD airway graph.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -11,31 +11,31 @@ import { checkPhysics } from '../engine/physics.mjs';
 const routes = {
   routes: [
     { status: 'success', points: [[0, 100, 1000], [200, 100, 1000], [400, 100, 1000]] },
-    { status: 'success', points: [[200, 100, 1000], [200, 100, 1200]] }, // 途中の点を共有する
+    { status: 'success', points: [[200, 100, 1000], [200, 100, 1200]] }, // Share an intermediate point.
     { status: 'failed', points: [[0, 100, 1000], [0, 100, 2000]] },
   ],
 };
 const ports = { ports: [{ id: 'P-A', route_attach_position: [0, 100, 1000] }, { id: 'P-B', route_attach_position: [400, 100, 1000] }, { id: 'P-X', route_attach_position: [9, 9, 9] }] };
 
-test('roadGraph: 成功した経路だけを有向エッジにし、同じ点は1つのノードにまとめる', () => {
+test('roadGraph: convert only successful routes to directed edges and merge identical points', () => {
   const g = roadGraph(routes, ports);
   assert.equal(g.kind, 'kuro-airway-graph');
   assert.equal(g.nodes.length, 4);
   assert.equal(g.edges.length, 3);
-  assert.deepEqual(g.nodes.filter((n) => n.pad).map((n) => n.id).sort(), ['P-A', 'P-B']); // 経路に無い接続点は pad にしない
+  assert.deepEqual(g.nodes.filter((n) => n.pad).map((n) => n.id).sort(), ['P-A', 'P-B']); // An attachment outside the graph is not a pad.
   assert.ok(g.edges.some((e) => e.from === 'P-A'));
-  assert.ok(!g.edges.some((e) => e.to === 'P-A'), '逆向きのエッジは足さない');
-  loadGraph(g); // 読み込める形であること
+  assert.ok(!g.edges.some((e) => e.to === 'P-A'), 'Do not add reverse edges');
+  loadGraph(g); // Ensure the graph can be loaded.
 });
 
-test('roadGraph: SPEC の no_fly にかかるエッジを捨てる', () => {
+test('roadGraph: discard edges that intersect SPEC no-fly zones', () => {
   const spec = { safety: { building_clearance_m: 30 }, buildings: [], no_fly: [{ name: 'Z', center: [300, 1000], radius_m: 50 }] };
   const g = roadGraph(routes, ports, spec);
   assert.equal(g.dropped_edges, 1);
   assert.ok(!g.nodes.some((n) => n.id === 'P-B'));
 });
 
-test('officialZones: 緯度経度の多角形を、渋谷駅が原点のメートルに直す', () => {
+test('officialZones: convert geographic polygons to metres from the Shibuya origin', () => {
   const coord = { origin_lat: 35.658, origin_lon: 139.7016, kx: 90000, kz: 111000 };
   const gj = { features: [{ properties: { facility_name: 'F', zone_type: 'red' }, geometry: { type: 'Polygon', coordinates: [[[139.7016, 35.658], [139.7026, 35.658], [139.7026, 35.659], [139.7016, 35.658]]] } }] };
   const [z] = officialZones(gj, coord);
@@ -44,7 +44,7 @@ test('officialZones: 緯度経度の多角形を、渋谷駅が原点のメー�
 });
 
 const dir = new URL('../app/public/airspace-expanded/', import.meta.url);
-test('実データ: 変換したグラフは区域・ビルの違反が無く、予約方式でニアミス 0', { skip: !existsSync(new URL('road-routes.json', dir)) }, () => {
+test('Real dataset: graph avoids zones and buildings; reservations have zero near misses', { skip: !existsSync(new URL('road-routes.json', dir)) }, () => {
   const read = (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
   const spec = loadSpec();
   const r = read('road-routes.json');
@@ -57,10 +57,10 @@ test('実データ: 変換したグラフは区域・ビルの違反が無く、
   assert.deepEqual(res.violations, []);
 });
 
-test('roadGraph: 60m / 140m の層と斜めの経路を足すと、エッジに layer が付く', () => {
+test('roadGraph: adding 60/140 m candidates and ramps assigns edge layers', () => {
   const altitudes = { routes: [
     { status: 'success', altitude_m: 60, points: [[0, 60, 1000], [400, 60, 1000]] },
-    { status: 'success', altitude_m: 100, points: [[0, 100, 5000], [400, 100, 5000]] }, // 100m は主経路と同じなので読まない
+    { status: 'success', altitude_m: 100, points: [[0, 100, 5000], [400, 100, 5000]] }, // Skip 100 m alternatives because the primary routes already supply them.
   ] };
   const ramps = { routes: [{ status: 'success', cruise_altitude_m: 60, points: [[0, 100, 1000], [400, 60, 1000]] }] };
   const g = roadGraph(routes, ports, null, { altitudes, ramps });
@@ -70,8 +70,8 @@ test('roadGraph: 60m / 140m の層と斜めの経路を足すと、エッジに 
   assert.equal(loadGraph(g).out.flat().filter((e) => e.layer === 60).length, 2);
 });
 
-test('planOD: 層が複数あると、東向きは低い層・西向きは高い層を巡航し、予約方式でニアミス 0', () => {
-  // 東西 2km の道を 60m / 100m / 140m の3層に。発着点は 100m の両端。端から 400m で斜めに上り下りする
+test('planOD: layered fixture uses low eastbound/high westbound routes without reserved near misses', () => {
+  // A 2 km road has 60/100/140 m layers, 100 m endpoint pads and 400 m ramps.
   const xs = [0, 400, 800, 1200, 1600, 2000];
   const nodes = [];
   const edges = [];
@@ -90,7 +90,7 @@ test('planOD: 層が複数あると、東向きは低い層・西向きは高い
   assert.ok(trips.length > 5);
   for (const t of trips) {
     const east = t.path.at(-1)[0] > t.path[0][0];
-    assert.equal(t.line, east ? 'L60' : 'L140', `${t.id} の層`);
+    assert.equal(t.line, east ? 'L60' : 'L140', `layer for ${t.id}`);
   }
   assert.deepEqual(checkPhysics({ stations: [], lines: [], trips }, spec).violations, []);
 });

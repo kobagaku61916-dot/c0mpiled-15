@@ -27,6 +27,14 @@ SOURCES = [
     'https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_02/',
     'https://www.mlit.go.jp/plateaudocument02/tocC/tocC_03/tocC_03_02/tocC_03_02_03/',
     'https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html']
+STATION_NAMES_EN = {
+    '渋谷': 'Shibuya', '表参道': 'Omotesando', '恵比寿': 'Ebisu',
+    '代官山': 'Daikanyama', '中目黒': 'Nakameguro', '新宿三丁目': 'Shinjuku-sanchome'}
+USAGE_NAMES_EN = {
+    '作業所併用住宅': 'residence with workshop', '共同住宅': 'apartment building',
+    '商業施設': 'commercial facility', '宿泊施設': 'lodging facility',
+    '店舗等併用住宅': 'residence with shop', '業務施設': 'office facility',
+    '運輸倉庫施設': 'transport and warehouse facility'}
 
 
 def buildings_from_zip(archive, bounds):
@@ -213,7 +221,9 @@ def main():
         attach = planner.position(node)
         station = min(stations.values(), key=lambda s: math.hypot(b['x']-s['pos'][0],b['z']-s['pos'][1]))
         local_usage = collections.Counter(records[j]['usage_label'] for j in nearby[i])
-        ports.append({'id': port_id, 'name': f"{station['name']}周辺・{b['usage_label']}候補{number:02d}",
+        station_name = STATION_NAMES_EN.get(station['name'], station['id'])
+        usage_name = USAGE_NAMES_EN.get(b['usage_label'], f"building use {b['usage_code']}")
+        ports.append({'id': port_id, 'name': f"Near {station_name} - {usage_name} candidate {number:02d}",
                       'kind': 'demand_proxy_site', 'status': 'candidate_not_authorized',
                       'position': attach, 'route_attach_position': attach,
                       'site_position': [round(b['x'],3),round(b['height_m'],3),round(b['z'],3)],

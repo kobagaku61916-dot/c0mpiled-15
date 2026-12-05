@@ -1,6 +1,6 @@
-// ACO（アリコロニー最適化）で渋谷のビルの合間を縫う「アリの巣」型の空路網を作る（てった）
-// 使い方: node app/scripts/aco_network.mjs   → app/public/aco/{network,routes-*,manifest}.json
-// コンセプト用のレイヤー。物理ゲートの検査対象ではない（app/public/network.json は触らない）。
+// Build an ant-colony air-route network through Shibuya buildings with ACO (Tetta)
+// Usage: node app/scripts/aco_network.mjs   → app/public/aco/{network,routes-*,manifest}.json
+// Concept layer; outside the physics gate. Does not modify app/public/network.json.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -13,8 +13,8 @@ const P = {
   seed: 42,
   cell_m: 15,
   layers_m: [45, 75, 105, 135],
-  buffer_m: 15, // 水平の離隔
-  vertical_margin_m: 10, // ビル高さ ≥ 層高度 − 10m なら塞がる
+  buffer_m: 15, // Horizontal clearance
+  vertical_margin_m: 10, // Blocked when building height >= layer altitude - 10 m
   demand_points: 180,
   demand_min_spacing_m: 110,
   routes: 50000,
@@ -26,10 +26,10 @@ const P = {
   tau0: 1,
   tau_min: 0.5,
   tau_max: 300,
-  draw_min_usage: 8, // これ未満しか通らない辺は描かない（routes.json には全部入る）
+  draw_min_usage: 8, // Hide edges with fewer traversals (routes.json retains all edges)
   min_od_m: 350,
 };
-Object.assign(P, JSON.parse(process.env.ACO_OVERRIDE ?? '{}')); // 調整用
+Object.assign(P, JSON.parse(process.env.ACO_OVERRIDE ?? '{}')); // Tuning override
 
 // ---------- seeded RNG (mulberry32) ----------
 let s = P.seed >>> 0;
@@ -45,8 +45,8 @@ const cx = (i) => X0 + ((i % NX) + 0.5) * C;
 const cz = (i) => Z0 + (Math.floor(i / NX) + 0.5) * C;
 const cellOf = (x, z) => Math.max(0, Math.min(NZ - 1, Math.floor((z - Z0) / C))) * NX + Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / C)));
 
-const H = new Float32Array(N); // セルごとの最大ビル高さ
-const floor = new Float32Array(N); // 延床面積（需要の重み）
+const H = new Float32Array(N); // Maximum building height per cell
+const floor = new Float32Array(N); // Total floor area (demand weight)
 for (const b of plateau.b) {
   const h = b[0], n = (b.length - 1) / 2;
   let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9, area = 0, sx = 0, sz = 0;
@@ -67,11 +67,11 @@ for (const b of plateau.b) {
     }
     if (inside) hits.push(iz * NX + ix);
   }
-  if (!hits.length) hits.push(cellOf(sx / n, sz / n)); // セルより小さい建物
+  if (!hits.length) hits.push(cellOf(sx / n, sz / n)); // Building smaller than a cell
   for (const i of hits) { if (h > H[i]) H[i] = h; floor[i] += (area * Math.max(1, h / 3.5)) / hits.length; }
 }
 
-// 8近傍: E NE N NW W SW S SE
+// Eight neighbors: E NE N NW W SW S SE
 const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
 const DL = DX.map((x, d) => Math.hypot(x, DZ[d]));
 
@@ -88,7 +88,7 @@ const free = P.layers_m.map((alt) => {
   }
   return f;
 });
-// 連結成分（同じ層で O と D がつながっているか）
+// Connected components (whether O and D connect in the same layer)
 const comp = free.map((f) => {
   const c = new Int32Array(N).fill(-1); let id = 0; const st = new Int32Array(N);
   for (let i = 0; i < N; i++) {
@@ -107,7 +107,7 @@ const freeCount = free.map((f) => f.reduce((a, b) => a + b, 0));
 console.log(`grid ${NX}x${NZ} (${C} m), free cells per layer ${freeCount.join(' / ')}  [${Date.now() - T0} ms]`);
 
 // ---------- demand points ("chambers") ----------
-// 延床面積を 5 セル四方でならした密度で重み付けし、最下層（45m）で空いているセルに置く（上の層でも必ず空いている）
+// Weight by floor-area density smoothed over a five-cell square; place in cells clear at the lowest layer (45 m), which are also clear above
 const SAT = new Float64Array((NX + 1) * (NZ + 1));
 for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) SAT[(z + 1) * (NX + 1) + x + 1] = floor[z * NX + x] + SAT[z * (NX + 1) + x + 1] + SAT[(z + 1) * (NX + 1) + x] - SAT[z * (NX + 1) + x];
 const dens = (i, r = 5) => {
@@ -155,7 +155,7 @@ for (let a = 0; a < pts.length; a++) for (let b = 0; b < pts.length; b++) {
 const ODs = [];
 for (let k = 0; k < P.routes; k++) ODs.push(pairs[pickIdx(pairCum, rnd() * pacc)]);
 
-// 方角で層を決める（東行き 45m・北行き 75m・西行き 105m・南行き 135m）→ 向かい合う流れは必ず別の層で立体交差
+// Assign layers by direction (east 45 m, north 75 m, west 105 m, south 135 m), so opposing flows cross at different altitudes
 const layerByBearing = (o, d) => {
   const a = Math.atan2(pts[d].z - pts[o].z, pts[d].x - pts[o].x); // 0 = east, +pi/2 = north
   return ((Math.round(a / (Math.PI / 2)) % 4) + 4) % 4;
@@ -191,7 +191,7 @@ function walk(li, o, d) {
       const w = Math.pow(T[v], P.alpha) * (P.beta === 3 ? eta * eta * eta : Math.pow(eta, P.beta));
       w8[k] = w; tot += w;
     }
-    if (tot === 0) { if (sp > 1) { sp--; continue; } return null; } // 行き止まり → 1歩戻る
+    if (tot === 0) { if (sp > 1) { sp--; continue; } return null; } // Dead end: step back once
     let r = rnd() * tot, k = 0;
     for (; k < 7; k++) if ((r -= w8[k]) < 0 && w8[k] > 0) break;
     while (w8[k] === 0) k--;
@@ -251,7 +251,7 @@ const polylines = [];
 let edgesKept = 0, edgesAll = 0, totalLen = 0;
 const isFreeLine = (f, x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 4); for (let k = 0; k <= n; k++) { const t = k / Math.max(1, n); if (!f[cellOf(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)]) return false; } return true; };
 function simplify(f, P0) {
-  // Douglas–Peucker（許容 6m）。間引いた線分がビルのバッファに入るなら分割を残す
+  // Douglas-Peucker (6 m tolerance); retain splits if a simplified segment enters a building buffer
   const keep = new Uint8Array(P0.length); keep[0] = keep[P0.length - 1] = 1;
   const rec = (a, b) => {
     let md = 0, mi = -1; const [ax, az] = P0[a], [bx, bz] = P0[b], L2 = Math.hypot(bx - ax, bz - az) || 1;
@@ -260,7 +260,7 @@ function simplify(f, P0) {
   };
   rec(0, P0.length - 1);
   let out = P0.filter((_, i) => keep[i]);
-  if (out.length >= 3) { // Chaikin 1回（ビルに入るなら元のまま）
+  if (out.length >= 3) { // One Chaikin pass (keep the original if it enters a building)
     const ch = [out[0]];
     for (let i = 0; i < out.length - 1; i++) { const [ax, az] = out[i], [bx, bz] = out[i + 1]; ch.push([ax * 0.75 + bx * 0.25, az * 0.75 + bz * 0.25], [ax * 0.25 + bx * 0.75, az * 0.25 + bz * 0.75]); }
     ch.push(out.at(-1));
@@ -277,7 +277,7 @@ for (let li = 0; li < L; li++) {
   for (let e = 0; e < N * 4; e++) { if (U[e]) edgesAll++; if (U[e] >= UMIN) { edgesKept++; const u = e >> 2, k = e & 3; deg[u]++; deg[nb(u, k)]++; } }
   const done = new Uint8Array(N * 4);
   const emit = (cells, ws) => {
-    // 使用回数が 2 倍以上変わるところでも切る（幹 → 枝の太さの変化を残す）
+    // Also split where usage changes by at least 2x to preserve trunk-to-branch width changes
     let s0 = 0;
     for (let j = 1; j <= ws.length; j++) {
       if (j === ws.length || (j - s0 >= 4 && Math.abs(Math.log2(ws[j]) - Math.log2(ws[s0])) >= 1)) {
@@ -318,7 +318,7 @@ const shafts = [];
 pts.forEach((p, i) => { const ls = [...ptLayers[i]].sort(); if (ls.length >= 2) shafts.push({ pt: i, x: p.x, z: p.z, from: P.layers_m[ls[0]], to: P.layers_m[ls.at(-1)], layers: ls.map((l) => P.layers_m[l]) }); });
 
 // ---------- routes (compact) ----------
-// 1本 = [layer, o, d, startCell, nSteps, dirs]。dirs は 8方向コードを 2歩ずつ base64 1文字に詰めたもの
+// One route = [layer, o, d, startCell, nSteps, dirs]. dirs packs two eight-direction steps into each base64 character
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const packed = [];
 routes.forEach((p, r) => {

@@ -15,32 +15,53 @@ function option(name, fallback) {
 const dataDir = option('--data-dir', path.resolve(here, '../public/airspace'));
 const routesData = JSON.parse(fs.readFileSync(path.join(dataDir, 'road-routes.json'), 'utf8'));
 const portsData = JSON.parse(fs.readFileSync(path.join(dataDir, 'road-ports.json'), 'utf8'));
+const stationNames = {
+  渋谷: 'Shibuya', 表参道: 'Omotesando', 恵比寿: 'Ebisu', 代官山: 'Daikanyama',
+  中目黒: 'Nakameguro', 新宿三丁目: 'Shinjuku-sanchome',
+};
+const usageNames = {
+  作業所併用住宅: 'residence with workshop', 共同住宅: 'apartment building',
+  商業施設: 'commercial facility', 宿泊施設: 'lodging facility',
+  店舗等併用住宅: 'residence with shop', 業務施設: 'office facility',
+  運輸倉庫施設: 'transport and warehouse facility',
+};
+function englishUsage(label) { return usageNames[label] || (/[^\x00-\x7f]/.test(label || '') ? 'source-classified building' : label || ''); }
+function englishPortName(port) {
+  const raw = port.name || '';
+  const oldFormat = raw.match(/^(.+?)周辺・(.+?)候補(\d+)$/);
+  const newFormat = raw.match(/^Near (.+?) - (.+?) candidate (\d+)$/);
+  const parts = oldFormat || newFormat;
+  if (!parts) return /[^\x00-\x7f]/.test(raw) ? `Port ${port.id}` : raw || `Port ${port.id}`;
+  const station = stationNames[parts[1]] || (/^[\x00-\x7f]+$/.test(parts[1]) ? parts[1] : `station ${port.id}`);
+  return `Near ${station} - ${englishUsage(parts[2])} candidate ${parts[3]}`;
+}
 const ports = (portsData.ports || []).map(p => ({
   id: p.id,
-  name: p.name,
+  name: englishPortName(p),
   site: p.site_position || p.position || null,
   attach: p.route_attach_position || null,
   score: p.demand_score ?? p.demand_proxy_score ?? p.score ?? null,
-  usage: p.site_building?.usage_label || '',
+  usage: englishUsage(p.site_building?.usage_label),
   nearbyBuildings: p.demand_proxies?.building_count ?? null,
   connectorVerified: Boolean(p.connector_verified),
   reason: p.demand_proxy || p.reason || p.selection_reason || '',
 }));
+const portNames = new Map(ports.map(p => [p.id, p.name]));
 const successful = (routesData.routes || []).filter(r => r.kind === 'demand_port_pair' && r.status === 'success' && r.points?.length > 1);
 const routes = successful.map(r => ({
   id: r.id,
   from: r.from_port,
   to: r.to_port,
-  fromName: r.from_name,
-  toName: r.to_name,
+  fromName: portNames.get(r.from_port) || r.from_port,
+  toName: portNames.get(r.to_port) || r.to_port,
   length: r.length_m ?? r.distance_m ?? null,
   points: r.points.map(p => p.map(Number)),
 }));
 const sourceRoutes = new Map((routesData.routes || []).map(r => [r.id, r]));
-const modes = [{ id: 'primary', label: '主経路', color: '#2b9ac9', requests: routesData.summary.port_pair_requests ?? routes.length, successes: routes.length }];
+const modes = [{ id: 'primary', label: 'Primary routes', color: '#2b9ac9', requests: routesData.summary.port_pair_requests ?? routes.length, successes: routes.length }];
 for (const [file, prefix, title, key, altitudes] of [
-  ['road-route-altitudes.json', 'fixed', '定高度', 'altitude_m', [60, 100, 140]],
-  ['road-route-ramps.json', 'ramp', '斜め上昇下降', 'cruise_altitude_m', [60, 140]],
+  ['road-route-altitudes.json', 'fixed', 'Fixed altitude', 'altitude_m', [60, 100, 140]],
+  ['road-route-ramps.json', 'ramp', 'Sloped climb and descent', 'cruise_altitude_m', [60, 140]],
 ]) {
   const location = path.join(dataDir, file);
   if (!fs.existsSync(location)) continue;
@@ -78,15 +99,15 @@ const data = {
   mesh,
   summary: routesData.summary || {},
   generatedAt: new Date().toISOString(),
-  note: '候補経路です。離着陸サイトと車道上空の接続、飛行許可、地形・電線等は未検証。高度は地表標高未補正の仮定値です。',
+  note: 'Candidate routes only. Site-to-carriageway connections, flight approvals, terrain, and power lines are unverified. Altitudes are assumptions without terrain correction.',
 };
 const safeJson = JSON.stringify({ encoding: 'gzip-base64', payload: gzipSync(JSON.stringify(data), { level: 9 }).toString('base64') });
 const html = `<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KŪRO 渋谷・車道上空3D経路候補</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KŪRO Shibuya / 3D carriageway route candidates</title>
 <style>
 :root{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;color:#eaf3ff;background:#07101d}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}#app{height:100vh;min-height:600px;display:grid;grid-template-columns:300px minmax(0,1fr)}aside{padding:20px;border-right:1px solid #233950;background:#0c1928;overflow:auto}h1{font-size:21px;margin:0 0 4px;letter-spacing:.04em}h2{font-size:13px;color:#8fb0cf;text-transform:uppercase;letter-spacing:.1em;margin:26px 0 9px}.sub{font-size:12px;color:#8aa6be;line-height:1.6}.stat{display:flex;gap:12px;margin-top:20px}.stat div{flex:1;padding:12px;background:#13273b;border:1px solid #23415a;border-radius:9px}.stat strong{display:block;font-size:22px;color:#5be0c8}.stat span{font-size:11px;color:#99b4cb}.control{display:block;margin:13px 0;color:#a5bed2;font-size:12px}.control select,.control input{width:100%;margin-top:6px;background:#071422;color:#eaf3ff;border:1px solid #31516b;padding:9px;border-radius:7px}.control input[type=range]{padding:0}.btn{width:100%;border:1px solid #31516b;background:#16314a;color:#dff3ff;border-radius:7px;padding:9px;cursor:pointer}.btn:hover{background:#224764}.detail{padding:13px;background:#10283b;border:1px solid #2e526c;border-radius:8px;font-size:13px;line-height:1.65}.detail b{color:#65e0cb}.warning{font-size:11px;line-height:1.6;color:#b5c7d9;margin-top:20px;padding:12px;border-left:3px solid #e3ad56;background:#192739}.legend{font-size:11px;color:#a5bed2;line-height:1.8}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.stage{position:relative;min-width:0;overflow:hidden;background:radial-gradient(circle at 50% 25%,#183952 0,#091723 65%,#06101b 100%)}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas.dragging{cursor:grabbing}.hud{position:absolute;top:16px;left:18px;font-size:12px;color:#a6c0d5;background:#071522c9;padding:9px 11px;border:1px solid #274159;border-radius:7px;pointer-events:none}.corner{position:absolute;right:15px;bottom:14px;color:#8ca9be;font-size:11px;pointer-events:none}@media(max-width:700px){#app{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);height:auto;min-height:100vh}aside{border-right:0;border-bottom:1px solid #233950;padding:15px}.stage{height:65vh;min-height:420px}h2{margin-top:16px}}
-</style></head><body><div id="app"><aside><h1>KŪRO / 渋谷</h1><div class="sub">車道上空 3D 経路候補 · オフライン閲覧用</div><div class="stat"><div><strong id="port-count">0</strong><span>候補ポート</span></div><div><strong id="route-count">0</strong><span>生成済み経路</span></div></div><h2>表示</h2><label class="control">空域メッシュ<select id="mesh-layer"><option value="100">100 m</option><option value="60">60 m</option><option value="140">140 m</option><option value="off">非表示</option></select></label><label class="control">ポートで絞る<select id="port-filter"><option value="">すべてのポート</option></select></label><label class="control">経路を選択<select id="route-select"><option value="">選択なし</option></select></label><label class="control">同時表示数 <span id="limit-label"></span><input type="range" id="limit" min="10" max="250" value="100" step="10"></label><button id="reset" class="btn">視点を戻す</button><h2>選択した経路</h2><div id="detail" class="detail">経路を選択すると詳細を表示します。</div><h2>凡例・操作</h2><div class="legend"><span class="swatch" style="background:#45d4c7"></span>ポート候補サイト　<span class="swatch" style="background:#efaa55"></span>車道上空の接続点<br><span class="swatch" style="background:#d25f69"></span>公式参考区域　<span class="swatch" style="background:#4bbe98"></span>条件付き候補　<span class="swatch" style="background:#e5b566"></span>追加確認<br>青い線＝車道上空の経路　白い線＝選択経路<br>ドラッグ：回転／ホイール：拡大縮小</div><div class="warning">空域メッシュは許可済み空域ではありません。候補サイトと車道上空の接続も未検証です。離着陸、個別許可、地形・架線・交通・第三者リスク等の確認前に実飛行へ使用できません。高さ方向は見やすさのため4倍に強調しています。</div></aside><div class="stage"><canvas id="scene"></canvas><div class="hud" id="hud">経路を読み込み中…</div><div class="corner">X 東西 / Z 南北 / Y 仮定高度</div></div></div><script type="application/json" id="kuro-data">${safeJson}</script><script>
+</style></head><body><div id="app"><aside><h1>KŪRO / Shibuya</h1><div class="sub">3D carriageway route candidates · offline viewer</div><div class="stat"><div><strong id="port-count">0</strong><span>Candidate ports</span></div><div><strong id="route-count">0</strong><span>Generated routes</span></div></div><h2>Display</h2><label class="control">Airspace mesh<select id="mesh-layer"><option value="100">100 m</option><option value="60">60 m</option><option value="140">140 m</option><option value="off">Off</option></select></label><label class="control">Filter by port<select id="port-filter"><option value="">All ports</option></select></label><label class="control">Select a route<select id="route-select"><option value="">None selected</option></select></label><label class="control">Routes shown <span id="limit-label"></span><input type="range" id="limit" min="10" max="250" value="100" step="10"></label><button id="reset" class="btn">Reset view</button><h2>Selected route</h2><div id="detail" class="detail">Select a route to see details.</div><h2>Legend and controls</h2><div class="legend"><span class="swatch" style="background:#45d4c7"></span>Candidate port site　<span class="swatch" style="background:#efaa55"></span>Carriageway attachment point<br><span class="swatch" style="background:#d25f69"></span>Official reference zone　<span class="swatch" style="background:#4bbe98"></span>Conditional candidate　<span class="swatch" style="background:#e5b566"></span>Further review<br>Blue line = carriageway route　White line = selected route<br>Drag: rotate / wheel: zoom</div><div class="warning">The airspace mesh does not represent approved airspace. Candidate site connections to carriageways are unverified. Do not use for actual flight before checking takeoff and landing, individual approvals, terrain, overhead wires, traffic, and third-party risks. Vertical scale is exaggerated 4x for visibility.</div></aside><div class="stage"><canvas id="scene"></canvas><div class="hud" id="hud">Loading routes…</div><div class="corner">X east-west / Z north-south / Y assumed altitude</div></div></div><script type="application/json" id="kuro-data">${safeJson}</script><script>
 (async()=>{'use strict';
 const dataElement=document.getElementById('kuro-data');
 let data=JSON.parse(dataElement.textContent);
@@ -95,7 +116,7 @@ if(data.encoding==='gzip-base64'){
   data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   dataElement.textContent=JSON.stringify(data);
 }
-const modes=data.modes||[{id:'primary',label:'主経路',color:'#2b9ac9',successes:data.routes.length,requests:data.routes.length}];
+const modes=data.modes||[{id:'primary',label:'Primary routes',color:'#2b9ac9',successes:data.routes.length,requests:data.routes.length}];
 let activeMode=modes[0],activeRoutes=data.routes;
 const cvs=document.getElementById('scene'),ctx=cvs.getContext('2d');
 const portFilter=document.getElementById('port-filter'),routeSelect=document.getElementById('route-select'),meshLayer=document.getElementById('mesh-layer'),limit=document.getElementById('limit'),detail=document.getElementById('detail');
@@ -110,17 +131,17 @@ for(const r of activeRoutes){byRoute.set(r.id,r);
 }
 }
 indexRoutes();
-const modeLabel=document.createElement('label');modeLabel.className='control';modeLabel.textContent='経路モード';
+const modeLabel=document.createElement('label');modeLabel.className='control';modeLabel.textContent='Route mode';
 const modeSelect=document.createElement('select');modeSelect.id='route-mode';for(const mode of modes)modeSelect.add(new Option(mode.label,mode.id));modeLabel.append(modeSelect);meshLayer.parentElement.before(modeLabel);
 const modeHint=document.createElement('div');modeHint.id='mode-status';modeHint.className='sub';modeLabel.after(modeHint);
-function modeStatus(){modeHint.textContent=activeMode.label+'：成功 '+activeMode.successes+' / 要求 '+activeMode.requests+' 件（全成功経路収録）。'+(activeMode.id.startsWith('ramp')?'橙線：接続点の高度を保つ斜め上昇下降の候補。':activeMode.id.startsWith('fixed')?'紫線：定高度候補。橙の接続点も当該高度へ移動して表示（接続未検証）。':'青線：主経路。')+' 飛行許可・同時運航能力は未検証。';document.getElementById('route-count').textContent=activeRoutes.length.toLocaleString('ja-JP')}
+function modeStatus(){modeHint.textContent=activeMode.label+': '+activeMode.successes+' successful / '+activeMode.requests+' requested (all successful routes included). '+(activeMode.id.startsWith('ramp')?'Orange lines: sloped climbs and descents that preserve attachment altitudes.':activeMode.id.startsWith('fixed')?'Purple lines: fixed-altitude candidates. Orange attachment points are displayed at that altitude; connections are unverified.':'Blue lines: primary routes.')+' Flight approvals and simultaneous operating capacity are unverified.';document.getElementById('route-count').textContent=activeRoutes.length.toLocaleString('en-US')}
 modeStatus();
-const searchLabel=document.createElement('label');searchLabel.className='control';searchLabel.textContent='経路ID・ポート名で検索';
-const routeSearch=document.createElement('input');routeSearch.id='route-search';routeSearch.type='search';routeSearch.placeholder='例: P01 または 渋谷';routeSearch.setAttribute('aria-label','経路ID・ポート名で検索');searchLabel.append(routeSearch);
+const searchLabel=document.createElement('label');searchLabel.className='control';searchLabel.textContent='Search route ID or port name';
+const routeSearch=document.createElement('input');routeSearch.id='route-search';routeSearch.type='search';routeSearch.placeholder='e.g. P01 or Shibuya';routeSearch.setAttribute('aria-label','Search route ID or port name');searchLabel.append(routeSearch);
 const resultHint=document.createElement('div');resultHint.id='route-search-status';resultHint.className='sub';resultHint.setAttribute('role','status');
 routeSelect.parentElement.before(searchLabel,resultHint);
 document.getElementById('port-count').textContent=data.ports.length;
-document.getElementById('route-count').textContent=data.routes.length.toLocaleString('ja-JP');
+document.getElementById('route-count').textContent=data.routes.length.toLocaleString('en-US');
 for(const p of data.ports){const o=document.createElement('option');o.value=p.id;o.textContent=p.name||p.id;portFilter.append(o)}
 const box={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
 function include(p){if(!p)return;box.minX=Math.min(box.minX,p[0]);box.maxX=Math.max(box.maxX,p[0]);box.minZ=Math.min(box.minZ,p[2]);box.maxZ=Math.max(box.maxZ,p[2])}
@@ -137,12 +158,12 @@ function routeOptions(){
   if(!filteredRoutes.some(r=>r.id===selected))selected='';
   const options=filteredRoutes.slice(0,200);
   if(selected&&!options.some(r=>r.id===selected)){if(options.length===200)options.pop();options.push(byRoute.get(selected))}
-  const elements=[new Option('選択なし',''),...options.map(r=>new Option(r.id+' · '+routeName(r),r.id))];
+  const elements=[new Option('None selected',''),...options.map(r=>new Option(r.id+' · '+routeName(r),r.id))];
   routeSelect.replaceChildren(...elements);routeSelect.value=selected;
-  resultHint.textContent='検索一致 '+filteredRoutes.length+' 件 ／ 一覧 '+options.length+' 件'+(filteredRoutes.length>options.length?'。ID・名称を入力して絞り込めます。':'');
+  resultHint.textContent='Matches: '+filteredRoutes.length+' / listed: '+options.length+(filteredRoutes.length>options.length?'. Enter an ID or name to narrow results.':'');
   updateDetail();
 }
-function updateDetail(){const r=byRoute.get(selected),p=byPort.get(portFilter.value);if(!r&&!p){detail.textContent='経路またはポートを選択すると詳細を表示します。';return}let lines;if(r){const a=byPort.get(r.from),b=byPort.get(r.to);const len=r.length==null?'未記録':(r.length/1000).toFixed(2)+' km';lines=[r.id+' · '+(a?.name||r.from)+' → '+(b?.name||r.to),'経路長: '+len,'経由点: '+r.points.length,'サイト⇄車道接続: 未検証']}else{lines=[p.name||p.id,'需要代理スコア: '+(p.score??'未記録')+' / 100','建物用途: '+(p.usage||'未記録'),'周辺建物: '+(p.nearbyBuildings??'未記録')+'棟','サイト⇄車道接続: 未検証']}detail.replaceChildren();for(const [i,s] of lines.entries()){const e=document.createElement(i===0?'b':'div');e.textContent=s;detail.append(e)}}
+function updateDetail(){const r=byRoute.get(selected),p=byPort.get(portFilter.value);if(!r&&!p){detail.textContent='Select a route or port to see details.';return}let lines;if(r){const a=byPort.get(r.from),b=byPort.get(r.to);const len=r.length==null?'Not recorded':(r.length/1000).toFixed(2)+' km';lines=[r.id+' · '+(a?.name||r.from)+' → '+(b?.name||r.to),'Route length: '+len,'Waypoints: '+r.points.length,'Site-to-carriageway connection: unverified']}else{lines=[p.name||p.id,'Demand proxy score: '+(p.score??'Not recorded')+' / 100','Building use: '+(p.usage||'Not recorded'),'Nearby buildings: '+(p.nearbyBuildings??'Not recorded')+' buildings','Site-to-carriageway connection: unverified']}detail.replaceChildren();for(const [i,s] of lines.entries()){const e=document.createElement(i===0?'b':'div');e.textContent=s;detail.append(e)}}
 function scale(){return Math.min(width,height)*.72/Math.max(box.maxX-box.minX,box.maxZ-box.minZ,500)*zoom}
 function updateProjection(){const k=scale(),cy=Math.cos(yaw),sy=Math.sin(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);projection={a:cy*k,b:sy*sp*k,c:-sy*k,d:cy*sp*k,e:width/2-center.x*cy*k+center.z*sy*k,f:height*.56-center.x*sy*sp*k-center.z*cy*sp*k,h:4*cp*k}}
 function project(p){const m=projection;return [m.a*p[0]+m.c*p[2]+m.e,m.b*p[0]+m.d*p[2]+m.f-m.h*p[1]]}
@@ -167,7 +188,7 @@ function draw(){
   if(chosen){line(chosen.points,'#defbff',3,1);for(const p of [chosen.points[0],chosen.points.at(-1)]){if(p){line([[p[0],0,p[2]],p],'#b3f2ed',1,.45);dot(p,'#f1ffff',4)}}}
   for(const p of data.ports){if(p.site)dot(p.site,'#45d4c7',2.7);if(p.attach){const attach=activeMode.id.startsWith('fixed')?[p.attach[0],Number(activeMode.id.split('-')[1]),p.attach[2]]:p.attach;dot(attach,'#efaa55',2)}}
   const fp=byPort.get(portFilter.value);if(fp){const point=fp.site||fp.attach;if(point){dot(point,'#ffffff',5);const [x,y]=project(point);ctx.fillStyle='#eaf3ff';ctx.font='12px system-ui';ctx.fillText(fp.name||fp.id,x+9,y-8)}}
-  document.getElementById('hud').textContent=visibleIds.length+' / '+list.length+' 経路を表示'+(chosen?'（選択経路を含む）':'')+' · '+data.ports.length+' ポート候補 · メッシュ '+(meshLayer.value==='off'?'非表示':meshLayer.value+' m');
+  document.getElementById('hud').textContent=visibleIds.length+' / '+list.length+' routes shown'+(chosen?' (including selected route)':'')+' · '+data.ports.length+' candidate ports · mesh '+(meshLayer.value==='off'?'Off':meshLayer.value+' m');
   frameCount++;lastDrawMs=performance.now()-started;
   window.__kuroArtifactReady={ports:data.ports.length,routes:data.routes.length,meshLayers:Object.keys(data.mesh),modes:modes.map(m=>m.id)};
 }
@@ -178,7 +199,7 @@ cvs.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cvs.
 modeSelect.addEventListener('change',()=>{activeMode=modes.find(m=>m.id===modeSelect.value);activeRoutes=activeMode.id==='primary'?data.routes:activeMode.routes;selected='';indexRoutes();modeStatus();routeOptions();requestDraw()});
 window.__kuroArtifactDebug={snapshot:()=>({mode:activeMode.id,frameCount,lastDrawMs,pending:Boolean(pendingFrame),visibleIds:[...visibleIds],matchedCount:filteredRoutes.length,selected,optionCount:routeSelect.options.length})};
 new ResizeObserver(resize).observe(cvs);document.getElementById('limit-label').textContent=limit.value;routeOptions();resize();
-})().catch(error=>{document.getElementById('hud').textContent='読み込み失敗: '+error.message;console.error(error)});
+})().catch(error=>{document.getElementById('hud').textContent='Load failed: '+error.message;console.error(error)});
 </script></body></html>`;
 const output = option('--output', path.join(dataDir, 'kuro-claude-artifact.html'));
 const bytes = Buffer.byteLength(html, 'utf8');

@@ -1,15 +1,15 @@
-// 機体モデル（てった）: 手続き生成のマルチコプター（スパン約 1m）。app/public/models/drone.glb があればそれを使う。
-// 本物の縮尺だと俯瞰では点にもならないので、画面上の最小サイズを保つ拡大は main.js 側で行う。
+// Aircraft model (tetta): procedural multicopter, approximately 1 m span; prefer models/drone.glb when available.
+// main.js enlarges aircraft to maintain a visible minimum screen size.
 import * as THREE from 'three';
 
-const SPAN = 1.0; // m（モーター軸の対角距離）
+const SPAN = 1.0; // m, diagonal distance between motor axes
 
 export function makeProceduralDrone(accent = '#ffffff') {
   const g = new THREE.Group();
   const dark = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.55, metalness: 0.35 });
   const shell = new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.4, metalness: 0.1 });
   const band = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.9, roughness: 0.4 });
-  // 胴体
+  // Body
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.26), shell);
   g.add(body);
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.06, 16), dark);
@@ -18,11 +18,11 @@ export function makeProceduralDrone(accent = '#ffffff') {
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.035, 0.28), band);
   stripe.position.y = -0.02;
   g.add(stripe);
-  // カメラ（前方下）
+  // Front, downward-facing camera
   const cam = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), dark);
   cam.position.set(0.17, -0.08, 0);
   g.add(cam);
-  // アーム・モーター・ローター
+  // Arms, motors, and rotors
   const r = SPAN / 2;
   const armGeo = new THREE.CylinderGeometry(0.018, 0.018, r, 8);
   armGeo.rotateZ(Math.PI / 2);
@@ -51,7 +51,7 @@ export function makeProceduralDrone(accent = '#ffffff') {
     g.add(rotor);
     rotors.push(rotor);
   }
-  // スキッド
+  // Landing skids
   const legGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6);
   const skidGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.42, 6);
   skidGeo.rotateZ(Math.PI / 2);
@@ -66,7 +66,7 @@ export function makeProceduralDrone(accent = '#ffffff') {
     skid.position.set(0, -0.21, s * 0.14);
     g.add(skid);
   }
-  // 航法灯（左 赤・右 緑）と上面の白いストロボ
+  // Navigation lights: red left, green right, white top strobe
   const lamp = new THREE.SphereGeometry(0.025, 8, 6);
   const red = new THREE.Mesh(lamp, new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
   red.position.set(Math.cos((3 * Math.PI) / 4) * r, 0.0, Math.sin((3 * Math.PI) / 4) * r);
@@ -79,13 +79,13 @@ export function makeProceduralDrone(accent = '#ffffff') {
   return { root: g, rotors, accent: band, strobe };
 }
 
-// app/public/models/drone.glb があれば読む（無ければ null）。スパンが約 1m になるよう縮尺を合わせる。
+// Load app/public/models/drone.glb if available, otherwise return null. Normalize to approximately 1 m span.
 export async function loadDroneGLB(url = './models/drone.glb') {
   try {
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) return null;
     const buf = await r.arrayBuffer();
-    // 無いファイルに index.html が返ることがあるので、glTF バイナリのマジックを確かめる
+    // A missing asset can return index.html; check the binary glTF magic.
     if (buf.byteLength < 12 || new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'glTF') return null;
     const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
     const gltf = await new Promise((ok, ng) => new GLTFLoader().parse(buf, './models/', ok, ng));
@@ -104,12 +104,12 @@ export async function loadDroneGLB(url = './models/drone.glb') {
     wrap.add(model);
     return wrap;
   } catch (e) {
-    console.warn('drone.glb を読めないので手続き生成の機体を使います:', e.message);
+    console.warn('Could not load drone.glb; using the procedural model:', e.message);
     return null;
   }
 }
 
-// GLB をもとにした機体。路線色はアクセントのリングで出す
+// GLB-based aircraft with a route-colored accent ring.
 export function makeGLBDrone(template, accent) {
   const g = new THREE.Group();
   g.add(template.clone(true));

@@ -1,18 +1,18 @@
-// OD モードの空路ネットワーク（gakuさん）: 有向グラフを読み込み、経路探索に使う形にする
-// 受け取る形（app/public/airways.json）:
+// OD airway graph loader and synthetic alternatives (gaku).
+// Expected input (app/public/airways.json):
 //   { kind: "kuro-airway-graph", version: 1,
-//     nodes: [{ id, pos: [x, y, z], pad?: true }],     x = 東、y = 高度、z = 北（渋谷駅が原点、メートル）
-//     edges: [{ from, to, speed_mps?: 数値 }] }         有向。2ノード間の直線。双方向なら逆向きも書く
-// pad はスタート・ゴールに使ってよいノード。1つも無ければ全ノードを候補にする。
+// nodes: [{ id, pos: [x, y, z], pad?: true }], metres: x east, y height, z north.
+// edges: [{ from, to, speed_mps?: number }]; directed straight segments; include both directions if needed.
+// Pads are allowed origins/destinations; if none are marked, all nodes become candidates.
 import { VERTICAL_SPEED_MPS } from '../trajectory.mjs';
 import { zoneShape, pointInPolygon, distToPolygonEdge } from '../nofly.mjs';
 
 export function loadGraph(json, { cruise = 15 } = {}) {
-  if (!Array.isArray(json?.nodes) || !Array.isArray(json?.edges)) throw new Error('空路グラフに nodes と edges が要る');
+  if (!Array.isArray(json?.nodes) || !Array.isArray(json?.edges)) throw new Error('Airway graph requires nodes and edges');
   const index = new Map();
   const nodes = json.nodes.map((n, i) => {
-    if (!Array.isArray(n.pos) || n.pos.length < 3 || n.pos.some((v) => !Number.isFinite(v))) throw new Error(`ノード ${n.id}: pos は [x, y, z]`);
-    if (index.has(n.id)) throw new Error(`ノード ${n.id} が重複`);
+    if (!Array.isArray(n.pos) || n.pos.length < 3 || n.pos.some((v) => !Number.isFinite(v))) throw new Error(`Node ${n.id}: pos must be [x, y, z]`);
+    if (index.has(n.id)) throw new Error(`Duplicate node ${n.id}`);
     index.set(n.id, i);
     return { id: n.id, x: n.pos[0], y: n.pos[1], z: n.pos[2], pad: !!n.pad };
   });
@@ -21,11 +21,11 @@ export function loadGraph(json, { cruise = 15 } = {}) {
   for (const e of json.edges) {
     const a = index.get(e.from);
     const b = index.get(e.to);
-    if (a == null || b == null) throw new Error(`エッジ ${e.from}→${e.to}: ノードが無い`);
+    if (a == null || b == null) throw new Error(`Edge ${e.from}->${e.to}: missing node`);
     if (a === b) continue;
     const h = Math.hypot(nodes[b].x - nodes[a].x, nodes[b].z - nodes[a].z);
     const v = Math.abs(nodes[b].y - nodes[a].y);
-    // 水平は巡航速度、垂直は昇降速度。斜めは遅いほうに合わせる
+    // Edge duration is the greater of horizontal cruise time and vertical travel time.
     const dur = Math.max(h / (e.speed_mps ?? cruise), v / VERTICAL_SPEED_MPS);
     out[a].push({ to: b, dur, h, id: edgeCount++, layer: e.layer ?? null });
   }
@@ -34,13 +34,13 @@ export function loadGraph(json, { cruise = 15 } = {}) {
   return { nodes, out, pads, edgeCount, cruise, layers: Array.isArray(json.layers) && json.layers.every(Number.isFinite) ? json.layers : [] };
 }
 
-// ---- こちらで作る空路ネットワーク（てったさんのグラフが無いときに使う）----
-// どちらも「向きごとに高度を分けた一方通行」で作る。同じ高度に対面通行が無く、交差は必ず別の高度になる。
-// （先行研究 Metropolis: 進行方向で高度の層を分けた構造が最も安全。街路に沿う空域では、層分けに一方通行の制約を足すと衝突が減る）
-//   radialRingGraph … 放射 + 環状。45m 外向き / 75m 反時計回り / 105m 内向き / 135m 時計回り
-//   sampleGraph     … 碁盤目。    45m 東行き / 75m 北行き     / 105m 西行き / 135m 南行き
-// 柱（交点）には層を乗り換える縦のエッジと、地上の発着点（pad）がある。
-// SPEC のビル（余裕高つき）と no_fly にかかる柱・エッジは作らない。
+// ---- Synthetic graphs used when selecting alternatives to imported road geometry ----
+// Synthetic horizontal lanes are one-way with direction-specific heights; vertical connectors still exist.
+// Direction-based layers are a design choice, not proof of aircraft separation or operational safety.
+// radialRingGraph: 45 m outbound, 75 m counterclockwise, 105 m inbound, 135 m clockwise.
+// sampleGraph: 45 m eastbound, 75 m northbound, 105 m westbound, 135 m southbound.
+// Each column has vertical layer connectors and a ground pad.
+// Exclude columns/edges intersecting SPEC buildings with clearance or no_fly shapes.
 export const SAMPLE_LAYERS = [
   { alt: 45, dx: 1, dz: 0, name: 'eastbound' },
   { alt: 75, dx: 0, dz: 1, name: 'northbound' },
@@ -54,7 +54,7 @@ export const RADIAL_LAYERS = [
   { alt: 135, name: 'clockwise' },
 ];
 
-// columns: [{ key, x, z, pad }]、lanes: [{ from: key, to: key, layer: 層の番号 }]
+// columns: [{ key, x, z, pad }], lanes: [{ from: key, to: key, layer: index }].
 function buildLayered(spec, layers, columns, lanes, { margin = 20, note }) {
   const clearance = spec.safety.building_clearance_m;
   const zones = (spec.no_fly ?? []).map(zoneShape);
@@ -77,7 +77,7 @@ function buildLayered(spec, layers, columns, lanes, { margin = 20, note }) {
   for (const c of columns) {
     const x = r1(c.x);
     const z = r1(c.z);
-    if (blocked(x, 0, z) || layers.some((L) => blocked(x, L.alt, z))) continue; // この交点は柱ごと作らない
+    if (blocked(x, 0, z) || layers.some((L) => blocked(x, L.alt, z))) continue; // Reject the entire column at this intersection.
     at.set(c.key, { x, z });
     layers.forEach((L) => nodes.push({ id: `a${L.alt}-${c.key}`, pos: [x, L.alt, z] }));
     for (let l = 0; l + 1 < layers.length; l++) {
@@ -103,7 +103,7 @@ function buildLayered(spec, layers, columns, lanes, { margin = 20, note }) {
   return { kind: 'kuro-airway-graph', version: 1, note, layers: layers.map((L) => ({ alt_m: L.alt, rule: L.name })), nodes, edges };
 }
 
-// 放射 + 環状: 渋谷駅を中心に、ring_m おきの環状線と spokes 本の放射線。内側（inner_m 未満）は放射線を半分に間引く
+// Rings every ring_m around Shibuya plus spokes; halve spoke density inside inner_m.
 export function radialRingGraph(spec, { radius = 4000, ring = 500, spokes = 32, inner = 2000, margin = 20 } = {}) {
   const rings = [];
   for (let r = ring; r <= radius + 1e-6; r += ring) rings.push(r);
@@ -117,17 +117,17 @@ export function radialRingGraph(spec, { radius = 4000, ring = 500, spokes = 32, 
     ks.forEach((k, i) => {
       const a = (2 * Math.PI * k) / spokes;
       columns.push({ key: key(ri, k), x: r * Math.cos(a), z: r * Math.sin(a), pad: true });
-      const next = ks[(i + 1) % ks.length]; // 反時計回りの隣
+      const next = ks[(i + 1) % ks.length]; // Next counterclockwise point.
       lanes.push({ from: key(ri, k), to: key(ri, next), layer: 1 }, { from: key(ri, next), to: key(ri, k), layer: 3 });
       if (ri + 1 < rings.length && has(ri + 1, k)) {
         lanes.push({ from: key(ri, k), to: key(ri + 1, k), layer: 0 }, { from: key(ri + 1, k), to: key(ri, k), layer: 2 });
       }
     });
   });
-  return buildLayered(spec, RADIAL_LAYERS, columns, lanes, { margin, note: `engine/od/graph.mjs の放射 + 環状ネットワーク（半径 ${radius}m・環状 ${rings.length} 本・放射 ${spokes} 本・4層の一方通行）` });
+  return buildLayered(spec, RADIAL_LAYERS, columns, lanes, { margin, note: `Synthetic radial/ring network from engine/od/graph.mjs: radius ${radius}m, ${rings.length} rings, ${spokes} spokes, four one-way layers` });
 }
 
-// 碁盤目: half_m 四方（radius を渡すと円で切る）を pitch_m おきに
+// Grid with pitch_m spacing in +/-half_m; optional radius clips it to a circle.
 export function sampleGraph(spec, { half = 2000, pitch = 250, radius = null, margin = 20 } = {}) {
   const n = Math.round((2 * half) / pitch);
   const key = (i, j) => `${i}-${j}`;
@@ -141,5 +141,5 @@ export function sampleGraph(spec, { half = 2000, pitch = 250, radius = null, mar
       SAMPLE_LAYERS.forEach((L, l) => { if (inside(i + L.dx, j + L.dz)) lanes.push({ from: key(i, j), to: key(i + L.dx, j + L.dz), layer: l }); });
     }
   }
-  return buildLayered(spec, SAMPLE_LAYERS, columns, lanes, { margin, note: 'engine/od/graph.mjs の碁盤目ネットワーク（4層の一方通行）' });
+  return buildLayered(spec, SAMPLE_LAYERS, columns, lanes, { margin, note: 'Synthetic grid network from engine/od/graph.mjs: four one-way layers' });
 }

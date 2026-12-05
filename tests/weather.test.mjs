@@ -1,4 +1,4 @@
-// 風と日没でダイヤを動かす（engine/weather.mjs）の検証
+// Test timetable adjustments for wind and sunset.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyWeather, applySunset, weatherNote, WIND_FREE_MPS, WIND_LIMIT_MPS } from '../engine/weather.mjs';
@@ -6,7 +6,7 @@ import { applyWeather, applySunset, weatherNote, WIND_FREE_MPS, WIND_LIMIT_MPS }
 const base = { safety: { cruise_speed_mps: 15 }, chaos: {}, service: {} };
 const withWind = (w) => ({ ...base, chaos: { wind_mps: w } });
 
-test('風: しきい値以下なら何も変えない', () => {
+test('Wind: no change at or below the threshold', () => {
   for (const spec of [base, withWind(0), withWind(WIND_FREE_MPS)]) {
     const r = applyWeather(spec);
     assert.equal(r.spec, spec);
@@ -16,22 +16,22 @@ test('風: しきい値以下なら何も変えない', () => {
   }
 });
 
-test('風: しきい値を超えると「巡航 + 風速」が一定になるまで減速する', () => {
+test('Wind: slow above the threshold to keep cruise speed plus wind constant', () => {
   const r = applyWeather(withWind(8));
   assert.equal(r.weather.cruise_mps, 12);
   assert.equal(r.spec.safety.cruise_speed_mps + 8, 15 + WIND_FREE_MPS);
   assert.equal(r.weather.slowed, true);
-  assert.match(weatherNote(r.weather, 0), /減速/);
+  assert.match(weatherNote(r.weather, 0), /slowed/);
 });
 
-test('風: 上限を超えると全便運休（速度は変えない）', () => {
+test('Wind: suspend every trip above the limit without changing speed', () => {
   const r = applyWeather(withWind(WIND_LIMIT_MPS + 1));
   assert.equal(r.weather.suspended, true);
   assert.equal(r.spec.safety.cruise_speed_mps, 15);
-  assert.match(weatherNote(r.weather, 0), /運休/);
+  assert.match(weatherNote(r.weather, 0), /suspended/);
 });
 
-test('日没: 着くのが日没を過ぎる便を外す。機体を受け取る便も一緒に外す', () => {
+test('Sunset: remove late arrivals and dependent through-service trips', () => {
   const trip = (id, arr, from) => ({ id, through_from: from, stops: [{ station: 'a', arr: 0, dep: 0 }, { station: 'b', arr, dep: arr }] });
   const trips = [trip('A', 100), trip('B', 500), trip('C', 200, 'B'), trip('D', 300, 'C'), trip('E', 400)];
   const r = applySunset(trips, 450);

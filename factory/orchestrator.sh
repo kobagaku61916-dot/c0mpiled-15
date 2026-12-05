@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# 工場ライン（優矢）: 生成 → 物理ゲート → 視覚ゲート → 差し戻し を最大3周回す
-# 使い方: npm run factory   （デモ録画は KURO_GEN=fallback npm run factory で毎回同じ結果）
-# 環境変数: KURO_GEN（generate.sh を参照）、KURO_KEEP_OVERRIDES=1 で前回の修復を残して始める
+# Factory loop (Yuya): generate, physics gate, visual gate, feedback; at most three runs.
+# Usage: npm run factory; use KURO_GEN=fallback for deterministic demo repair.
+# Environment: KURO_GEN (see generate.sh), KURO_KEEP_OVERRIDES=1 to retain previous repairs.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p factory/logs
 LOG=factory/logs/timeline.log
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
 
-# 前回の修復が残っていると run-1 が FAIL しないので、毎回まっさらなダイヤから始める
+# Clear previous repairs so each ordinary run starts from the baseline schedule.
 if [[ "${KURO_KEEP_OVERRIDES:-}" != "1" ]]; then echo '{}' > engine/overrides.json; fi
 
-# ゲートを走らせ、出力の最後の行を timeline に流す。終了コードはゲートのまま返す
+# Run a gate, append its last output line to the timeline, and preserve its exit code.
 gate() {
   local n="$1" name="$2" script="$3" out rc
   out="$(node "$script" "factory/logs/run-$n" 2>&1)"; rc=$?

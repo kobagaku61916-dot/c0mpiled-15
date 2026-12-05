@@ -1,4 +1,4 @@
-// 物理ゲートの検査（engine/physics.mjs）: 経路つきの便（trips[].path）で、違反を1種類ずつ作って検出できるか確かめる
+// Physics gate tests: construct path-based trips with one violation type at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSpec } from '../engine/spec.mjs';
@@ -6,7 +6,7 @@ import { checkPhysics } from '../engine/physics.mjs';
 import { positionAt, tripSpan } from '../engine/trajectory.mjs';
 
 const spec = loadSpec();
-// 2点を一定の速度で結ぶ便。高度は y
+// A constant-speed trip between two points; y is altitude.
 const flight = (id, from, to, t0, t1) => ({
   id, line: 'L' + from[1], direction: 'down', drone: 'D-' + id,
   stops: [{ station: 'a', arr: t0, dep: t0 }, { station: 'b', arr: t1, dep: t1 }],
@@ -14,10 +14,10 @@ const flight = (id, from, to, t0, t1) => ({
 });
 const net = (trips, extra = {}) => ({ stations: [], lines: [], trips, ...extra });
 const types = (r) => [...new Set(r.violations.map((v) => v.type))];
-// ビルと禁止区域から離れた場所（北東）で試す
+// Use the northeast area, away from buildings and restricted zones.
 const Z = 4000;
 
-test('positionAt: 出現前と消滅後は null、その間は経路の上', () => {
+test('positionAt: null before spawn and after arrival, otherwise on the path', () => {
   const t = flight('A', [1000, 100, Z], [2000, 100, Z], 10, 110);
   const n = net([t]);
   assert.equal(positionAt(n, t, 9.5), null);
@@ -26,31 +26,31 @@ test('positionAt: 出現前と消滅後は null、その間は経路の上', () 
   assert.deepEqual(tripSpan(n, t), { start: 10, end: 110 });
 });
 
-test('離れて飛ぶ2機は PASS', () => {
+test('Two separated aircraft PASS', () => {
   const r = checkPhysics(net([flight('A', [1000, 100, Z], [2000, 100, Z], 0, 100), flight('B', [1000, 100, Z + 60], [2000, 100, Z + 60], 0, 100)]), spec);
   assert.equal(r.status, 'PASS');
 });
 
-test('near_miss: 同じ高度で正面から向かい合うと FAIL', () => {
+test('near_miss: head-on aircraft at the same altitude FAIL', () => {
   const r = checkPhysics(net([flight('A', [1000, 100, Z], [2000, 100, Z], 0, 100), flight('B', [2000, 100, Z], [1000, 100, Z], 0, 100)]), spec);
   assert.equal(r.status, 'FAIL');
   assert.deepEqual(types(r), ['near_miss']);
   assert.ok(r.violations[0].hint);
 });
 
-test('near_miss: 高度が 40m 離れていれば、真上と真下ですれ違っても PASS', () => {
+test('near_miss: crossing aircraft with 40 m vertical separation PASS', () => {
   const r = checkPhysics(net([flight('A', [1000, 60, Z], [2000, 60, Z], 0, 100), flight('B', [2000, 100, Z], [1000, 100, Z], 0, 100)]), spec);
   assert.equal(r.status, 'PASS');
 });
 
-test('building: ビルの余裕高より低く真上を通ると FAIL', () => {
+test('building: overflight below the required rooftop clearance FAILS', () => {
   const b = spec.buildings[0];
   const y = b.height + spec.safety.building_clearance_m - 10;
   const r = checkPhysics(net([flight('A', [b.pos[0] - 500, y, b.pos[1]], [b.pos[0] + 500, y, b.pos[1]], 0, 100)]), spec);
   assert.ok(types(r).includes('building'));
 });
 
-test('no_fly: SPEC の円と、network.json の多角形のどちらに入っても FAIL', () => {
+test('no_fly: entering either SPEC circles or network.json polygons FAILS', () => {
   const z = spec.no_fly.find((x) => x.center);
   const inCircle = checkPhysics(net([flight('A', [z.center[0] - 50, 100, z.center[1]], [z.center[0] + 50, 100, z.center[1]], 0, 20)]), spec);
   assert.ok(types(inCircle).includes('no_fly'));

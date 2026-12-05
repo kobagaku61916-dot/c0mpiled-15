@@ -1,7 +1,7 @@
-// ⚠ ビューア専用の仮の軌道（TRAJECTORY STUB）。engine/trajectory.mjs の positionAt が未実装（throw）のあいだだけ使う。
-// engine/ には絶対にコピーしないこと。物理ゲートの判定には使われない。
-// 駅間は路線の track（方向ごとの折れ線）を弧長で線形補間、駅では屋上高さと巡航高度のあいだを垂直に昇降する。
-// 座標は渋谷駅原点のメートル（x = 東、z = 北、y = 高度）。
+// Viewer-only trajectory stub, used only while engine/trajectory.mjs positionAt is unavailable (throws).
+// Never copy this into engine/. The physics gate does not use it.
+// Interpolate directional track polylines by arc length; use vertical roof-to-cruise transitions at stations.
+// Coordinates: metres from Shibuya Station; x east, z north, y model height.
 
 const VERTICAL_MPS = 5;
 

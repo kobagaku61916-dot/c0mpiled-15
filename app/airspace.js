@@ -1,21 +1,40 @@
 import * as THREE from 'three';
 
+// Exact source-name keys are preserved; only their on-screen labels are translated.
+const SOURCE_NAMES = {
+  '赤坂プレス・センター': 'Akasaka Press Center',
+  'ニューサンノー米軍センター': 'New Sanno U.S. Forces Center',
+  '中華人民共和国大使館': 'Embassy of China',
+  '三宿駐屯地': 'Mishuku Garrison',
+  '日本共産党中央委員会': 'Japanese Communist Party Central Committee',
+  '公明党本部': 'Komeito Headquarters',
+  '赤坂御用地': 'Akasaka Imperial Grounds',
+  '渋谷スクランブルスクエア': 'Shibuya Scramble Square',
+  '渋谷ヒカリエ': 'Shibuya Hikarie',
+  'セルリアンタワー': 'Cerulean Tower',
+  '明治神宮・代々木公園': 'Meiji Shrine / Yoyogi Park',
+  '渋谷': 'Shibuya', '表参道': 'Omotesando', '新宿三丁目': 'Shinjuku-sanchome',
+  '恵比寿': 'Ebisu', '中目黒': 'Nakameguro', '代官山': 'Daikanyama',
+  '明治神宮前': 'Meiji-jingumae', '青山一丁目': 'Aoyama-itchome', '千駄ヶ谷': 'Sendagaya',
+};
+export const sourceDisplayName = name => SOURCE_NAMES[name] || name;
+
 const PALETTE = {
-  0: { color: '#ad80d9', alpha: 0.38, label: 'データ不足・判定保留' },
-  1: { color: '#cf3546', alpha: 0.55, label: '施設周辺の概略除外域・境界要確認' },
-  2: { color: '#f28b32', alpha: 0.45, label: '建物の設計離隔不足（法定禁止ではない）' },
-  3: { color: '#8e949c', alpha: 0.25, label: '地上状況・許可条件の確認が必要' },
-  4: { color: '#30d9ef', alpha: 0.65, label: '土地利用から抽出した候補' },
-  5: { color: '#7bff81', alpha: 0.85, label: '仮定の落下範囲検査を通った候補' },
+  0: { color: '#ad80d9', alpha: 0.38, label: 'Missing data; review pending' },
+  1: { color: '#cf3546', alpha: 0.55, label: 'Approximate facility zone; verify boundary' },
+  2: { color: '#f28b32', alpha: 0.45, label: 'Insufficient model building clearance (not a legal ban)' },
+  3: { color: '#8e949c', alpha: 0.25, label: 'Check ground conditions and permissions' },
+  4: { color: '#30d9ef', alpha: 0.65, label: 'Land-use candidate' },
+  5: { color: '#7bff81', alpha: 0.85, label: 'Passed assumed fall-distance screening' },
 };
 
 const CONDITIONAL_PALETTE = {
   ...PALETTE,
-  1: { color: '#cf3546', alpha: 0.6, label: '公式配信の規制区域・例外手続要確認' },
-  2: { color: '#f28b32', alpha: 0.55, label: '建物実体モデルとの衝突' },
-  3: { color: '#ffcf50', alpha: 0.55, label: '概略施設域・設計余裕の追加確認' },
-  4: { color: '#30d9ef', alpha: 0.65, label: '市街地を含む条件付き候補' },
-  5: { color: '#7bff81', alpha: 0.85, label: '地上管理の候補・現地未確認' },
+  1: { color: '#cf3546', alpha: 0.6, label: 'Official reference zone; check exceptions' },
+  2: { color: '#f28b32', alpha: 0.55, label: 'Modeled building collision' },
+  3: { color: '#ffcf50', alpha: 0.55, label: 'Review approximate facility area and model margin' },
+  4: { color: '#30d9ef', alpha: 0.65, label: 'Conditional candidate, urban included' },
+  5: { color: '#7bff81', alpha: 0.85, label: 'Ground-control candidate; site unverified' },
 };
 const paletteFor = mode => mode === 'conditional' ? CONDITIONAL_PALETTE : PALETTE;
 
@@ -171,7 +190,7 @@ function addFacilities(group, facilities, night) {
     edge.position.set(x, 0, -z);
     group.add(edge);
 
-    const label = makeLabel(`${facility.name || '対象施設'}（概略）`, night);
+    const label = makeLabel(`${sourceDisplayName(facility.name) || 'Designated facility'} (approximate)`, night);
     if (label) {
       label.position.set(x, 160, -z);
       group.add(label);
@@ -187,12 +206,12 @@ function legend(manifest, layers, mode, base) {
       const percent = count / (Number(manifest.nx) * Number(manifest.nz)) * 100;
       return `<tr><td><span class="airspace-swatch" style="background:${palette[cls].color}"></span>${palette[cls].label}</td><td>${area.toFixed(2)}</td><td>${percent.toFixed(1)}%</td></tr>`;
     }).join('');
-    return `<section><h4>${Number(layer.alt_m)} m 層${Number.isFinite(layer.buffer_m) ? ` ／ 仮定落下距離 ${layer.buffer_m.toFixed(1)} m` : ''}</h4><table><thead><tr><th>分類</th><th>km²</th><th>割合</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    return `<section><h4>${Number(layer.alt_m)} m layer${Number.isFinite(layer.buffer_m) ? ` / assumed fall distance ${layer.buffer_m.toFixed(1)} m` : ''}</h4><table><thead><tr><th>Class</th><th>km²</th><th>Share</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }).join('');
   const description = mode === 'conditional'
-    ? '市街地も候補に含め、建物実体と規制区域を分けて表示。黄色は設計上の 30 m 余裕や施設の概略位置の追加確認であり、法定の禁止判定ではありません。'
-    : '地上管理を仮定した比較です。風の比較は速度 15 m/s の仮定式による落下範囲検査で、運航可否の判定ではありません。';
-  return `<div class="airspace-legend"><h3>${Number(manifest.cell_m)} m 空域候補メッシュ</h3><p class="airspace-warning">空間上の候補です。飛行許可取得済みの区域ではありません。</p><p>${description}</p>${sections}<p>セルをクリックすると分類の理由を表示します。</p><p>高度は平坦な地表を仮定。地形による対地高度（AGL）の変化・羽田の制限表面は未反映。</p><p>未確認：第三者の存在、個別の許可・承認、日没・夜間条件、風雨と機体限界、群衆・イベント、臨時規制。DIDだけでカテゴリーⅢが確定するわけではありません。</p><p>黄色の破線円は概略位置。赤い境界は公式配信データですが、境界誤差や最新の告示との照合が残ります。</p><p><a href="${base}README.md" target="_blank" rel="noopener">算出条件・出典</a> ／ <a href="${base}manifest.json" target="_blank" rel="noopener">メッシュ定義</a></p></div>`;
+    ? 'Urban candidates are included. Buildings and reference restricted zones are separate. Yellow requests review of a 30 m model margin or approximate facility location; it is not a legal prohibition.'
+    : 'Ground-control scenario comparison. Wind screening assumes 15 m/s speed in a fall-distance model; it does not determine operational availability.';
+  return `<div class="airspace-legend"><h3>${Number(manifest.cell_m)} m candidate airspace mesh</h3><p class="airspace-warning">Spatial candidates, not approved flight areas.</p><p>${description}</p>${sections}<p>Click a cell to inspect its classification reasons.</p><p>Heights assume flat ground. Terrain-dependent AGL and Haneda airport surfaces are not modeled.</p><p>Unverified: third parties, permissions, day/night conditions, weather and aircraft limits, crowds/events, and temporary restrictions. DID alone does not determine Category III.</p><p>Dashed yellow circles are approximate. Red boundaries are official reference data; verify accuracy and current gazette notices.</p><p><a href="${base}README.md" target="_blank" rel="noopener">Method and sources</a> ／ <a href="${base}manifest.json" target="_blank" rel="noopener">Mesh definition</a></p></div>`;
 }
 
 /** Scenario sheets are loaded on demand; one mesh per altitude. */
@@ -203,11 +222,11 @@ export async function loadAirspace({ scene, base = './airspace/', night = false 
   if (!response.ok) throw new Error(`Could not load airspace manifest (${response.status})`);
   const manifest = await response.json();
   checkManifest(manifest);
-  const modes = manifest.modes || [{ id: 'conservative', label: '地上管理の仮定比較', layers: manifest.layers, wind_scenarios: manifest.wind_scenarios }];
+  const modes = manifest.modes || [{ id: 'conservative', label: 'Ground-control assumptions', layers: manifest.layers, wind_scenarios: manifest.wind_scenarios }];
   const scenarioList = mode => {
     const m = modes.find(m => m.id === mode);
     if (!m) throw new RangeError(`Unknown airspace mode: ${mode}`);
-    return [{ id: 'static', label: '高度 1:1 の仮定', layers: m.layers }, ...(m.wind_scenarios || [])];
+    return [{ id: 'static', label: 'Height 1:1 assumption', layers: m.layers }, ...(m.wind_scenarios || [])];
   };
   const group = new THREE.Group();
   group.name = 'airspace';

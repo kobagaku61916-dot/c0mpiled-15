@@ -1,22 +1,22 @@
-// 便 → 時刻 t の位置（gakuさん）
-// 物理ゲートとビューアは必ずこの関数を使う。座標は渋谷駅原点のメートル（x = 東、z = 北、y = 高度）。
+// Trip -> position at time t (gaku).
+// Shared by physics and viewer. Metres from the Shibuya origin: x east, z north, y model height.
 //
-// positionAt(network, trip, t) -> { x, y, z } | null（その時刻に飛んでいなければ null）
-// 駅間は直線、駅では垂直に昇降する。
+// positionAt(network, trip, t) -> { x, y, z } or null outside the trip's active interval.
+// Legacy line trips travel between waypoints and climb/descend vertically at stations.
 //
-// ダイヤの読み方（手書きの network.json と同じ）:
-//   arr = 屋上に着地した時刻
-//   dep = 巡航高度に達して水平移動を始める時刻（その直前に VERTICAL_SPEED_MPS で上昇する）
-//   駅間 = 水平移動 → 次の停車点に着いたらすぐ降下 → 屋上で arr を待つ（空中では待たない）
-// 突風は「区間ごとの巡航速度の ±speed_var のぶれ」。seed・便 ID・区間番号だけで決まるので、
-// どの順番で何度呼んでも同じ結果になる。ダイヤより遅くはならず、速い機体は早く着地して屋上で待つ。
-// つまり arr は「遅くともこの時刻には屋上にいる」時刻で、空中待機（ホバリング）は 0 秒。
+// Legacy schedule interpretation:
+// arr: scheduled rooftop arrival time.
+// dep: time at cruise height when horizontal travel starts; ascent immediately precedes it.
+// Between stops: travel, descend immediately at the next stop, then wait on its roof for arr.
+// Legacy gust variation changes per-leg speed by +/- speed_var; seed, trip ID and leg fix the result.
+// Calls are deterministic; aircraft do not fall behind schedule and early arrivals wait on the roof.
+// Thus arr is a latest rooftop-arrival time; the legacy model avoids airborne waiting.
 
-export const VERTICAL_SPEED_MPS = 5; // 昇降の速さ。SPEC には無く、手書きダイヤからの逆算
-export const ROOF_DWELL_S = 20; // 屋上での停車時間。同上（ダイヤを作る側が使う）
-const DEFAULTS = { seed: 42, speed_var: 0.3, cruise_speed_mps: 15 }; // network.json に無いときの値
+export const VERTICAL_SPEED_MPS = 5; // Assumed vertical speed, inferred from the original hand-authored schedule; not aircraft validation.
+export const ROOF_DWELL_S = 20; // Assumed rooftop dwell time used by legacy scheduling.
+const DEFAULTS = { seed: 42, speed_var: 0.3, cruise_speed_mps: 15 }; // Fallback values when network.json omits them.
 
-// 文字列 → [0, 1) の決定的なハッシュ（FNV-1a + 仕上げの攪拌）
+// Deterministic string hash in [0, 1): FNV-1a plus final mixing.
 function hash01(str) {
   let h = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
@@ -31,7 +31,7 @@ function hash01(str) {
   return (h >>> 0) / 4294967296;
 }
 
-// 区間 leg の実際の巡航速度（m/s）
+// Legacy actual cruise speed for leg i, in m/s.
 export function gustSpeed(network, trip, leg) {
   const seed = network.chaos?.seed ?? DEFAULTS.seed;
   const speedVar = network.chaos?.gust?.speed_var ?? DEFAULTS.speed_var;
@@ -39,8 +39,8 @@ export function gustSpeed(network, trip, leg) {
   return cruise * (1 + (hash01(`${seed}|${trip.id}|${leg}`) * 2 - 1) * speedVar);
 }
 
-// 停車点 = 経路の頂点のうち駅に最も近いもの（前から順に割り当てる。残りは通過点）
-// stopIndices(track, [[x, z], ...]) -> 頂点の番号の配列。経路の頂点が足りなければ null
+// Match each station to a successive nearest track vertex; other vertices are pass-through points.
+// stopIndices(track, [[x, z], ...]) returns indices, or null if there are too few track points.
 export function stopIndices(track, positions) {
   const out = [];
   let from = 0;
@@ -87,9 +87,9 @@ function buildPlan(network, trip) {
     }
     const length = cum[cum.length - 1];
     const descendAt = Math.max(a.dep, b.arr - Math.max(0, alt - b.roof) / VERTICAL_SPEED_MPS);
-    const window = descendAt - a.dep; // 水平移動に使える時間
+    const window = descendAt - a.dep; // Available horizontal-travel time.
     const planned = window > 0 ? length / window : Infinity;
-    const speed = Math.max(gustSpeed(network, trip, i), planned); // ダイヤより遅くはしない
+    const speed = Math.max(gustSpeed(network, trip, i), planned); // Do not travel slower than the planned speed.
     const cruiseEnd = Number.isFinite(speed) && speed > 0 ? Math.min(descendAt, a.dep + length / speed) : a.dep;
     legs.push({ verts, cum, length, speed, cruiseEnd, descendAt });
   }
@@ -104,8 +104,8 @@ function planFor(network, trip) {
   return plan;
 }
 
-// OD モードの便（trip.path = [[x, y, z, 時刻], ...]）: 点と点のあいだを等速でまっすぐ動く。時間帯の外は null
-// 時刻は絶対時刻でも、出現からの秒でもよい（path に書いてある時刻と同じ物差しで t を渡す）
+// OD trip.path = [[x, y, z, time], ...]: piecewise constant-speed motion; null outside its interval.
+// Pass t in the same time reference used by path, whether absolute or relative.
 export function pathPosition(path, t) {
   const n = path.length;
   if (!n || !(t >= path[0][3] && t <= path[n - 1][3])) return null;
@@ -121,7 +121,7 @@ export function pathPosition(path, t) {
   return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u };
 }
 
-// 便が存在する時間帯 { start, end }。経路やダイヤが読めなければ null
+// Active interval { start, end }, or null if the path/schedule cannot be read.
 export function tripSpan(network, trip) {
   if (Array.isArray(trip.path)) return trip.path.length ? { start: trip.path[0][3], end: trip.path.at(-1)[3] } : null;
   const plan = planFor(network, trip);
@@ -129,7 +129,7 @@ export function tripSpan(network, trip) {
 }
 
 export function positionAt(network, trip, t) {
-  if (Array.isArray(trip.path)) return pathPosition(trip.path, t); // OD モード: 路線ではなく、便ごとの経路を飛ぶ
+  if (Array.isArray(trip.path)) return pathPosition(trip.path, t); // OD mode follows the individual trip path instead of a legacy line.
   const plan = planFor(network, trip);
   if (!plan || !(t >= plan.start && t <= plan.end)) return null;
   const { alt, points, legs } = plan;
@@ -137,14 +137,14 @@ export function positionAt(network, trip, t) {
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
     const leg = legs[i];
-    // 停車中（屋上で待ち、dep に巡航高度へ届くように上昇する）
+    // Wait on the rooftop, then climb to reach cruise height at dep.
     if (t <= p.dep || !leg) {
       const y = leg ? Math.max(p.roof, Math.min(alt, alt - (p.dep - t) * VERTICAL_SPEED_MPS)) : p.roof;
       return { x: p.x, y, z: p.z };
     }
     const next = points[i + 1];
     if (t > next.arr) continue;
-    // 水平移動
+    // Horizontal travel.
     if (t < leg.cruiseEnd) {
       const s = (t - p.dep) * leg.speed;
       let k = 1;
@@ -155,7 +155,7 @@ export function positionAt(network, trip, t) {
       const b = leg.verts[k];
       return { x: a[0] + (b[0] - a[0]) * u, y: alt, z: a[2] + (b[2] - a[2]) * u };
     }
-    // 次の停車点に着いたらすぐ降下し、屋上で arr を待つ
+    // Descend immediately after horizontal arrival, then wait on the rooftop until arr.
     return { x: next.x, y: Math.max(next.roof, alt - (t - leg.cruiseEnd) * VERTICAL_SPEED_MPS), z: next.z };
   }
   return null;

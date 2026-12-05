@@ -6,3 +6,5 @@ factory/logs/run-*/
 factory/logs/timeline.log
 dist/
 app/dist/
+__pycache__/
+*.pyc

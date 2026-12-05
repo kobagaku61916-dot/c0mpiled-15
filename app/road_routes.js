@@ -4,7 +4,17 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 const COLORS = { 60: '#48d6ed', 100: '#ffcb55', 140: '#b798ff', change: '#ff82be' };
 const vector = p => new THREE.Vector3(p[0], p[1], -p[2]);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const meters = value => Number.isFinite(value) ? `${value.toFixed(1)} m` : '未取得';
+const meters = value => Number.isFinite(value) ? `${value.toFixed(1)} m` : 'unavailable';
+
+// Display labels use stable source codes; original names and provenance stay unchanged.
+export function portDisplayName(port) {
+  if (!port) return '';
+  const places = { SBY: 'Shibuya', OMS: 'Omotesando', SJK: 'Shinjuku-sanchome', EBS: 'Ebisu', NKM: 'Nakameguro', DKY: 'Daikanyama', MJN: 'Meiji-jingumae', AYM: 'Aoyama-itchome', SDG: 'Sendagaya' };
+  const uses = { 401: 'Office', 402: 'Commercial', 403: 'Accommodation', 411: 'Residential', 412: 'Apartment', 413: 'Mixed residential/retail', 415: 'Residential/workshop', 421: 'Government', 422: 'Education/welfare', 431: 'Transport/storage' };
+  const place = places[port.nearest_spec_station];
+  const use = uses[port.site_building?.usage_code] || 'Building';
+  return place ? `${place} area · ${use} candidate` : `Candidate ${port.id}`;
+}
 
 function routeMesh(points) {
   const pieces = [];
@@ -56,7 +66,7 @@ function legend(data, ports, base) {
   const stationSuccesses = stationRequests.filter(route => route.status === 'success').length;
   const demonstrations = data.routes.filter(route => route.kind === 'demonstration' && route.status === 'success').length;
   const demand = data.routes.filter(route => route.kind === 'demand_port_pair');
-  return `<h3>車道上の 3D 経路</h3><p><b>候補ポート ${ports.length} 地点</b> ／ 車道接続点間 ${demand.filter(r => r.status === 'success').length} / ${demand.length} 件成功</p><p>指定駅間 ${stationSuccesses} / ${stationRequests.length} 件成功・任意道路内点の実演 ${demonstrations} 件</p><p class="road-note">候補ポートと幾何学的な経路です。施設への導入合意・運航許可・安全性は未確認。</p><div class="road-colors">${[60, 100, 140].map(alt => `<span style="color:${COLORS[alt]}">■ ${alt} m</span>`).join(' ')} <span style="color:${COLORS.change}">■ 上昇・下降</span></div><p>水色点＝建物内の仮ポート候補、橙リング＝車道上空の接続点。両者を結ぶ経路は未検証・未描画。屋上利用適性や離着陸許可は未確認です。</p><p>白球＝個別経路の始点、赤球＝終点。緑線＝車道外形。細線は一括表示、個別の半径 1.5 m の太線は表示用で安全帯ではありません。</p><p>方向別の要求です。逆方向の検証・全便の同時運航・ダイヤ競合は含みません。</p><details><summary>データと未確認条件</summary><p>車道がない表示には LOD2 道路データの未収録・範囲外も含みます。</p><p>未確認：地形・対地高度、第三者・車両、許可・規制の網羅、機体性能、天候。ポートから道路への離着陸接続は別途設計が必要です。</p><p><a href="${base}road-routes.json" target="_blank" rel="noopener">探索結果 JSON</a> ／ <a href="${base}README.md" target="_blank" rel="noopener">算出条件・出典</a></p></details>`;
+  return `<h3>Road-overhead 3D routes</h3><p><b>Candidate ports ${ports.length} sites</b> / road attachments: ${demand.filter(r => r.status === 'success').length} / ${demand.length} successful</p><p>Station requests: ${stationSuccesses} / ${stationRequests.length} successful; arbitrary-road demonstrations: ${demonstrations} cases</p><p class="road-note">Candidate ports and geometric routes only. Site agreements, operating permission, and safety remain unverified.</p><div class="road-colors">${[60, 100, 140].map(alt => `<span style="color:${COLORS[alt]}">■ ${alt} m</span>`).join(' ')} <span style="color:${COLORS.change}">■ Climb / descent</span></div><p>Cyan: provisional building site. Orange ring: road-overhead attachment. The connection is unverified and not drawn; rooftop suitability and landing permission are unverified.</p><p>White: route start. Red: end. Green: road outline. Thin lines show batches; a selected route uses a 1.5 m display radius, not a safety corridor.</p><p>Directional requests; reverse-direction validation, simultaneous operation, and timetable conflicts are not covered here.</p><details><summary>Data and unchecked conditions</summary><p>Missing road geometry can mean missing LOD2 coverage or locations outside the source extent.</p><p>Unverified: terrain/AGL, third parties/vehicles, regulatory coverage, aircraft performance, and weather. Site-to-road access needs separate design.</p><p><a href="${base}road-routes.json" target="_blank" rel="noopener">Route results JSON</a> / <a href="${base}README.md" target="_blank" rel="noopener">Method and sources</a></p></details>`;
 }
 
 function routeLines(routes) {
@@ -185,16 +195,16 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
   let selectedPortLabel = null;
   const portById = new Map(ports.map(port => [port.id, port]));
   const routeLabel = route => {
-    const from = portById.get(route.from_port)?.name || route.from_port || route.from_station || '';
-    const to = portById.get(route.to_port)?.name || route.to_port || route.to_station || '';
-    return `${route.status === 'success' ? '成功' : '失敗'} ${route.id} ${from} → ${to}`;
+    const from = portDisplayName(portById.get(route.from_port)) || route.from_port || route.from_station || '';
+    const to = portDisplayName(portById.get(route.to_port)) || route.to_port || route.to_station || '';
+    return `${route.status === 'success' ? 'OK' : 'failed'} ${route.id} ${from} → ${to}`;
   };
   function setSelection(next) {
     selection = { ...selection, ...next, limit: Math.min(200, Math.max(1, Number(next.limit ?? selection.limit) || 50)) };
     const query = String(selection.search || '').trim().toLowerCase();
     matches = activeRoutes.filter(route =>
       (selection.portId === 'all' || route.from_port === selection.portId || route.to_port === selection.portId)
-      && (!query || routeLabel(route).toLowerCase().includes(query)));
+      && (!query || [routeLabel(route), portById.get(route.from_port)?.name, portById.get(route.to_port)?.name].join(' ').toLowerCase().includes(query)));
     const selected = selection.routeId === 'all' ? null : matches.find(route => route.id === selection.routeId);
     const successful = (selection.routeId === 'all' ? matches : selected ? [selected] : []).filter(route => route.status === 'success');
     shown = successful.length <= selection.limit ? successful : Array.from({ length: selection.limit }, (_, i) => successful[Math.floor(i * successful.length / selection.limit)]);
@@ -216,7 +226,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     }
     const selectedPort = portById.get(selection.portId);
     if (selectedPort) {
-      selectedPortLabel = portLabel(`${selectedPort.id} ${selectedPort.name || ''}`, portPosition(selectedPort));
+      selectedPortLabel = portLabel(`${selectedPort.id} ${portDisplayName(selectedPort)}`, portPosition(selectedPort));
       if (selectedPortLabel) { selectedPortLabel.visible = portGroup.visible; group.add(selectedPortLabel); }
     }
   }
@@ -227,7 +237,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
     } else if (mode === 'ramp60' || mode === 'ramp140') {
       if (!rampData) {
         const response = await fetch(`${root}road-route-ramps.json`);
-        if (!response.ok) throw new Error(`斜め昇降候補を読み込めません (${response.status})`);
+        if (!response.ok) throw new Error(`Could not load ramp candidates (${response.status})`);
         rampData = await response.json();
         if (!Array.isArray(rampData.routes)) throw new Error('Invalid ramp route data');
       }
@@ -239,7 +249,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       if (![60, 100, 140].includes(altitude)) throw new Error(`Unsupported altitude: ${mode}`);
       if (!altitudeData) {
         const response = await fetch(`${root}road-route-altitudes.json`);
-        if (!response.ok) throw new Error(`高度別候補を読み込めません (${response.status})`);
+        if (!response.ok) throw new Error(`Could not load fixed-height candidates (${response.status})`);
         altitudeData = await response.json();
         if (!Array.isArray(altitudeData.routes)) throw new Error('Invalid altitude route data');
       }
@@ -261,13 +271,13 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
   return { group, data, ports, ready: true, routeLabel, setSelection, setAltitude,
     get legendHtml() {
       const altitudeNote = activeAltitude === 'primary'
-        ? `<p>主経路の ${flatPrimary} / ${successfulPrimary} 本は単一高度です。高度変更は現在、同一XYでの垂直移動です。</p>`
+        ? `<p>${flatPrimary} / ${successfulPrimary} primary routes stay at one height. Other primary routes change height vertically at fixed XY.</p>`
         : activeAltitude.startsWith('ramp')
-          ? `<p>車道に沿って最大10%の仮定勾配で上昇・下降する候補を表示中。元の道路上空の端点を維持し、線分ごとの建物・道路・公式区域条件を検査。屋上からの離着陸接続、旋回性能、同時運航は未検証です。</p>`
-          : `<p>${activeAltitude} mで連続して成立する定高度の代替候補を表示中。屋上からの離着陸接続、層間分離、同時運航は未検証です。</p>`;
+          ? `<p>Road-following ramps use an assumed maximum 10% grade and preserve road endpoints. Segments are checked against modeled buildings, roads, and reference zones. Rooftop access, turns, and simultaneous operation are unverified.</p>`
+          : `<p>Showing connected ${activeAltitude} m fixed-height alternatives. Rooftop access, layer separation, and simultaneous operation are unverified.</p>`;
       const smoothed = data.routes.some(route => route.validation?.smoothing === 'checked-line-of-sight-and-circular-fillets');
       const shapeNote = smoothed
-        ? '<p><b>直線化・角の丸めを適用済み</b>。仮定半径10 mが車道内に収まらない角は保持しています。実機の旋回性能は未検証です。</p>'
+        ? '<p><b>Straightened with corner fillets</b>. Corners remain where an assumed 10 m radius will not fit. Aircraft turning performance is unverified.</p>'
         : '';
       return legend(data, ports, root) + shapeNote + altitudeNote;
     },
@@ -276,7 +286,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       const route = matches.find(item => item.id === selection.routeId);
       if (route?.kind !== 'sloped_altitude_alternative' || route.status !== 'success') return '';
       const transitions = Number(route.profile?.inbound_ramp_length_m > 0) + Number(route.profile?.outbound_ramp_length_m > 0);
-      return `<p>道路沿いの斜め昇降 ${transitions} 区間 ／ 最大勾配 ${(100 * route.max_gradient).toFixed(1)}% ／ 巡航 ${meters(route.profile?.cruise_distance_m)}</p>`;
+      return `<p>Road-following ramps: ${transitions} / maximum grade ${(100 * route.max_gradient).toFixed(1)}% / cruise distance ${meters(route.profile?.cruise_distance_m)}</p>`;
     },
     get selection() { return { ...selection }; },
     get visibleRouteIds() { return shown.map(route => route.id); },
@@ -286,7 +296,7 @@ export async function loadRoadRoutes({ scene, base = './airspace/' }) {
       const port = portById.get(selection.portId);
       const access = selected?.endpoint_access;
       const failed = matches.filter(route => route.status !== 'success').length;
-      return `<p><b>表示 ${shown.length} 本</b> ／ 対象 ${matches.length} 要求（失敗 ${failed} 件）${selection.routeId === 'all' ? ` ／ 上限 ${selection.limit} 本` : ''}</p>${port ? `<p>選択ポート：<b>${escape(port.name || port.id)}</b>（${escape(port.id)}）</p><p>車道接続点までの水平距離 ${meters(port.connector_distance_m)} ／ 需要スコア ${Number.isFinite(port.demand_score) ? port.demand_score.toFixed(2) : '未取得'}（実需要ではなく代替指標）<br>建物候補の設置・屋上適性・接続経路は未確認。</p>` : ''}${selected ? `<article class="road-result"><b>${escape(routeLabel(selected))}</b><div>${selected.status === 'success' ? `長さ ${meters(selected.length_m)} ／ 高度変更 ${Number(selected.altitude_changes) || 0} 回` : escape(selected.failure_reason || '経路なし')}</div><div>道路への距離：始点 ${meters(access?.from?.distance_m)} ／ 終点 ${meters(access?.to?.distance_m)}</div><small>道路までの接続は未検証・未描画${selected.kind === 'demonstration' ? '。合成端点の実演で、駅間経路ではありません。' : ''}</small></article>` : '<p>個別経路を選ぶと太線・端点・失敗理由を表示します。</p>'}`;
+      return `<p><b>Showing ${shown.length} routes</b> / ${matches.length} requests (${failed} failed)${selection.routeId === 'all' ? ` / limit ${selection.limit}` : ''}</p>${port ? `<p>Selected port: <b>${escape(portDisplayName(port))}</b> (${escape(port.id)})</p><p>Horizontal distance to road attachment: ${meters(port.connector_distance_m)} / demand-proxy score ${Number.isFinite(port.demand_score) ? port.demand_score.toFixed(2) : 'unavailable'} (proxy, not measured demand)<br>Site agreement, roof suitability, and access remain unverified.</p>` : ''}${selected ? `<article class="road-result"><b>${escape(routeLabel(selected))}</b><div>${selected.status === 'success' ? `Length ${meters(selected.length_m)} / height changes ${Number(selected.altitude_changes) || 0}` : escape(selected.failure_reason || 'No route')}</div><div>Distance to road: start ${meters(access?.from?.distance_m)} / end ${meters(access?.to?.distance_m)}</div><small>Road access is unverified and not drawn${selected.kind === 'demonstration' ? '. Synthetic endpoints for demonstration, not a station-to-station route.' : ''}</small></article>` : '<p>Select one route for its highlighted path, endpoints, or failure reason.</p>'}`;
     },
     setOutline(visible) { if (outline) outline.visible = visible; },
     setPorts(visible) { portGroup.visible = visible; if (selectedPortLabel) selectedPortLabel.visible = visible; },

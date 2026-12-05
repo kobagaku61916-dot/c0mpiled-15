@@ -1,11 +1,11 @@
-// PLATEAU（国交省 3D 都市モデル）の建物レイヤー（てった）
-// app/public/plateau_buildings.json（app/scripts/plateau_to_json.py で作る）を読み、外形を高さまで押し出して
-// 600m 角のタイルごとに1つの BufferGeometry にまとめる（3.6 万棟を 1 棟 1 メッシュにはしない）。
-// 経路とビルの干渉チェック（ビューア専用の診断。物理ゲートの代わりではない）もここ。
-// 座標は渋谷駅原点のメートル（x = 東、z = 北）。Three.js では (x, y, -z)。
+// PLATEAU building layer (MLIT 3D city model; tetta).
+// Load app/public/plateau_buildings.json from plateau_to_json.py and extrude footprints to model height.
+// Merge buildings into one BufferGeometry per 600 m tile instead of one mesh per building.
+// Also supplies viewer-only route/building diagnostics, not a replacement for the physics gate.
+// Coordinates: metres from Shibuya; x east, z north. Three.js uses (x,y,-z).
 import * as THREE from 'three';
 
-// ---------- 読み込み（進捗つき） ----------
+// ---------- Loading with progress ----------
 export async function fetchPlateau(url, onProgress) {
   let r;
   try {
@@ -13,7 +13,7 @@ export async function fetchPlateau(url, onProgress) {
   } catch {
     return null;
   }
-  // Vite の dev サーバーは無いファイルに index.html を返すことがあるので、中身でも確かめる
+  // Vite can return index.html for a missing asset; also inspect the content.
   if (!r.ok || /text\/html/.test(r.headers.get('content-type') ?? '')) return null;
   const total = Number(r.headers.get('content-length')) || 0;
   let text;
@@ -43,7 +43,7 @@ export async function fetchPlateau(url, onProgress) {
   }
 }
 
-// ---------- 色 ----------
+// ---------- Colors ----------
 const FACADE = ['#d3cfc6', '#cdc6b8', '#d8d6d0', '#e2dfd8', '#c4c1ba', '#d6ccba', '#bfb9ae', '#cfc9c0', '#b9a993'];
 const GLASS = ['#9eacb8', '#a9b3ba', '#8f9daa', '#b4bcc0', '#98a4ab'];
 const ROOF = ['#9a9a95', '#8d8f8d', '#a6a59f', '#80858a', '#979288', '#8a8e88', '#b0aea6'];
@@ -62,7 +62,7 @@ function pick(list, i, salt, jitter = 0.05) {
   return [tmpC.r * k, tmpC.g * k, tmpC.b * k];
 }
 
-// ---------- 押し出しとマージ ----------
+// ---------- Extrusion and merging ----------
 const TILE = 600;
 
 /**
@@ -70,8 +70,8 @@ const TILE = 600;
  */
 export async function buildPlateau(doc, { night = false, onProgress } = {}) {
   const B = doc.b;
-  const lod2 = new Set(doc.lod2 ?? []); // LOD2（屋根・壁の形）がある建物は押し出しの箱を描かない（干渉チェックには使う）
-  // 1) 下ごしらえ: 向きをそろえ、タイルに振り分ける
+  const lod2 = new Set(doc.lod2 ?? []); // Skip extruded boxes for buildings with LOD2 surfaces, but keep them for diagnostics.
+  // 1) Normalize winding and assign buildings to tiles.
   const tiles = new Map();
   const meta = new Array(B.length); // { tile, wallStart, wallCount(v), roofStart, roofCount(v), minx.. }
   const polys = new Array(B.length);
@@ -89,7 +89,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
     }
     for (let k = 0; k < n; k++) { const j = (k + 1) % n; area += xs[k] * zs[j] - xs[j] * zs[k]; }
     if (Math.abs(area) < 1) continue;
-    if (area < 0) { xs.reverse(); zs.reverse(); } // 反時計回り（北を上に見て）にそろえる
+    if (area < 0) { xs.reverse(); zs.reverse(); } // Counterclockwise viewed with north up.
     cx /= n; cz /= n;
     const key = `${Math.floor(cx / TILE)},${Math.floor(cz / TILE)}`;
     if (!lod2.has(i)) {
@@ -99,7 +99,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
     polys[i] = { h: a[0], xs, zs, n, minx, maxx, minz, maxz, cx, cz };
   }
 
-  // 2) タイルごとに頂点を詰める（壁は辺ごとに4頂点、屋根は輪の頂点 + earcut の三角形）
+  // 2) Pack tile vertices: four per wall edge; roof-ring vertices plus earcut triangles.
   const group = new THREE.Group();
   group.name = 'plateau';
   const material = makeBuildingMaterial(night);
@@ -107,7 +107,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
   let done = 0, lastYield = performance.now();
   const contour = [];
   for (const [key, t] of tiles) {
-    // 屋根の三角形化を先にして、配列サイズを確定させる
+    // Triangulate roofs first to determine array sizes.
     const roofTris = [];
     let nWallV = 0, nRoofV = 0, nIdx = 0;
     for (const i of t.ids) {
@@ -123,7 +123,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
     const pos = new Float32Array(nV * 3);
     const nor = new Int8Array(nV * 3);
     const col = new Uint8Array(nV * 3);
-    const fu = new Float32Array(nV); // 壁: 外周に沿った距離(m)。屋根: -1
+    const fu = new Float32Array(nV); // Walls: distance along perimeter (m). Roofs: -1.
     const idx = new Uint32Array(nIdx);
     let v = 0, ii = 0;
     t.ranges = new Map();
@@ -139,7 +139,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
         const j = (k + 1) % p.n;
         const ax = p.xs[k], az = p.zs[k], bx = p.xs[j], bz = p.zs[j];
         const len = Math.hypot(bx - ax, bz - az) || 1;
-        // 反時計回りの輪の外向き法線（仕様座標 (dz, -dx)）→ Three.js (nx, 0, -nz)
+        // Outward normal for a counterclockwise ring: model (dz,-dx) to Three.js (nx,0,-nz).
         const nx = (bz - az) / len, nz = -(bx - ax) / len;
         const quad = [[ax, 0, az, along], [bx, 0, bz, along + len], [bx, p.h, bz, along + len], [ax, p.h, az, along]];
         for (const [x, y, z, u] of quad) {
@@ -150,7 +150,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
           v++;
         }
         const q = v - 4;
-        // 外から見て反時計回り（Three.js の表面）
+        // Counterclockwise viewed from outside, matching Three.js front faces.
         idx[ii++] = q; idx[ii++] = q + 1; idx[ii++] = q + 2;
         idx[ii++] = q; idx[ii++] = q + 2; idx[ii++] = q + 3;
         along += len;
@@ -164,7 +164,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
         v++;
       }
       for (const [a, b, c] of roofTris[m]) {
-        // 仕様座標 (x, z) で反時計回りなら Three.js でも +y 向きの面になる。逆なら入れ替える
+        // A counterclockwise model x/z ring faces +y in Three.js; reverse otherwise.
         const cr = (p.xs[b] - p.xs[a]) * (p.zs[c] - p.zs[a]) - (p.zs[b] - p.zs[a]) * (p.xs[c] - p.xs[a]);
         idx[ii++] = r0 + a;
         if (cr >= 0) { idx[ii++] = r0 + b; idx[ii++] = r0 + c; } else { idx[ii++] = r0 + c; idx[ii++] = r0 + b; }
@@ -194,7 +194,7 @@ export async function buildPlateau(doc, { night = false, onProgress } = {}) {
     }
   }
 
-  // 3) 干渉チェック用の粗い格子（50m）
+  // 3) Coarse 50 m spatial grid for interference checks.
   const CELL = 50;
   const grid = new Map();
   polys.forEach((p, i) => {
@@ -245,8 +245,8 @@ function pointInPoly(x, z, xs, zs) {
   return inside;
 }
 
-// ---------- 経路 × ビルの干渉チェック（ビューア専用の診断） ----------
-// 各路線の track を約 10m ごとにたどり、「ビルの高さ + 余裕高 > 巡航高度」のビルの外形内に入る点を拾う。駅から zone m 以内は対象外。
+// ---------- Route/building checks: viewer-only diagnostics ----------
+// Sample tracks about every 10 m for footprints with height + margin above cruise altitude; skip within station zone.
 export function checkConflicts(network, plateau, { clearance = 30, zone = 150, step = 10 } = {}) {
   const out = [];
   const seen = new Set();
@@ -279,7 +279,7 @@ export function checkConflicts(network, plateau, { clearance = 30, zone = 150, s
   return { conflicts: out, buildingIds: [...ids] };
 }
 
-// ---------- 材質: 頂点色 + 窓の帯 + 足元を少し暗く ----------
+// ---------- Material: vertex colors, window bands, darker building bases ----------
 export function makeBuildingMaterial(night = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.04 });
   m.onBeforeCompile = (sh) => {
@@ -293,22 +293,22 @@ export function makeBuildingMaterial(night = false) {
         '#include <color_fragment>',
         `#include <color_fragment>
         if (vFU >= 0.0) {
-          // 窓: 横 3.4m・縦 3.6m（階高）ごと。遠くで細かくなりすぎたら（fwidth が大きい）ぼかして平均色に寄せる
+          // Windows: 3.4 m horizontally, 3.6 m floor height. Blend toward mean color when fwidth becomes large.
           vec2 c = vec2(vFU / 3.4, (vWP.y - 1.2) / 3.6);
           vec2 f = fract(c);
           float w = step(0.16, f.x) * step(f.x, 0.84) * step(0.30, f.y) * step(f.y, 0.86);
           vec2 fw = fwidth(c);
           float aa = clamp(1.0 - 2.2 * max(fw.x, fw.y), 0.0, 1.0);
-          float ground = step(4.5, vWP.y); // 1階は窓の帯なし
+          float ground = step(4.5, vWP.y); // No window band on the ground floor.
           kuroWin = w * aa * ground;
           vec3 glass = vec3(0.30, 0.36, 0.42);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.62 + glass * 0.25, kuroWin);
           diffuseColor.rgb *= mix(1.0, 0.86, (1.0 - aa) * ground * 0.6);
           vec2 cell = floor(c);
           float lit = step(0.62, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453)) * w;
-          kuroLit = ground * mix(0.1, lit, aa); // 遠くでは点々にせず平均の明るさに
+          kuroLit = ground * mix(0.1, lit, aa); // Use mean brightness at a distance rather than speckled windows.
         }
-        // 足元ほど少し暗く（地面からの照り返しが少ない）
+        // Slightly darken the base to reduce apparent ground reflection.
         diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.0, 26.0, vWP.y));`,
       )
       .replace(
@@ -321,9 +321,9 @@ export function makeBuildingMaterial(night = false) {
   return m;
 }
 
-// ---------- LOD2（屋根・壁の形） ----------
-// app/public/lod2/manifest.json に並んだ glb（3次メッシュごと）を読む。各 glb は roof / wall / ground の3つの面。
-// 座標は Three.js そのまま（x = 東, y = 建物の足元からの高さ, -z = 北）。
+// ---------- LOD2 roof/wall geometry ----------
+// Load GLBs listed in app/public/lod2/manifest.json, each containing roof/wall/ground surfaces.
+// Native Three.js coordinates: x east, y height above building base, -z north.
 export async function loadLod2({ night = false, onProgress } = {}) {
   let man;
   try {
@@ -348,7 +348,7 @@ export async function loadLod2({ night = false, onProgress } = {}) {
         if (!o.isMesh) return;
         const name = o.material?.name ?? 'wall';
         o.material = mats[name] ?? mats.wall;
-        // 面の向きが建物ごとにそろっていないので、法線は面から作り直し、両面で描く
+        // Recompute normals and render both sides because source winding varies.
         o.geometry.deleteAttribute('normal');
         o.geometry.computeVertexNormals();
         o.castShadow = true;
@@ -366,8 +366,8 @@ export async function loadLod2({ night = false, onProgress } = {}) {
   return { group, buildings, tris: Math.round(tris), files: done, failed };
 }
 
-// .glb はそのまま読む。.gltf.json（バッファを data: URI で埋め込んだ glTF）は、data: URI を fetch させずに
-// 自前で base64 を解いて GLB に組み直してから parse する（公開ページでは data: URI の読み込みが止められることがある）
+// Read .glb directly. For .gltf.json with data-URI buffers, decode base64 and rebuild GLB before parsing.
+// This avoids data-URI fetches, which some hosted pages block.
 async function loadGltfFile(loader, url) {
   if (!url.endsWith('.json')) return loader.loadAsync(url);
   const json = await (await fetch(url)).json();

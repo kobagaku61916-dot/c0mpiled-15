@@ -47,10 +47,10 @@ class RoadPlannerTests(unittest.TestCase):
         self.assertEqual(wide['conclusion'], 'MICRO_GAPS_INSUFFICIENT')
 
     def test_requests_read_current_spec_without_generated_network(self):
-        text = 'heading\n```yaml kuro\nlayers: {local: 75}\nstations:\n  SBY: {name: 渋谷, pos: [-50, 10]}\n  EBS: {name: 恵比寿, pos: [825, -1197]}\nlines:\n  H: {layer: local, stations: [SBY, EBS]}\n```\n'
+        text = 'heading\n```yaml kuro\nlayers: {local: 75}\nstations:\n  SBY: {name: Shibuya, pos: [-50, 10]}\n  EBS: {name: Ebisu, pos: [825, -1197]}\nlines:\n  H: {layer: local, stations: [SBY, EBS]}\n```\n'
         stations, lines = parse_spec_requests(text)
         self.assertEqual(stations['SBY']['pos'], [-50, 10])
-        self.assertEqual(stations['SBY']['name'], '渋谷')
+        self.assertEqual(stations['SBY']['name'], 'Shibuya')
         self.assertEqual(lines[0]['altitude_m'], 75)
 
     def test_od_only_spec_has_no_legacy_station_requests(self):

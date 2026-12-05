@@ -12,7 +12,7 @@ try {
   await page.goto(`${base}/?airspace=1&cam=top&debug=1`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__kuroReady && document.querySelector('#airspace-legend table'), null, { timeout: 60000 });
   const legend = page.locator('#airspace-legend');
-  assert.match(await legend.innerText(), /空域候補メッシュ/);
+  assert.match(await legend.innerText(), /candidate airspace mesh/);
   assert.equal(await page.locator('#airspace-mode').inputValue(), 'conditional');
   assert.equal(await page.locator('#airspace-scenario-label').isVisible(), false);
   for (const altitude of ['60', '100', '140', 'all']) {
@@ -55,8 +55,8 @@ try {
     return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 };
   }, target);
   await page.mouse.click(screen.x, screen.y);
-  assert.match(await page.locator('#airspace-cell').innerText(), /許可・承認は未確認/);
-  assert.match(await page.locator('#airspace-cell').innerText(), /臨時/);
+  assert.match(await page.locator('#airspace-cell').innerText(), /permissions and approvals are unverified/);
+  assert.match(await page.locator('#airspace-cell').innerText(), /temporary-zone/);
   await page.click('#airspacebtn');
   assert.equal(await page.evaluate(() => window.__kuroDebug.scene.getObjectByName('airspace').visible), false);
   await page.click('#airspacebtn');

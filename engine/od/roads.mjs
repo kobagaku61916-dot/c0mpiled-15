@@ -1,24 +1,24 @@
-// てったさんの「車道上空の経路」を、OD モードの空路グラフに変換する（gakuさん）
-// 入力（app/public/airspace-expanded/）:
-//   road-routes.json      … ポート A → ポート B の経路が1本ずつ。points = [[x, 高度, z], ...]（渋谷駅が原点のメートル）
-//   road-ports.json       … 発着の候補地。route_attach_position が、経路につながる車道上空の点
-//   official-zones.geojson … 国土地理院の公式参考区域（多角形、緯度経度）
-// 変換:
-//   ・成功した経路の点を順につないで、有向グラフ（ノード = 経路の折れ点、エッジ = 連続する2点）にする。
-//     向きは経路のとおり。逆向きのエッジは足さない（同じ車道を逆向きに使う経路があれば、そのぶんだけ対面になる）。
-//   ・ポートの接続点を pad（スタート・ゴールの候補）にする。機体は車道上空の接続点に現れ、接続点で消える
-//     （建物から車道上空までの昇降は、元データでも未検証）。
-//   ・SPEC の no_fly とビル（余裕高つき）にかかるエッジは捨てる。元の経路は公式区域と PLATEAU の建物だけを見ているため。
+// Convert tetta's carriageway candidates into the OD airway graph (gaku).
+// Inputs in app/public/airspace-expanded/:
+// road-routes.json: port A->B candidates; points = [[x, model height, z], ...] in local metres.
+// road-ports.json: proposed sites; route_attach_position is the road-airspace attachment.
+// official-zones.geojson: GSI reference polygons in longitude/latitude.
+// Conversion:
+// Connect successive points of successful routes as directed graph edges.
+// Preserve input direction; do not add reverse edges. Shared opposite-direction input can still occur.
+// Mark attachment points as pads; modeled flights appear/disappear at these aerial points.
+// The source dataset does not validate building-to-road landing or ascent connectors.
+// Reject edges intersecting SPEC exclusions/buildings; source candidates use a different obstacle model.
 import { zoneShape, pointInPolygon, distToPolygonEdge } from '../nofly.mjs';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const keyOf = (p) => `${r2(p[0])},${r2(p[1])},${r2(p[2])}`;
 
-// 3層にするときの追加データ（どちらも無くてよい）:
-//   altitudes … road-route-altitudes.json。60m / 140m の層だけを飛ぶ経路（100m は主経路と同じなので読まない）
-//   ramps     … road-route-ramps.json。100m の接続点から勾配 10% 以下で 60m / 140m に上り下りする経路
-// エッジには layer（そのエッジが属する巡航の層。斜めの区間は、向かう先・出てきた元の層）を付ける。
-// planOD は便の向きで層を決め、その層のエッジを優先して経路を選ぶ。
+// Optional data for the three-level network:
+// altitudes: fixed 60/140 m candidates; skip 100 m because primary paths supply that layer.
+// ramps: transitions from attachments to 60/140 m under the assumed 10% maximum grade.
+// Assign each edge its cruise-layer label, including slopes leading to/from that layer.
+// planOD uses the trip direction to prefer a layer, without enforcing exclusive use.
 
 export function roadGraph(routesJson, portsJson, spec = null, { margin = 5, altitudes = null, ramps = null } = {}) {
   const clearance = spec?.safety?.building_clearance_m ?? 0;
@@ -76,7 +76,7 @@ export function roadGraph(routesJson, portsJson, spec = null, { margin = 5, alti
   return {
     kind: 'kuro-airway-graph',
     version: 1,
-    note: `車道上空の経路（road-routes.json）から変換。成功した経路 ${(routesJson.routes ?? []).filter((r) => r.status === 'success').length} 本・発着点 ${padNames.size}・SPEC の区域とビルにかかるエッジ ${dropped} 本を除外`,
+    note: `Converted road-routes.json: ${(routesJson.routes ?? []).filter((r) => r.status === 'success').length} successful candidates; ${padNames.size} attachments; ${dropped} edges excluded by SPEC zones/buildings`,
     dropped_edges: dropped,
     nodes,
     layers: [...new Set([...edges.values()].map((e) => e[2]))].sort((a, b) => a - b),
@@ -84,8 +84,8 @@ export function roadGraph(routesJson, portsJson, spec = null, { margin = 5, alti
   };
 }
 
-// 公式参考区域（GeoJSON、緯度経度）→ no_fly の多角形（渋谷駅が原点のメートル）
-// simplify_m より細かい頂点は間引く（検査を軽くするため。形は外側へは広げない）
+// Convert official longitude/latitude reference polygons to local-metre no_fly shapes.
+// Thin closely spaced vertices for faster checks; this is not a conservative outward buffer.
 export function officialZones(geojson, coord, { simplify = 2 } = {}) {
   const out = [];
   for (const f of geojson?.features ?? []) {
@@ -97,7 +97,7 @@ export function officialZones(geojson, coord, { simplify = 2 } = {}) {
         const last = pts.at(-1);
         if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) >= simplify) pts.push(p);
       }
-      if (pts.length > 3 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts.pop(); // 閉じる点は要らない
+      if (pts.length > 3 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts.pop(); // Do not repeat the closing vertex.
       if (pts.length < 3) return;
       const name = f.properties?.facility_name ?? f.properties?.original_name ?? `zone-${out.length + 1}`;
       out.push({ name: polys.length > 1 ? `${name} (${i + 1})` : name, zone_type: f.properties?.zone_type ?? null, polygon: pts });

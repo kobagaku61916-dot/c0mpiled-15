@@ -65,7 +65,7 @@ const FACILITY_INPUT = [
   z: Math.round((f.lat - LAT0) * KZ * 10) / 10,
   radius_m: 1000 + site_radius_m,
   geometry_status: 'UNVERIFIED_APPROXIMATE_CIRCLE',
-  note: '未検証の概略除外円。代表点・敷地概略半径 ' + site_radius_m + ' m は設計仮定。告示境界との一致や完全包含は保証しない。',
+  note: 'Unverified approximate exclusion circle. The representative point and assumed site radius of ' + site_radius_m + ' m are design assumptions. Alignment with, or full coverage of, the legal notice boundary is not guaranteed.',
 }));
 
 function pointInPolygon(x, z, coords) {
@@ -345,7 +345,7 @@ async function main() {
   }
   const wind_scenarios = [];
   for (const wind of [0, 5, 10]) {
-    const scenario = { id: `wind-${wind}`, wind_mps: wind, speed_mps: 15, label: `${wind} m/s（仮定）`, layers: [], stats: {} };
+    const scenario = { id: `wind-${wind}`, wind_mps: wind, speed_mps: 15, label: `${wind} m/s (assumed)`, layers: [], stats: {} };
     for (const alt of ALTS) {
       const buffer = fallDistance(alt, wind);
       const layer = makeLayer(alt, grid, luse, maxHeight, facilities, buffer);
@@ -360,12 +360,12 @@ async function main() {
     schema_version: 3,
     default_mode: 'conditional',
     modes: [
-      { id: 'conditional', label: '条件付き候補', classes: CONDITIONAL_CLASSES, layers: conditionalLayers, stats: conditionalStats, approximate_facilities: approximateFacilities },
-      { id: 'conservative', label: '保守的比較', classes: CLASSES, layers, stats: allStats, wind_scenarios, approximate_facilities: facilities },
+      { id: 'conditional', label: 'Conditional candidate', classes: CONDITIONAL_CLASSES, layers: conditionalLayers, stats: conditionalStats, approximate_facilities: approximateFacilities },
+      { id: 'conservative', label: 'Conservative comparison', classes: CLASSES, layers, stats: allStats, wind_scenarios, approximate_facilities: facilities },
     ],
     reason_bits: REASONS,
     reason_encoding: 'uint16-little-endian; row-major j*nx+i',
-    regulatory_coverage_note: '全セルで空港・緊急用務・臨時区域・告示境界との照合が未完了。公式地図データの有無によらず規制の網羅性を保証しない。',
+    regulatory_coverage_note: 'Airport restrictions, emergency-use airspace, temporary zones, and legal notice boundaries have not been checked for every cell. Regulatory coverage is not guaranteed, regardless of official map data availability.',
     official_zones_file: officialStatus === 'MISSING' ? null : 'official-zones.geojson',
     official_zones: {
       file: officialStatus === 'MISSING' ? null : 'official-zones.geojson', status: officialStatus,
@@ -373,22 +373,22 @@ async function main() {
       feature_count: officialZones.features.length, coverage_complete: false,
       facilities_with_geometry: [...coveredNames],
       properties: officialZones.features.map(f => f.properties),
-      note: '公式地図配信境界とのセル交差。source_dateは配信更新日で告示発効日ではない。例外手続・一時指定・網羅性・実運航時の最新性は別途確認が必要。臨時区域データ取得不能を区域なしと解釈しない。境界外は飛行許可を意味しない。',
+      note: 'Cell intersections with published official-map boundaries. source_date is the map update date, not the legal notice effective date. Exceptions, temporary designations, completeness, and currency at operation time require separate checks. Unavailable temporary-zone data does not mean no zones exist. Being outside a boundary does not grant flight permission.',
     },
     conditional_model: {
       footprint_clearance_m: 0, collision_if: 'alt_m <= building_height_m',
       aircraft_radius_m: null, navigation_error_m: null,
-      note: '機体包絡・位置誤差が未設定。点高度と建物実体の概略衝突検出のみで、非衝突でも安全ではなく実運航不可。水平30m＋高度差30m未満は法的禁止ではなく追加確認。',
+      note: 'Aircraft envelope and positioning error are not modeled. Only approximate point-altitude collisions with building volumes are detected; a noncollision result is not proof of safety or readiness for actual flight. Horizontal clearance under 30 m together with vertical clearance under 30 m requires further review, rather than indicating a legal prohibition.',
     },
     evaluation: 'SCREENING_ONLY_NOT_FLIGHT_AUTHORIZATION',
     wind_scenarios,
-    altitude_reference: '仮定の対地高度。DEM未取得のため地形起伏と建物基部標高を未補正。150m規制への適合を判定しない。',
-    wind_model: { formula: 's=(v+w)*sqrt(2*h/g)', gravity_mps2: 9.80665, status: '計算・仮定', source_url: 'https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009pzx-att/annex-1-uaslines-architecture-and-specifications-including-landing-sites-and-systems.pdf', limitations: 'メーカー保証モデルではない。空気抵抗・故障モード・逸脱・開傘・風向・乱流を含まない。風速は機体の運航可能風速を意味しない。' },
+    altitude_reference: 'Assumed altitude above ground. Terrain variation and building-base elevation are uncorrected because no DEM was obtained. This does not assess compliance with the 150 m rule.',
+    wind_model: { formula: 's=(v+w)*sqrt(2*h/g)', gravity_mps2: 9.80665, status: 'Calculated assumption', source_url: 'https://www.ipa.go.jp/digital/architecture/documents/nl10bi0000009pzx-att/annex-1-uaslines-architecture-and-specifications-including-landing-sites-and-systems.pdf', limitations: 'This is not a manufacturer-guaranteed model. It omits drag, failure modes, deviation, parachute deployment, wind direction, and turbulence. Wind speed does not represent the aircraft operating limit.' },
     cell_m, x0, z0, nx, nz, layers, classes: CLASSES, facilities, stats: allStats,
-    note: '飛行候補・モデル除外・要確認のメッシュ。全クラスで許認可・現地調査が必要。条件付きモードの市街地・公園候補も管理者調整と第三者評価を省略しない。',
+    note: 'Mesh of flight candidates, model exclusions, and review requirements. Every class requires approvals and site surveys. Urban and park candidates in conditional mode still require manager coordination and third-party assessment.',
     sources: [
       'PLATEAU 2025 13113 luse (Common_landUseType; ../plateau_out/luse_grid.json)',
-      `PLATEAU 建物高さ・外形 (${path.relative(appDir, buildingPath).replaceAll('\\', '/')})`,
+      `PLATEAU building heights and footprints (${path.relative(appDir, buildingPath).replaceAll('\\', '/')})`,
       'https://www.npa.go.jp/bureau/security/kogatamujinki/index.html',
       'https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.html',
       'https://www.keishicho.metro.tokyo.lg.jp/kurashi/heion/drone.files/Drones1000.pdf',
@@ -400,19 +400,19 @@ async function main() {
       'https://www.kensetsu.metro.tokyo.lg.jp/ja/park/kouenannai/qanda',
     ],
     caveats: [
-      'これは指定施設・建物・土地利用を重ねた概略スクリーニングであり、飛行許可・飛行可能区域の確定ではない。',
-      '条件付きモードでは用途だけで市街地を除外しない。正式指定区域は例外手続要確認、建物実体交差はモデル衝突、施設仮円と30m設計余裕不足は追加確認とする。全セルで機体包絡・地形・第三者・許認可・気象が未検証。',
-      '対象施設は代表点からの円で近似。敷地境界は未反映。正確な指定区域は最新の各告示図面・地理院地図で照合する。',
-      '施設円はセル全体との交差（接触含む）で概略除外。半径は1,000mと仮定の敷地半径の合計。施設一覧の網羅性は未検証。',
-      '保守的比較の施設仮円は既存7代表点。条件付きモードでは公式周辺区域が得られた施設の仮円を抑止する。どちらも指定施設の網羅性は保証せず、円外も飛行可能とは判定できない。',
-      '建物はPLATEAU外形と高さで判定。保守的比較では水平30m以内かつ alt-h<30m をモデル除外とする設計仮定。条件付きでは建物実体衝突と30m追加確認を分ける。法的禁止の確定ではない。地形・電線・樹木・建物データの欠落は未評価。',
-      '土地利用欠損0とCommon_landUseType 231（圧縮31、不明）は NO_DATA を維持。ただし施設・建物モデル除外を優先する。土地利用は既存25mラスタ入力でありセル全域の同一用途を保証しない。',
-      'CORRIDOR_CANDIDATE は204水面・216交通施設用地（運輸倉庫施設）の分類のみ。216は鉄道そのものを表すコードではない。立入管理、第三者・列車・船舶の不在は未確認。',
-      'BUFFER_SCREEN_CANDIDATE はセル全体をバッファ拡張した範囲に交差する全セルが候補帯であることを確認したもの。静的層はmax(高度,30m)、風層は仮定の落下式を使用。格子外や不明は不適格。立入管理の証明ではない。',
-      '保守的比較の公園・市街地は REVIEW_REQUIRED。条件付きモードでは用途による除外を行わないが、用途情報だけでカテゴリーや飛行許可の可否を断定しない。',
-      '羽田の制限表面は未反映。海抜高度で座標ごとに要照合。',
-      'DID、緊急用務空域、催し、時間帯別人流、機体・運航認証、離着陸点、管理者同意等は未反映。',
-      '雨・雷・日没・臨時禁止区域・実測気象は未接続。風シナリオは候補帯幅の感度比較であり実際の運休判定や減速指示ではない。',
+      'This is approximate screening of designated facilities, buildings, and land use; it does not grant flight permission or establish flyable areas.',
+      'Conditional mode does not exclude urban areas solely by land use. Official designated zones require exception checks; building-volume intersections are model collisions; approximate facility circles and insufficient 30 m design clearance require further review. Aircraft envelope, terrain, third parties, approvals, and weather remain unverified for every cell.',
+      'Facilities are approximated as circles around representative points; site boundaries are not modeled. Check exact designated areas against current legal notice drawings and GSI maps.',
+      'A cell is approximately excluded if any part touches a facility circle. Each radius combines 1,000 m with an assumed site radius. Completeness of the facility list is unverified.',
+      'Conservative comparison uses approximate circles for seven existing representative points. Conditional mode suppresses a circle when an official vicinity zone is available for that facility. Neither mode guarantees a complete designated-facility list, and cells outside circles are not confirmed flyable.',
+      'Buildings are screened with PLATEAU footprints and heights. In conservative comparison, horizontal distance within 30 m and alt-h < 30 m is a design-assumption model exclusion. Conditional mode separates building-volume collisions from 30 m further review. Neither establishes a legal prohibition. Terrain, power lines, trees, and missing building data are unassessed.',
+      'Missing land-use code 0 and Common_landUseType 231 (compressed to 31, unknown) remain NO_DATA, unless facility or building model exclusions take precedence. Land use comes from an existing 25 m raster and does not guarantee uniform use across a cell.',
+      'CORRIDOR_CANDIDATE uses only classifications 204 (water) and 216 (transport facility land / transport and warehouse facilities). Code 216 does not specifically denote railways. Access control and the absence of third parties, trains, and vessels are unverified.',
+      'BUFFER_SCREEN_CANDIDATE means every cell intersecting the tested full-cell buffer is in the candidate band. Static layers use max(altitude, 30 m); wind layers use an assumed fall-distance formula. Off-grid and unknown cells fail. This does not prove access control.',
+      'Parks and urban areas are REVIEW_REQUIRED in conservative comparison. Conditional mode does not exclude them by land use alone, but land-use data alone cannot establish flight category or permission.',
+      'Haneda restriction surfaces are not modeled; check altitude above sea level at each coordinate.',
+      'DID, emergency-use airspace, events, time-dependent pedestrian flows, aircraft and operator certification, takeoff and landing sites, and manager consent are not modeled.',
+      'Rain, lightning, sunset, temporary prohibited zones, and observed weather are not connected. Wind scenarios compare candidate-band width sensitivity; they are not actual service suspension decisions or speed instructions.',
     ],
     generated_by: 'node app/scripts/airspace_mesh.mjs',
   };

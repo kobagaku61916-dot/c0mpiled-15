@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 生成エージェント（優矢）: SPEC.md と直前の feedback.md を渡して engine/ を直させる
-# 使い方: factory/generate.sh <runDir> [<前の runDir>]
-# 標準出力の最後の数行が timeline.log に載る（何をなぜ変えたか）。
+# Generator agent (Yuya): use SPEC.md and previous feedback.md to repair engine/.
+# Usage: factory/generate.sh <runDir> [<previousRunDir>]
+# Final stdout lines describe changes and appear in timeline.log.
 #
-# 生成モード（環境変数 KURO_GEN）:
-#   claude   … claude -p で直す（既定。claude コマンドがあるとき）
-#   fallback … 決定的な修復（factory/repair.mjs で運転間隔を延ばす）。デモ録画はこちら
-# claude が無い・失敗・時間切れ・触ってはいけないファイルを変えた → fallback に切り替える。
+# Generation mode (KURO_GEN environment variable):
+# claude: repair via claude -p (default when the CLI is available).
+# fallback: deterministic repair using factory/repair.mjs; use this for reproducible recordings.
+# Unavailable/failed/timed-out Claude or forbidden edits trigger the fallback.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 RUN_DIR="$1"
@@ -16,12 +16,12 @@ TIMEOUT_S="${KURO_GEN_TIMEOUT:-180}"
 mkdir -p "$RUN_DIR"
 
 build() { node engine/build.mjs >"$RUN_DIR/build.log" 2>&1 || { cat "$RUN_DIR/build.log"; return 1; }; }
-# timeline に載せる英語の要約（build.mjs の出力は build.log に残す）
+# English timeline summary; keep build.mjs output in build.log.
 summary() {
   node --input-type=module -e 'import {readFileSync} from "node:fs";import {loadSpec} from "./engine/spec.mjs";const n=JSON.parse(readFileSync("app/public/network.json","utf8"));const d=new Set(n.trips.map(t=>t.drone)).size;const h=n.overrides?.headway_s;console.log(`generate built ${n.trips.length} trips · ${d} drones · headway ${h ? h+"s" : loadSpec().service.headway_s+"s (SPEC)"}`)'
 }
 
-# run-1（差し戻しなし）は作るだけ
+# The first run, without feedback, only builds.
 if [[ -z "$PREV_DIR" || ! -f "$PREV_DIR/feedback.md" ]]; then
   build || exit 1
   summary
@@ -35,28 +35,28 @@ fallback() {
 run_claude() {
   command -v claude >/dev/null || { echo "generate claude CLI not found → deterministic repair"; return 1; }
 
-  # 触ってはいけないファイルの控え（claude が変えたら戻す）
+  # Back up protected files and restore them if the agent changes them.
   local guard; guard="$(mktemp -d)"
   cp SPEC.md "$guard/"
   rsync -a --exclude logs factory/ "$guard/factory/"
   rsync -a tests/ "$guard/tests/"
 
   local prompt
-  prompt="あなたは KŪRO 工場の生成エージェント。物理・視覚ゲートが FAIL したので、ダイヤを直して次の run で PASS させる。
+  prompt="You are the KŪRO factory generator. A physics or visual gate failed. Repair the timetable for the next run.
 
-ルール:
-- 直してよいのは engine/overrides.json と engine/ のコードだけ。SPEC.md・factory/・tests/ は触らない。
-- 検査を緩めて通すのは禁止。空路（経路・高度レイヤー）は変えず、ダイヤ（運転間隔・発車時刻・増発・運休）で解く。
-- 直したら必ず node engine/build.mjs を実行して app/public/network.json を作り直す。
-- 最後に、何をなぜ変えたかを英語で1〜3行だけ出力する（デモ画面にそのまま流れる。1行80文字以内）。
+Rules:
+- Edit only engine/overrides.json and engine/ source. Do not modify SPEC.md, factory/ or tests/.
+- Never weaken checks to obtain PASS. Keep airway geometry and altitude layers fixed; solve through headways, departure times, additional service or cancellations.
+- After changes, run node engine/build.mjs to regenerate app/public/network.json.
+- Finish with only 1-3 English lines explaining what changed and why, at most 80 characters per line; these appear in the demo.
 
 === SPEC.md ===
 $(cat SPEC.md)
 
-=== 差し戻し $PREV_DIR/feedback.md ===
+=== Revision request $PREV_DIR/feedback.md ===
 $(cat "$PREV_DIR/feedback.md")
 
-=== 今の engine/overrides.json ===
+=== Current engine/overrides.json ===
 $(cat engine/overrides.json)"
 
   local out rc
