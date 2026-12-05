@@ -142,3 +142,75 @@ test('同じ SPEC と overrides なら、ダイヤも検査結果も毎回同じ
     assert.deepEqual(checkPhysics(a.net, a.spec), checkPhysics(b.net, b.spec));
   }
 });
+
+// ---- 段階3（分散）と段階2（位相）: 予約方式のときだけ働く。空路は変えず、配分と発車時刻だけを変える ----
+const finishOf = (net) => Math.max(...net.trips.map((t) => t.stops.at(-1).arr));
+function planWith(spec, lines, overrides) {
+  const stations = Object.entries(spec.stations).map(([id, s]) => ({ id, name: s.name, pos: s.pos, roof_m: s.roof_m }));
+  const plan = planTimetable(spec, { stations, lines }, overrides);
+  return { plan, net: { stations, lines, overrides, trips: plan.trips } };
+}
+
+test('段階3 分散: 増発ぶんを能力に応じて配ると、便も機体も減らさずに早く出し終わる', () => {
+  for (const rush of [50, 200]) {
+    const { spec, net } = build({ rush, headway: 180 });
+    const even = planWith(spec, net.lines, { headway_s: 180, balance: false, phase: false });
+    const bal = planWith(spec, net.lines, { headway_s: 180 });
+    assert.equal(bal.plan.stats.balanced, true);
+    assert.equal(bal.plan.stats.trips, even.plan.stats.trips, '便は減らさない');
+    assert.equal(bal.plan.stats.drones, even.plan.stats.drones, '機体は減らさない');
+    assert.ok(finishOf(bal.net) < finishOf(even.net), `${rush}: ${finishOf(bal.net)} < ${finishOf(even.net)}`);
+    assert.ok(bal.plan.stats.trips_per_hour > even.plan.stats.trips_per_hour);
+    // 追いつき防止で間隔が長い F 線は少なく、間隔を詰められる線路は多く
+    const by = bal.plan.stats.trips_by_track;
+    assert.ok(by['F|down'] < by['T|up'], JSON.stringify(by));
+    // どの線路も平常時の便数は保つ
+    for (const n of Object.values(by)) assert.ok(n >= spec.service.trips_per_track);
+    const r = checkPhysics(bal.net, spec);
+    assert.equal(r.status, 'PASS', JSON.stringify(r.violations[0]));
+    assert.equal(flightStats(bal.net).hover_s, 0);
+  }
+});
+
+test('段階3 分散: run-1（SPEC どおり）の配分は変えない', () => {
+  const { plan } = build({ rush: 50 });
+  assert.equal(plan.stats.mode, 'naive');
+  assert.equal(plan.stats.balanced, false);
+  const by = Object.values(plan.stats.trips_by_track);
+  assert.ok(Math.max(...by) - Math.min(...by) <= 1, '均等割りのまま');
+});
+
+// 同じ高度で3本が交差する試験用の路線網（今の SPEC には競合区間が無いので、位相はここで確かめる）
+async function crossing(rush) {
+  const { routeLine } = await import('../engine/router.mjs');
+  const spec = loadSpec();
+  delete spec.chaos.rush_hour_drones;
+  if (rush) spec.chaos.rush_hour_drones = rush;
+  const st = (pos) => ({ name: 'x', pos, roof_m: 30 });
+  spec.stations = { A: st([-1000, 0]), B: st([1000, 0]), C: st([0, -1000]), D: st([0, 1000]), E: st([-800, -900]), F: st([900, 800]) };
+  spec.lines = { X: { layer: 'local', stations: ['A', 'B'] }, Y: { layer: 'local', stations: ['C', 'D'] }, Z: { layer: 'local', stations: ['E', 'F'] } };
+  spec.buildings = [];
+  spec.no_fly = [];
+  spec.through_service = [];
+  const lines = Object.entries(spec.lines).map(([id, l]) => ({ id, layer: l.layer, altitude_m: spec.layers[l.layer], stations: l.stations, tracks: routeLine(spec, id) }));
+  return { spec, lines };
+}
+
+test('段階2 位相: 交差のある路線網で、位相を動かすと出し終わりが早まり、PASS のまま', async () => {
+  for (const rush of [0, 200]) {
+    const { spec, lines } = await crossing(rush);
+    assert.equal(checkPhysics(planWith(spec, lines, {}).net, spec).status, 'FAIL', 'SPEC どおりだと交差でぶつかる');
+    const off = planWith(spec, lines, { headway_s: 120, phase: false });
+    const on = planWith(spec, lines, { headway_s: 120 });
+    assert.ok(on.plan.stats.conflict_zones > 0);
+    assert.ok(Object.values(on.plan.stats.phase_s).some((d) => d > 0), '位相を動かした線路がある');
+    assert.ok(finishOf(on.net) < finishOf(off.net), `${rush}: ${finishOf(on.net)} < ${finishOf(off.net)}`);
+    assert.equal(on.plan.stats.trips, off.plan.stats.trips);
+    for (const x of [off, on]) {
+      const r = checkPhysics(x.net, spec);
+      assert.equal(r.status, 'PASS', JSON.stringify(r.violations[0]));
+      assert.equal(flightStats(x.net).hover_s, 0);
+    }
+    assert.deepEqual(planWith(spec, lines, { headway_s: 120 }).net.trips, on.net.trips, '毎回同じ結果');
+  }
+});

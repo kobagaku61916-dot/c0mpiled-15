@@ -21,6 +21,11 @@
 //               (1) 同じ線路: 先行との間隔 ≥ 最速の後続が最遅の先行に追いつかない間隔、かつ停車点が空く間隔
 //               (2) 別の線路と近づく区間（競合区間）: 「最速なら入る時刻〜最遅なら出る時刻」の幅で予約し、重ねない
 //               突風がどう出ても成り立つ条件なので、空中で待たせる必要がない。待つのは地上（始発の屋上）だけ。
+//               予約方式では、さらに次の2つで「全便を出し終える時刻」を早める（空路は変えない。変えるのは配分と発車時刻だけ）。
+//               段階3 分散 … ラッシュの増発ぶんを均等に割らず、出し終わりが一番早くなる線路へ1機ずつ配る
+//                            （間隔を詰められる線路に多く、追いつき防止で間隔が長い線路に少なく）。overrides.balance: false で切る
+//               段階2 位相 … 線路ごとの発車の位相（0〜最長の発車間隔、PHASE_STEP_S 刻み）を1本ずつ動かし、
+//                            競合区間での待ちが減る組み合わせを探す。overrides.phase: false で切る
 // 時刻の意味（arr = 遅くとも屋上にいる時刻、dep = 巡航高度で発車）は trajectory.mjs と同じ。
 // 乱数も突風の seed も使わないので、同じ SPEC と overrides なら毎回同じダイヤになる。
 import { stopIndices, VERTICAL_SPEED_MPS, ROOF_DWELL_S } from './trajectory.mjs';
@@ -31,6 +36,8 @@ export const PADS_PER_STOP = 1; // 1つの停車点に同時に居られる機�
 const PAD_CLEAR_S = 5; // 停車点を空けてから次の機体を入れるまでの余裕
 const ZONE_MARGIN_S = 2; // 競合区間の予約の前後に足す余裕
 const ZONE_STEP_M = 10; // 競合区間を探すときの経路の刻み
+const PHASE_STEP_S = 5; // 位相を探すときの刻み
+const PHASE_PASSES = 2; // 全線路を何巡するか
 
 const pad = (n, w) => String(n).padStart(w, '0');
 
@@ -62,12 +69,27 @@ function stopPattern(spec, stations, line, direction) {
 }
 
 // 線路（路線 × 方向）ごとの便数。直通で機体を受け取る線路は、渡す側と同じ本数になる
-function tripCounts(spec, tracks) {
+// balance（段階3）: lim を渡すと、増発ぶんを「出し終わる時刻が一番早くなる線路」へ1機ずつ配る
+function tripCounts(spec, tracks, balance) {
   const normal = spec.service.trips_per_track;
   const rush = spec.chaos?.rush_hour_drones;
   const own = tracks.filter((tr) => !tr.feeder); // 自前の機体を出す線路
   const counts = new Map(own.map((tr) => [tr.key, normal]));
-  if (Number.isFinite(rush) && rush > 0) {
+  if (Number.isFinite(rush) && rush > 0 && balance) {
+    // 直通で機体を渡す線路は均等割りのまま（ここを動かすと直通の便数が変わり、全体の便数が run-1 と合わなくなる）
+    const share = (i) => Math.floor(rush / own.length) + (i < rush % own.length ? 1 : 0);
+    let rest = Math.floor(rush);
+    own.forEach((tr, i) => { if (tr.fed) { counts.set(tr.key, normal + share(i)); rest -= share(i); } });
+    const free = own.filter((tr) => !tr.fed);
+    // 残りは、1機増やしたときの出し終わり（始発の時差 + 発車間隔 ×（便数 - 1）+ 所要時間）が一番早い線路へ
+    const step = new Map(free.map((tr) => [tr.key, trackGap(tr, balance)]));
+    const finish = (tr, c) => tr.offset + (c - 1) * step.get(tr.key) + tr.stops.at(-1).arr;
+    for (let n = 0; n < rest && free.length; n++) {
+      let best = free[0];
+      for (const tr of free) if (finish(tr, counts.get(tr.key) + 1) < finish(best, counts.get(best.key) + 1)) best = tr;
+      counts.set(best.key, counts.get(best.key) + 1);
+    }
+  } else if (Number.isFinite(rush) && rush > 0) {
     const extra = Math.floor(rush / own.length);
     own.forEach((tr, i) => counts.set(tr.key, normal + extra + (i < rush % own.length ? 1 : 0)));
   }
@@ -164,12 +186,14 @@ export function planTimetable(spec, { stations, lines }, overrides = {}) {
     const to = tracks.find((tr) => tr.line.id === ts.to && tr.stops[0].station === ts.hub);
     if (from && to) { to.feeder = from; from.fed = to; }
   }
-  const counts = tripCounts(spec, tracks);
+  const balanced = mode === 'reserved' && overrides?.balance !== false;
+  const counts = tripCounts(spec, tracks, balanced ? lim : null);
   const interval = (tr) => Math.floor(window / counts.get(tr.key));
   const endOf = (tr) => tr.stops.at(-1).arr;
 
   // ---- 発車時刻（便の始発の arr）を決める ----
   const starts = new Map(tracks.map((tr) => [tr.key, []])); // 線路 -> [{ want, start }]
+  let phase = null; // 段階2で決めた位相（予約方式のときだけ）
   const zones = mode === 'reserved' ? conflictZones(tracks, stations, lim) : [];
   if (mode === 'naive') {
     const fill = (tr) => {
@@ -183,40 +207,74 @@ export function planTimetable(spec, { stations, lines }, overrides = {}) {
     tracks.forEach(fill);
   } else {
     const gaps = new Map(tracks.map((tr) => [tr.key, trackGap(tr, lim)]));
-    const booked = zones.map(() => ({ a: [], b: [] })); // 競合区間ごとの予約 [from, to]
     const zonesOf = tracks.map((_, ti) => zones.flatMap((z, zi) => [z.a.track === ti ? { zi, side: 'a', other: 'b', ...z.a } : null, z.b.track === ti ? { zi, side: 'b', other: 'a', ...z.b } : null].filter(Boolean)));
     const span = (tr, start, z) => [
       start + tr.legs[z.leg].dep + z.s0 / lim.fast - ZONE_MARGIN_S,
       start + tr.legs[z.leg].dep + z.s1 / lim.slow + ZONE_MARGIN_S,
     ];
-    // 希望時刻の早い順に1便ずつ確定する（同時刻は路線の並び順）。直通を受ける便は、渡す便が決まってから並ぶ
-    const queue = [];
-    tracks.forEach((tr, ti) => {
-      if (tr.feeder) return;
-      for (let k = 0; k < counts.get(tr.key); k++) queue.push({ ti, k, want: tr.offset + k * interval(tr) });
-    });
-    while (queue.length) {
-      queue.sort((p, q) => p.want - q.want || p.ti - q.ti || p.k - q.k);
-      const job = queue.shift();
-      const tr = tracks[job.ti];
-      const list = starts.get(tr.key);
-      let start = job.want;
-      if (list.length) start = Math.max(start, list.at(-1).start + gaps.get(tr.key));
-      for (let guard = 0; guard < 10000; guard++) {
-        let pushed = false;
-        for (const z of zonesOf[job.ti]) {
-          const [from, to] = span(tr, start, z);
-          for (const [f, t] of booked[z.zi][z.other]) {
-            if (from < t && f < to) { start = Math.ceil(start + (t - from) + 1e-9); pushed = true; break; }
+    // delay[線路] 秒だけ位相をずらして全便を予約する。戻り値は発車時刻と、良し悪しを比べる数字
+    const reserve = (delay) => {
+      const out = new Map(tracks.map((tr) => [tr.key, []]));
+      const booked = zones.map(() => ({ a: [], b: [] })); // 競合区間ごとの予約 [from, to]
+      // 並ぶ時刻（at）の早い順に1便ずつ確定する（同時刻は路線の並び順）。直通を受ける便は、渡す便が決まってから並ぶ
+      const queue = [];
+      tracks.forEach((tr, ti) => {
+        if (tr.feeder) return;
+        for (let k = 0; k < counts.get(tr.key); k++) queue.push({ ti, k, want: tr.offset + k * interval(tr), at: tr.offset + k * interval(tr) + delay[ti] });
+      });
+      while (queue.length) {
+        queue.sort((p, q) => p.at - q.at || p.ti - q.ti || p.k - q.k);
+        const job = queue.shift();
+        const tr = tracks[job.ti];
+        const list = out.get(tr.key);
+        let start = job.at;
+        if (list.length) start = Math.max(start, list.at(-1).start + gaps.get(tr.key));
+        for (let guard = 0; guard < 10000; guard++) {
+          let pushed = false;
+          for (const z of zonesOf[job.ti]) {
+            const [from, to] = span(tr, start, z);
+            for (const [f, t] of booked[z.zi][z.other]) {
+              if (from < t && f < to) { start = Math.ceil(start + (t - from) + 1e-9); pushed = true; break; }
+            }
+            if (pushed) break;
           }
-          if (pushed) break;
+          if (!pushed) break;
         }
-        if (!pushed) break;
+        for (const z of zonesOf[job.ti]) booked[z.zi][z.side].push(span(tr, start, z));
+        list.push({ want: job.want, start });
+        if (tr.fed) {
+          const at = start + endOf(tr) + THROUGH_TRANSFER_S;
+          queue.push({ ti: tracks.indexOf(tr.fed), k: job.k, want: at, at });
+        }
       }
-      for (const z of zonesOf[job.ti]) booked[z.zi][z.side].push(span(tr, start, z));
-      list.push({ want: job.want, start });
-      if (tr.fed) queue.push({ ti: tracks.indexOf(tr.fed), k: job.k, want: start + endOf(tr) + THROUGH_TRANSFER_S });
+      let finish = 0; // 最後の便が終点に着く時刻
+      let sum = 0; // 発車時刻の合計（同じ finish なら、全体が早く出るほうを選ぶ）
+      for (const tr of tracks) for (const x of out.get(tr.key)) { finish = Math.max(finish, x.start + endOf(tr)); sum += x.start; }
+      return { out, finish, sum };
+    };
+    let delay = tracks.map(() => 0);
+    let best = reserve(delay);
+    // 段階2: 線路を1本ずつ、位相を動かして良くなるものを採る（競合区間が無ければ動かす意味がない）
+    if (overrides?.phase !== false && zones.length) {
+      const better = (p, q) => p.finish < q.finish || (p.finish === q.finish && p.sum < q.sum);
+      const maxDelay = Math.max(...gaps.values());
+      for (let pass = 0; pass < PHASE_PASSES; pass++) {
+        let improved = false;
+        tracks.forEach((tr, ti) => {
+          if (tr.feeder) return;
+          for (let d = 0; d <= maxDelay; d += PHASE_STEP_S) {
+            if (d === delay[ti]) continue;
+            const trial = delay.slice();
+            trial[ti] = d;
+            const r = reserve(trial);
+            if (better(r, best)) { best = r; delay = trial; improved = true; }
+          }
+        });
+        if (!improved) break;
+      }
     }
+    for (const [key, list] of best.out) starts.set(key, list);
+    phase = Object.fromEntries(tracks.filter((tr) => !tr.feeder).map((tr) => [tr.key, delay[tracks.indexOf(tr)]]));
   }
 
   // ---- 便にする（便 ID と機体番号の振り方はどちらの組み方でも同じ）----
@@ -262,6 +320,9 @@ export function planTimetable(spec, { stations, lines }, overrides = {}) {
     trips_per_hour: Math.round((trips.length / (last - first)) * 3600),
     conflict_zones: zones.length,
     min_gap_s: mode === 'reserved' ? Object.fromEntries(tracks.map((tr) => [tr.key, trackGap(tr, lim)])) : null,
+    balanced, // 段階3: 増発ぶんを能力に応じて配ったか
+    trips_by_track: Object.fromEntries(tracks.map((tr) => [tr.key, counts.get(tr.key)])),
+    phase_s: phase, // 段階2: 線路ごとにずらした発車の位相
   };
   return { trips, stats };
 }
