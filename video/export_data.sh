@@ -7,8 +7,7 @@
 #   rush_timeline.log / spec_excerpt.txt  ターミナルの場面に使う実際のログと SPEC
 #   agent/timeline.log  Claude のエージェントが直した回の実際のログ（KURO_GEN=claude。claude が無ければ決定的な修復の回）
 # 途中で失敗したら video/data は前のまま残す
-# 空路は車道上空の3層ネットワーク（gakuさんの engine/od。KURO_MODE は不要になった）
-export KURO_MODE=${KURO_MODE:-}
+# 空路は車道上空の3層ネットワーク（gakuさんの engine/od）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D=video/data
@@ -17,7 +16,7 @@ trap 'npm run -s demo:reset >/dev/null 2>&1 || true; git checkout -q app/public/
 rush_on() { sed -i.bak -E 's/^(  )# rush_hour_drones:/\1rush_hour_drones:/' SPEC.md && rm SPEC.md.bak; }
 
 npm run -s demo:reset >/dev/null
-KURO_MODE=$KURO_MODE node engine/build.mjs >/dev/null
+node engine/build.mjs >/dev/null
 cp app/public/network.json "$NEW/normal.json"
 
 # 1) 修復前（overrides なし）のラッシュ

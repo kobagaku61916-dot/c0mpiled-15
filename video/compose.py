@@ -252,7 +252,7 @@ def terminal_frames(seconds=8):
     spec = [l for l in spec if not l.startswith('```')]
     ri = next(i for i, l in enumerate(spec) if 'rush_hour_drones' in l)
     fs, fm = font(HIRA, 26), F_MONO(26)
-    cmd = '$ KURO_GEN=claude bash factory/orchestrator.sh' if 'repair: claude' in _RAW[0] else '$ npm run demo'
+    cmd = '$ npm run factory' if 'repair: claude' in _RAW[0] else '$ npm run demo'
     shown = [l for l in LOG if 'run-2' not in l]  # この場面は FAIL まで
     for fi in range(seconds * FPS):
         t = fi / FPS
@@ -502,32 +502,9 @@ def clip(name):
     return os.path.join(OUT, f'{name}.mp4')
 
 
-ROADS_VIDEO = os.path.join(ROOT, 'app', 'public', 'videos', 'shibuya-road-routes.mp4')  # てったが撮った車道上空の経路
-
-
-def roads_clip(start=24, dur=6):
-    """てったの動画から、日本語の表示（見出し・下の帯・高度の図）が入らない範囲を切り出して拡大する"""
-    out = os.path.join(TMP, 'roads.mp4')
-    run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(start), '-t', str(dur), '-i', ROADS_VIDEO,
-         '-vf', f'crop=1404:790:0:190,scale={W}:{H}:flags=lanczos', '-an', '-c:v', 'libx264', '-crf', '16', out])
-    return out
-
-
-def credit_png(name, text):
-    """左下の出典（attribution_png と同じ位置）"""
-    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    f = F_REG(22)
-    d.rounded_rectangle((24, H - 64, 56 + d.textlength(text, font=f), H - 20), 10, fill=(0, 0, 0, 120))
-    d.text((40, H - 54), text, font=f, fill=WHITE)
-    p = os.path.join(TMP, f'credit_{name}.png')
-    img.save(p)
-    return p
-
-
 # ---- 音: 場面ごとの効果音（場面の何秒目に、どの音を、どの音量で）と音楽の雰囲気 ----
 def sfx_plan():
-    term_cmd = 47
+    term_cmd = len("$ npm run factory")
     shown = [l for l in LOG if 'run-2' not in l]
     plan = {
         '01_fly': [(0.0, 'whoosh', 0.55), (2.2, 'whoosh', 0.45), (4.3, 'whoosh', 0.5)],

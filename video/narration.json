@@ -14,7 +14,7 @@
       "id": "02",
       "seg": "02_title",
       "at": 1.0,
-      "text": "This is Kuro. A timetable compiler for fixed drone airspace."
+      "text": "This is SKYRAIL. A timetable compiler for fixed drone airspace."
     },
     {
       "id": "03",
@@ -74,7 +74,7 @@
       "id": "12",
       "seg": "12_end",
       "at": 0.5,
-      "text": "Kuro. Subway-grade stability for the sky."
+      "text": "SKYRAIL. Subway-grade stability for the sky."
     }
   ]
 }
