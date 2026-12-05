@@ -112,7 +112,7 @@ def music(tmp, sections, total):
     p = os.path.join(tmp, 'music.wav')
     if user:
         _run(['ffmpeg', '-y', '-loglevel', 'error', '-i', user, '-t', str(total), '-af',
-              f'volume=0.5,afade=t=in:d=0.8,afade=t=out:st={total - 2.5}:d=2.5,aformat=sample_rates={SR}:channel_layouts=stereo', p])
+              f'volume=0.32,afade=t=in:d=0.8,afade=t=out:st={total - 2.5}:d=2.5,aformat=sample_rates={SR}:channel_layouts=stereo', p])
         return p
     xf = 1.2  # 場面の切り替わりで和音を重ねる秒数
     terms = []

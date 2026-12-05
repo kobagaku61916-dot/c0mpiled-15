@@ -222,10 +222,33 @@ def fit(d, s, f, width=820):
     return s
 
 
+SPEC_EN = {  # SPEC.md の日本語（名前とコメント）を、画面では英語で見せる
+    '渋谷スクランブルスクエア': 'Shibuya Scramble Square', '渋谷ヒカリエ': 'Shibuya Hikarie', 'セルリアンタワー': 'Cerulean Tower',
+    '明治神宮・代々木公園': 'Meiji Shrine / Yoyogi Park',
+    'headway_s': '# base headway; the factory extends it on FAIL', 'rush_hour_drones': '# <- uncomment for the demo',
+    'wind_mps': '# wind: slow down above 5, ground all above 10',
+}
+
+
+def spec_en(l):
+    """1行を英語にする。訳せない日本語が残る行は出さない"""
+    for ja, en in SPEC_EN.items():
+        if not ja.isascii():
+            l = l.replace(ja, en)
+    if '#' in l and not l.split('#', 1)[1].isascii():  # 日本語のコメントは英語に置き換える
+        head = l.split('#', 1)[0] if not l.lstrip().startswith('#') else l[:l.index('#') + 2] + l.split('#', 1)[1].split('#')[0].strip().split()[0] + ' ' + ' '.join(l.split('#', 1)[1].strip().split()[1:2])
+        key = next((k for k in SPEC_EN if k.isascii() and k in l), None)
+        l = (head.rstrip() + '   ' + SPEC_EN[key]) if key else head.rstrip()
+    if l.strip() == "```":
+        return None
+    return l if l.isascii() or all(ord(c) < 0x3000 for c in l) else None
+
+
 def terminal_frames(seconds=8):
     d0 = os.path.join(TMP, 'terminal')
     os.makedirs(d0, exist_ok=True)
-    spec = [l.rstrip('\n') for l in open(os.path.join(ROOT, 'video', 'data', 'spec_excerpt.txt'), encoding='utf-8')]
+    spec = [spec_en(l.rstrip('\n')) for l in open(os.path.join(ROOT, 'video', 'data', 'spec_excerpt.txt'), encoding='utf-8')]
+    spec = [l for l in spec if l is not None]
     spec = [l for l in spec if not l.startswith('```')]
     ri = next(i for i, l in enumerate(spec) if 'rush_hour_drones' in l)
     fs, fm = font(HIRA, 26), F_MONO(26)
