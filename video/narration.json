@@ -1,0 +1,80 @@
+{
+  "_readme": "ナレーションの台本（優矢）。seg = compose.py の場面名、at = その場面の何秒目から読むか。{...} はデータから入る数字。video/audio/voice/<id>.wav（または .m4a/.mp3/.aiff）を置くと、その録音を読み上げの代わりに使う。enabled を true にすると読み上げを入れる",
+  "enabled": false,
+  "voice": "Samantha",
+  "rate": 178,
+  "lines": [
+    {
+      "id": "01",
+      "seg": "01_fly",
+      "at": 0.4,
+      "text": "Tokyo's subway moves millions every day, without collisions. Because the tracks never move."
+    },
+    {
+      "id": "02",
+      "seg": "02_title",
+      "at": 1.0,
+      "text": "This is Kuro. A timetable compiler for fixed drone airspace."
+    },
+    {
+      "id": "03",
+      "seg": "03_overview",
+      "at": 0.4,
+      "text": "Like subway tracks, the lines and altitude layers are fixed. So the sky has a known capacity."
+    },
+    {
+      "id": "04",
+      "seg": "04_factory",
+      "at": 0.3,
+      "text": "Only the timetable changes. A human edits one spec. An AI generates the timetable. Deterministic gates check it, and if it fails, it goes back for repair."
+    },
+    {
+      "id": "05",
+      "seg": "05_terminal",
+      "at": 0.3,
+      "text": "Rush hour. {rush} more drones. One line changes, and the factory runs."
+    },
+    {
+      "id": "06",
+      "seg": "06_rush",
+      "at": 0.3,
+      "text": "The physics gate checks every pair of drones, every half second."
+    },
+    {
+      "id": "07",
+      "seg": "07_nearmiss",
+      "at": 0.3,
+      "text": "{nm_count} near misses. {nm_dist} meters apart, in a gust. Rejected."
+    },
+    {
+      "id": "08",
+      "seg": "08_feedback",
+      "at": 0.5,
+      "text": "The gate writes what failed, where, and how to fix it. That file is all the AI gets back."
+    },
+    {
+      "id": "09",
+      "seg": "09_agent",
+      "at": 0.5,
+      "text": "Claude widens the headway to {headway} seconds. It may change the timetable, never the rules that judge it."
+    },
+    {
+      "id": "10",
+      "seg": "10_fixed",
+      "at": 0.6,
+      "text": "Same pair, same place. Now {gap} seconds apart. Zero near misses. Shipped in {total} seconds."
+    },
+    {
+      "id": "11",
+      "seg": "11_finale",
+      "at": 0.3,
+      "text": "More drones, stronger winds. The lines stay fixed, and the factory keeps every timetable verified."
+    },
+    {
+      "id": "12",
+      "seg": "12_end",
+      "at": 0.5,
+      "text": "Kuro. Subway-grade stability for the sky."
+    }
+  ]
+}

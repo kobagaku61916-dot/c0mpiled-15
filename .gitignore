@@ -6,3 +6,7 @@ factory/logs/run-*/
 factory/logs/timeline.log
 dist/
 app/dist/
+video/out/
+video/*.blend
+video/*.blend1
+video/tiles/

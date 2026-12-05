@@ -1,0 +1,13 @@
+buildings:
+  - { name: 渋谷スクランブルスクエア, pos: [150, 50],    size: [80, 80], height: 230 }
+  - { name: 渋谷ヒカリエ,             pos: [300, 150],   size: [70, 60], height: 183 }
+  - { name: セルリアンタワー,         pos: [-300, -150], size: [60, 60], height: 184 }
+no_fly:
+  - { name: 明治神宮・代々木公園, center: [-300, 2200], radius_m: 600 }
+service:
+  headway_s: 120             # 修復の基準。FAIL したら工場がこの値を延ばして overrides.json に書き、予約方式に切り替える
+chaos:
+  seed: 42
+  rush_hour_drones: 50     # ← デモでこの行の # を外す
+  # wind_mps: 8              # 風速。5 を超えると減速、10 を超えると全便運休
+```
