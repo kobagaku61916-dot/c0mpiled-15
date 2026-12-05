@@ -334,9 +334,9 @@ export async function loadLod2({ night = false, onProgress } = {}) {
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
   const loader = new GLTFLoader();
   const mats = {
-    roof: new THREE.MeshStandardMaterial({ color: night ? 0x2a2f38 : 0x8d8a84, roughness: 0.92, metalness: 0.0 }),
-    wall: new THREE.MeshStandardMaterial({ color: night ? 0x3a4352 : 0xd9d4ca, roughness: 0.78, metalness: 0.05 }),
-    ground: new THREE.MeshStandardMaterial({ color: night ? 0x22262d : 0x6d6c69, roughness: 1 }),
+    roof: new THREE.MeshStandardMaterial({ color: night ? 0x2a2f38 : 0x8d8a84, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide }),
+    wall: new THREE.MeshStandardMaterial({ color: night ? 0x3a4352 : 0xd9d4ca, roughness: 0.78, metalness: 0.05, side: THREE.DoubleSide }),
+    ground: new THREE.MeshStandardMaterial({ color: night ? 0x22262d : 0x6d6c69, roughness: 1, side: THREE.DoubleSide }),
   };
   const group = new THREE.Group();
   group.name = 'plateau-lod2';
@@ -348,6 +348,9 @@ export async function loadLod2({ night = false, onProgress } = {}) {
         if (!o.isMesh) return;
         const name = o.material?.name ?? 'wall';
         o.material = mats[name] ?? mats.wall;
+        // 面の向きが建物ごとにそろっていないので、法線は面から作り直し、両面で描く
+        o.geometry.deleteAttribute('normal');
+        o.geometry.computeVertexNormals();
         o.castShadow = true;
         o.receiveShadow = true;
         tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
