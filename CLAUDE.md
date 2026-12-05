@@ -11,9 +11,11 @@ KŪRO（空路）は c0mpiled-15（2026-12-05、渋谷）のチーム制作物�
 
 このファイルとドキュメントが食い違ったら、ドキュメントに合わせる。
 
-## 今の状態（要件定義の段階）
+## 今の状態（骨組み）
 
-- このフォルダにあるのは `SPEC.md`（人間が書く入力の初版）とこのファイルだけ。コードはまだ無い。
+- 下の構成どおりのフォルダと、各ファイルの骨組みがある。動くのは SPEC の読み込み（`engine/spec.mjs`）、`network.json` の書き出し（駅・路線だけ、経路と便は空）、工場ラインの1周、駅を箱で置くだけのビューア。
+- 未実装の箇所には `TODO(担当者名)` が書いてある。ゲートは未実装のあいだ `SKIP` を返し、工場は「SKIP のゲートあり。未検査」と記録する。
+- コマンド: `npm run build`（SPEC → network.json）、`npm test`、`npm run factory`（工場ライン）、`npm run dev`（ビューア）。
 - リポジトリは https://github.com/kobagaku61916-dot/c0mpiled-15 （公開）。最初のコミットは 2026-12-05 13:27。
 
 ## git の進め方
@@ -23,7 +25,6 @@ KŪRO（空路）は c0mpiled-15（2026-12-05、渋谷）のチーム制作物�
 - エージェントとして動くときは、指示された持ち場の外のファイルを書き換えない。
 - push の前に `node --test` が通ることを確かめる（テストができるまでは省いてよい）。CI は入れない。
 - 17:30 に `git tag demo-freeze`、提出する版に `git tag submit` を打つ。
-- 下の構成・ファイルの形・コマンドは「これから作るもの」の取り決め。作ったらこの節を書き換える。
 
 ## イベントの条件
 
@@ -33,13 +34,14 @@ KŪRO（空路）は c0mpiled-15（2026-12-05、渋谷）のチーム制作物�
 - 当てる RFS は **AI for Local Governments**（YC Winter 2027。災害時に自治体が臨時空路を数分で立ち上げる）。チームで確定するまでは仮。
 - イベントページ: https://luma.com/tptokyo2026_c0mpiled15
 
-## これから作る構成
+## 構成
 
 ```text
 SPEC.md                 人間が書く唯一の入力（```yaml kuro ブロックだけを機械が読む）
 engine/                 経路とダイヤを作る（gakuさん）
   trajectory.mjs        便 → 時刻ごとの位置。物理ゲートとビューアで共用
   router.mjs            路線・高度レイヤー・ビルの迂回の計算
+  spec.mjs              SPEC.md の yaml kuro ブロックを読む（優矢）
   build.mjs             SPEC.md → app/public/network.json
   overrides.json        自己修復で書き換えるダイヤの調整（運転間隔など）
 factory/                工場ライン（優矢）と検査ゲート
@@ -47,7 +49,8 @@ factory/                工場ライン（優矢）と検査ゲート
   generate.sh           生成エージェント（claude -p、無ければ決定的な修復）
   physics_gate.mjs      ニアミス・ビル・飛行禁止区域・高度レイヤーの総当たり検査（gakuさん）
   visual_judge.mjs      3アングル撮影 + VLM 採点（てった）
-  logs/                 run-<n>/*.json, feedback.md, timeline.log
+  gate.mjs              ゲートの出力を契約の形で書く共通部品
+  logs/                 run-<n>/*.json, feedback.md, timeline.log（git には入れない）
 tests/                  SPEC から作る検証テスト（node --test）
 app/                    Vite + Three.js のビューアと管制ダッシュボード（てった）
 ```

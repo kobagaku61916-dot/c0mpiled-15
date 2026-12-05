@@ -1,0 +1,155 @@
+{
+  "spec_hash": "3903780ee1f00d14b0c849250bb4b1caba318db4",
+  "stations": [
+    {
+      "id": "SBY",
+      "name": "渋谷",
+      "pos": [
+        0,
+        0
+      ],
+      "roof_m": 60
+    },
+    {
+      "id": "OMS",
+      "name": "表参道",
+      "pos": [
+        1000,
+        700
+      ],
+      "roof_m": 40
+    },
+    {
+      "id": "AOI",
+      "name": "青山一丁目",
+      "pos": [
+        2200,
+        1300
+      ],
+      "roof_m": 50
+    },
+    {
+      "id": "MJN",
+      "name": "明治神宮前",
+      "pos": [
+        400,
+        1300
+      ],
+      "roof_m": 35
+    },
+    {
+      "id": "SJK",
+      "name": "新宿三丁目",
+      "pos": [
+        900,
+        3300
+      ],
+      "roof_m": 70
+    },
+    {
+      "id": "DKY",
+      "name": "代官山",
+      "pos": [
+        -400,
+        -900
+      ],
+      "roof_m": 25
+    },
+    {
+      "id": "NKM",
+      "name": "中目黒",
+      "pos": [
+        -600,
+        -1900
+      ],
+      "roof_m": 30
+    },
+    {
+      "id": "EBS",
+      "name": "恵比寿",
+      "pos": [
+        900,
+        -1100
+      ],
+      "roof_m": 45
+    }
+  ],
+  "lines": [
+    {
+      "id": "G",
+      "name": "Ginza Skyline",
+      "color": "#FF9500",
+      "operator": "A",
+      "layer": "express",
+      "altitude_m": 120,
+      "stations": [
+        "SBY",
+        "OMS",
+        "AOI"
+      ],
+      "tracks": {
+        "down": [],
+        "up": []
+      }
+    },
+    {
+      "id": "F",
+      "name": "Fukutoshin Skyline",
+      "color": "#9C5E31",
+      "operator": "A",
+      "layer": "express_high",
+      "altitude_m": 150,
+      "stations": [
+        "SBY",
+        "MJN",
+        "SJK"
+      ],
+      "tracks": {
+        "down": [],
+        "up": []
+      }
+    },
+    {
+      "id": "T",
+      "name": "Toyoko Local",
+      "color": "#DA0442",
+      "operator": "B",
+      "layer": "local",
+      "altitude_m": 80,
+      "stations": [
+        "SBY",
+        "DKY",
+        "NKM"
+      ],
+      "tracks": {
+        "down": [],
+        "up": []
+      }
+    },
+    {
+      "id": "H",
+      "name": "Hibiya Local",
+      "color": "#B5B5AC",
+      "operator": "B",
+      "layer": "local",
+      "altitude_m": 80,
+      "stations": [
+        "SBY",
+        "EBS"
+      ],
+      "tracks": {
+        "down": [],
+        "up": []
+      }
+    }
+  ],
+  "through_service": [
+    {
+      "from_line": "G",
+      "to_line": "T",
+      "hub": "SBY"
+    }
+  ],
+  "trips": [],
+  "overrides": {}
+}

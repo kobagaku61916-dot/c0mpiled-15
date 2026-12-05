@@ -1,0 +1,25 @@
+{
+  "name": "kuro-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KŪRO — a factory that turns SPEC.md into verified drone airspace and timetables",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node engine/build.mjs",
+    "physics": "node factory/physics_gate.mjs",
+    "visual": "node factory/visual_judge.mjs",
+    "factory": "bash factory/orchestrator.sh",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "vite app",
+    "viewer:build": "vite build app"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "vite": "^8.4.1"
+  }
+}
