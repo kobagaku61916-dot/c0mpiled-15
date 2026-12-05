@@ -1,31 +1,76 @@
-# KŪRO（空路） — c0mpiled-15
+# KŪRO 空路 — Event-driven timetable compiler for fixed, subway-grade drone airspaces
 
-`SPEC.md` を1行変えると、検証済みのドローン空路とダイヤが出荷される工場。
-東京の地下鉄の「過密でも衝突ゼロ・分単位ダイヤ」の仕組み（立体交差・相互直通・閉塞・運転整理）を、ドローンの3次元空域に移す。
+Tokyo's subway runs thousands of trains a day with zero collisions. It does this with fixed tracks, grade-separated crossings, through-service between operators, block signalling and a timetable. When something happens, the tracks do not change. Only the timetable does.
 
-> 提出前（17:30〜）に英語の README に書き換える。設計の正本はチームの共有ドキュメント「KŪRO（空路）チーム開発ベース」。
+KŪRO brings that model to urban drone traffic. The airspace (lines, altitude layers, crossings) is verified once and then frozen. When a disaster, a big event or a demand spike hits, KŪRO recompiles **only the timetable** (headways, departures, extra or cancelled trips) and ships a new, verified schedule within minutes.
 
-## はじめかた
+Built at c0mpiled-15 (Shibuya, 2026-12-05) by 優矢, gaku and てった. Target RFS: **AI for Local Governments**. City governments (B2G) and UTM operators (B2B) are the buyers. We do not run deliveries ourselves.
+
+## How it works: a factory, not an app
+
+A human edits one file, `SPEC.md`. The factory does the rest.
+
+```
+SPEC.md ──▶ generate ──▶ physics gate ──▶ visual gate ──▶ SHIP
+              ▲              │ FAIL            │ FAIL
+              └── feedback.md ◀─────────────────┘   (up to 3 runs)
+```
+
+1. **Generate** (`engine/`): builds routes and a timetable from the SPEC. Routes detour around buildings and no-fly zones on fixed altitude layers. The timetable adds slack so the slowest drone in a ±30% gust still arrives on time.
+2. **Physics gate** (`factory/physics_gate.mjs`): samples every drone position over time and checks every pair. It finds near misses (under 50 m horizontal *and* under 30 m vertical), building clearance under 30 m, no-fly zone entries and layer drift. It needs no AI and is deterministic.
+3. **Visual gate** (`factory/visual_judge.mjs`): renders the 3D scene from three cameras with Playwright, and a vision model scores whether the crossings and clearances are visible and the UI is readable.
+4. **Self-repair** (`factory/generate.sh`): on FAIL, the top violations and their hints go into `feedback.md`. A generator agent (`claude -p`) fixes `engine/overrides.json`. It may change the timetable, never the airspace, never the SPEC and never the gates. Without the agent, a deterministic repair lengthens the headway.
+5. Every step is logged as one line in `factory/logs/timeline.log`, which the dashboard streams live.
+
+Same SPEC + same seed means the same result, every time.
+
+## The demo (reproducible)
 
 ```bash
 npm install
-npm run build     # SPEC.md → app/public/network.json
-npm test          # SPEC の読み込みと network.json の形を確かめる
-npm run factory   # 生成 → 物理ゲート → 視覚ゲート → 差し戻し（最大3周）
-npm run dev       # 3D ビューア（http://localhost:5173/?cam=iso）
+npm run factory                        # normal day: run-1 PASS → SHIP
 ```
 
-Node 22 以上。視覚ゲートの VLM 採点には `ANTHROPIC_API_KEY` が要る（無ければ SKIP）。
+Now uncomment `rush_hour_drones: 50` in `SPEC.md` and run again:
 
-## 構成と担当
+```bash
+KURO_GEN=fallback npm run factory
+```
 
-| 場所 | 中身 | 担当 |
+```
+run-1 generate build network.json: 89 trips · 78 drones · headway_s 120
+run-1 physics FAIL 6 violations          ← trailing drones catch up in a gust
+run-1 feedback near_miss×6
+run-2 repair headway_s 120→180s          ← timetable changed, airspace untouched
+run-2 physics PASS 0 violations
+run-2 SHIP headway_s=180
+```
+
+`KURO_GEN=claude` (the default) lets the Claude agent do the repair instead of the deterministic rule.
+
+## Run it
+
+```bash
+npm run build     # SPEC.md → app/public/network.json
+npm test          # node --test
+npm run factory   # the full loop
+npm run dev       # 3D viewer + control dashboard (http://localhost:5173/?cam=iso)
+```
+
+Node 22+. The visual gate needs `ANTHROPIC_API_KEY`. Without it, the visual gate reports SKIP and the factory still runs.
+
+## Repository
+
+| Path | What | Owner |
 |---|---|---|
-| `SPEC.md` | 人間が書く唯一の入力（`yaml kuro` ブロックだけを機械が読む） | 優矢 |
-| `engine/` | SPEC の読み込み、経路（`router.mjs`）、位置の補間（`trajectory.mjs`）、`network.json` の生成（`build.mjs`） | gakuさん |
-| `factory/` | 工場ライン（`orchestrator.sh`・`generate.sh`）と検査ゲート（`physics_gate.mjs`・`visual_judge.mjs`） | 優矢・gakuさん・てった |
-| `tests/` | `node --test` の検証テスト | gakuさん |
-| `app/` | Vite + Three.js のビューアと管制ダッシュボード | てった |
+| `SPEC.md` | The only human input (machines read only the `yaml kuro` block) | 優矢 |
+| `engine/` | SPEC loader, router, trajectory (`positionAt`), timetable, `network.json` | gaku |
+| `factory/` | Orchestrator, generator, feedback and repair (優矢) · physics gate (gaku) · visual gate (てった) | all |
+| `tests/` | Verification tests generated from the SPEC | gaku |
+| `app/` | Vite + Three.js viewer: PLATEAU 3D buildings of Shibuya, lines, drones, timeline | てった |
 
-いまは骨組みだけで、`TODO(名前)` の箇所をそれぞれが埋める。ゲートは未実装のあいだ `SKIP` を返す。
-ファイルの形とエージェントのルールは `CLAUDE.md` を見る。
+Coordinates are metres from Shibuya Station (x = east, z = north, y = altitude). Express layers fly at 100 m and 140 m, local lines at 60 m, all under the 150 m limit of Japan's Civil Aeronautics Act. 3D building data comes from Project PLATEAU (MLIT).
+
+## Not in scope today
+
+Real-time re-planning after a drone failure, live map ingestion, authentication and hosting.
